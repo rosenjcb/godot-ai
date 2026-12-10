@@ -9,21 +9,23 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)] [string] $Character,
-    [int] $MaxFrames = 16            # how many PNGs to sample (rotations, then walk, then other animation frames)
+    [int] $MaxFrames = 64            # how many PNGs to sample (idle + walk frames, else other animations, else rotations)
 )
 
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing
 $charDir = (Resolve-Path $Character).Path
 
-# Standing poses decide the anchor: attacks and falls crouch or reach down and would pull it off.
-$pngs = @()
-$pngs += Get-ChildItem (Join-Path $charDir 'rotations') -Filter *.png -ErrorAction SilentlyContinue
-$pngs += Get-ChildItem (Join-Path $charDir 'animations/Walk') -Recurse -Filter 'frame_*.png' -ErrorAction SilentlyContinue
-if ($pngs.Count -lt $MaxFrames) {
-    $pngs += Get-ChildItem (Join-Path $charDir 'animations') -Recurse -Filter 'frame_*.png' -ErrorAction SilentlyContinue |
-        Where-Object { $_.FullName -notmatch '[\\/]animations[\\/](Walk|Attack\w*|Fall)[\\/]' }
-}
+# The frames the game plays decide the anchor: idle and walk. PixelLab template animations are often
+# drawn a few px higher on the canvas than the rotations (8-13 px seen on v3-reference characters), so
+# measuring the stills would leave the animated sprite floating above its shadow. Other animations
+# come next (but not attacks and falls, which crouch or reach down), and the rotations only when a
+# character has no animation yet.
+$anims = Join-Path $charDir 'animations'
+$all = @(Get-ChildItem $anims -Recurse -Filter 'frame_*.png' -ErrorAction SilentlyContinue)
+$pngs = @($all | Where-Object { $_.FullName -match '[\\/]animations[\\/](Idle|Walk)[\\/]' })
+if (-not $pngs) { $pngs = @($all | Where-Object { $_.FullName -notmatch '[\\/]animations[\\/](Attack\w*|Fall)[\\/]' }) }
+if (-not $pngs) { $pngs = @(Get-ChildItem (Join-Path $charDir 'rotations') -Filter *.png -ErrorAction SilentlyContinue) }
 $pngs = @($pngs | Select-Object -First $MaxFrames)
 if (-not $pngs) { throw "No PNGs under $charDir" }
 

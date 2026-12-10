@@ -5,7 +5,8 @@
   Expected layout (the same layout the character-export zip uses, see docs/animation-pipeline.md):
     <Character>/
       metadata.json                         (optional, used for name/size)
-      rotations/<direction>.png             -> animation "idle_<direction>"   (1 frame)
+      rotations/<direction>.png             -> animation "idle_<direction>"   (1 frame; an animation folder
+                                               named Idle replaces the still in the directions it has)
       animations/<Anim>/<direction>/frame_000.png ...
                                             -> animation "<anim>_<direction>" (lowercase)
       animations/<Anim>/<direction>/frames.json   (optional per-frame timing: { "delays_ms": [...] }; nothing writes it today)
@@ -77,6 +78,17 @@ if (Test-Path $animRoot) {
         }
     }
 }
+
+# An animated idle (an animation folder renamed to Idle) replaces the still for its directions; the other
+# directions keep their rotation still, so every direction still has an idle.
+$seen = @{}
+$kept = [System.Collections.Generic.List[object]]::new()
+for ($i = $anims.Count - 1; $i -ge 0; $i--) {          # last wins: animations come after the stills
+    if ($seen.ContainsKey($anims[$i].name)) { continue }
+    $seen[$anims[$i].name] = $true
+    $kept.Insert(0, $anims[$i])
+}
+$anims = $kept
 
 if (-not $anims.Count) { throw "Nothing found under $charDir (need rotations/ and/or animations/)" }
 

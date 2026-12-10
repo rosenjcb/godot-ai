@@ -19,6 +19,58 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $tools = $PSScriptRoot
+Add-Type -AssemblyName System.Drawing
+
+# Bottom row and column span of the opaque pixels of a PNG: @{ Bottom; Left; Right; W; H }, or $null if empty.
+function Get-OpaqueBox([string] $path) {
+    $bmp = [System.Drawing.Bitmap]::new($path)
+    try {
+        $box = $null
+        for ($y = 0; $y -lt $bmp.Height; $y++) { for ($x = 0; $x -lt $bmp.Width; $x++) {
+            if ($bmp.GetPixel($x, $y).A -gt 0) {
+                if (-not $box) { $box = @{ Bottom = $y; Left = $x; Right = $x } }
+                $box.Bottom = $y; if ($x -lt $box.Left) { $box.Left = $x }; if ($x -gt $box.Right) { $box.Right = $x }
+            }
+        } }
+        if ($box) { $box.W = $bmp.Width; $box.H = $bmp.Height }
+        return $box
+    } finally { $bmp.Dispose() }
+}
+
+# Animations drawn from a custom start frame (animate_character v3 with custom_start_frame_url) come back on a
+# bigger canvas than the character's (the start frame padded evenly on every side). Crop or pad each such
+# direction back to the character canvas: keep the even-padding centre horizontally, and move it vertically so
+# its lowest feet row matches the same direction's idle (else its rotation), so walk and idle stand on the same
+# ground. Deterministic, so it reruns on every fetch; the PixelLab master is never patched.
+function Resize-OddCanvases([string] $dest, [int] $cw, [int] $ch) {
+    foreach ($dirPath in Get-ChildItem (Join-Path $dest 'animations') -Directory -ErrorAction SilentlyContinue | ForEach-Object { Get-ChildItem $_.FullName -Directory }) {
+        $frames = @(Get-ChildItem $dirPath.FullName -Filter 'frame_*.png' | Sort-Object Name)
+        if (-not $frames) { continue }
+        $boxes = @($frames | ForEach-Object { Get-OpaqueBox $_.FullName } | Where-Object { $_ })
+        if (-not $boxes -or ($boxes[0].W -eq $cw -and $boxes[0].H -eq $ch)) { continue }
+        $dir = $dirPath.Name
+        $ref = @(Get-ChildItem (Join-Path $dest "animations/idle/$dir") -Filter 'frame_*.png' -ErrorAction SilentlyContinue)
+        if (-not $ref) { $ref = @(Get-Item (Join-Path $dest "rotations/$dir.png") -ErrorAction SilentlyContinue) }
+        $dx = [int][Math]::Floor(($boxes[0].W - $cw) / 2)
+        $dy = [int][Math]::Floor(($boxes[0].H - $ch) / 2)
+        if ($ref) {
+            $refFeet = ($ref | ForEach-Object { (Get-OpaqueBox $_.FullName).Bottom } | Measure-Object -Maximum).Maximum
+            $dy = ($boxes | ForEach-Object { $_.Bottom } | Measure-Object -Maximum).Maximum - $refFeet
+        }
+        foreach ($f in $frames) {
+            $src = [System.Drawing.Bitmap]::new($f.FullName)
+            $out = [System.Drawing.Bitmap]::new($cw, $ch, [System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
+            try {
+                for ($y = 0; $y -lt $ch; $y++) { for ($x = 0; $x -lt $cw; $x++) {
+                    $sx = $x + $dx; $sy = $y + $dy
+                    if ($sx -ge 0 -and $sy -ge 0 -and $sx -lt $src.Width -and $sy -lt $src.Height) { $out.SetPixel($x, $y, $src.GetPixel($sx, $sy)) }
+                } }
+            } finally { $src.Dispose() }
+            $out.Save($f.FullName, [System.Drawing.Imaging.ImageFormat]::Png); $out.Dispose()
+        }
+        Write-Host "Fitted $($dirPath.Parent.Name)/$dir from $($boxes[0].W)x$($boxes[0].H) to ${cw}x${ch} (shift $dx,$dy)"
+    }
+}
 $src = (Resolve-Path $Source).Path
 
 # Extract zips into a fresh temp dir (never into the project directly).
@@ -69,9 +121,13 @@ try {
                 Move-Item $from $tmpName
                 Move-Item $tmpName $to
             } elseif (Test-Path $to) {
-                # Replaces an older animation of that name (e.g. a redone walk). Merge file by file so Godot's
-                # .import files for frames that come back keep their uids; the old frames go first.
-                Get-ChildItem $to -Recurse -File | Where-Object { $_.Name -notlike '*.import' } | Remove-Item -Force
+                # Replaces an older animation of that name (e.g. a redone walk), direction by direction: only the
+                # directions the new one has are replaced, so a redone east/west keeps the old north/south.
+                # Merge file by file so Godot's .import files for frames that come back keep their uids.
+                foreach ($dir in Get-ChildItem $from -Directory) {
+                    $old = Join-Path $to $dir.Name
+                    if (Test-Path $old) { Get-ChildItem $old -Recurse -File | Where-Object { $_.Name -notlike '*.import' } | Remove-Item -Force }
+                }
                 foreach ($file in Get-ChildItem $from -Recurse -File) {
                     $target = Join-Path $to ([IO.Path]::GetRelativePath($from, $file.FullName))
                     New-Item -ItemType Directory -Force (Split-Path $target) | Out-Null
@@ -89,6 +145,7 @@ try {
 
         $c = $state.character
         Write-Host "`n== $($c.name) -> $dest  ($($c.size.width)x$($c.size.height), $($c.directions) dirs, view: $($c.view))"
+        Resize-OddCanvases $dest ([int]$c.size.width) ([int]$c.size.height)
         & (Join-Path $tools 'build_spriteframes.ps1') -Character $dest -Fps $Fps
         $anchor = & (Join-Path $tools 'measure_anchor.ps1') -Character $dest | Select-Object -Last 1
 

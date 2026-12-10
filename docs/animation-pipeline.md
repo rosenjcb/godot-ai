@@ -28,7 +28,8 @@ No extra installs are needed. The scripts use PowerShell 7 and `System.Drawing` 
 
 `anims/pixellab.json` is the authoritative list of characters, and each one is in the `resource_ids` of its scene's spec (the pre-commit hook checks it). The `rename` map turns PixelLab's animation folder names into the names the code plays. Custom animations are named after `animation_name`, or after the truncated prompt for website-made ones.
 
-- **Mapping a rename onto a name that already exists replaces it.** That's how a redone animation takes over: a redone animation named `walk8` can be renamed to `Walk` and replace the old group, which still comes down in the ZIP.
+- **Mapping a rename onto a name that already exists replaces it, direction by direction.** That's how a redone animation takes over: a redone animation named `walk8` can be renamed to `Walk` and replace the old group, which still comes down in the ZIP. Only the directions the new one has are replaced, so a redone east/west walk keeps the old north/south.
+- **Odd canvases are fitted.** An animation drawn from a custom start frame (`animate_character` v3 with `custom_start_frame_url`) comes back on a bigger canvas than the character's. The import crops it back to the character canvas, keeping it centred horizontally and moving it so its feet line up with the same direction's idle (else its rotation). It prints `Fitted <anim>/<dir> from WxH to WxH`.
 - **Case-only renames** (`run` → `Run`) are fine.
 - **Name new characters with `-Folder`.** v3 characters' ZIPs all call their folder `Idle`; the fetch refuses a folder name another character already has.
 - Manifest fields: `id`, `used_by` (the scene), `offset_y`, `rename`, `style` (the house style id, or `legacy`), `view`, and optionally `size: "boss"` (256 px canvas) or `body: "quadruped"`.
@@ -40,7 +41,7 @@ The same as PixelLab's character ZIP:
 ```
 anims/<folder>/
   metadata.json                         PixelLab's ZIP manifest (see below)
-  rotations/<direction>.png             one still per direction  -> idle_<direction>
+  rotations/<direction>.png             one still per direction  -> idle_<direction> (an animation named idle replaces it in the directions it has)
   animations/<Anim>/<direction>/
     frame_000.png, frame_001.png, ...   -> <anim>_<direction>   (anim lowercased: Walk -> walk_east)
   sprite_frames.tres                    GENERATED; don't hand-edit, re-fetch
@@ -68,7 +69,7 @@ Directions (8): `south, south-east, east, north-east, north, north-west, west, s
 ## In Godot
 
 - A character scene is a `CharacterBody2D` with a `GroundShadow` first (at the feet), an `AnimatedSprite2D` (using `sprite_frames.tres`, at scale 1), and a `CollisionShape2D`.
-- **Anchor:** the node origin must sit at the feet, for Y-sorting and collisions. `offset.y = canvas_height/2 - feet_y`. `measure_anchor.ps1` measures it from the idle rotations and walk frames; attacks and falls crouch and would pull it off. Keep the scene's value and `offset_y` in the manifest in sync.
+- **Anchor:** the node origin must sit at the feet, for Y-sorting and collisions. `offset.y = canvas_height/2 - feet_y`. `measure_anchor.ps1` measures it from the frames the game plays, the idle and walk animations (the rotations only when there is no animation yet): PixelLab's template animations are often drawn a few px higher on the canvas than the rotations, so measuring the stills leaves the sprite floating above its shadow. Attacks and falls crouch and would pull it off, so they are skipped. After adding animations, re-run `fetch_character.ps1` (it re-measures) and copy the new offset into the scene, and re-measure anything placed relative to the feet (hand and attachment points). Keep the scene's value and `offset_y` in the manifest in sync.
 - **Collision:** never typed in. Add the character's rule to `props/collision.json` (a footprint at the feet, `depth` 20) and run `./tools/fit_collision.ps1` after the anchor is set: it fits the capsule to the rotations' opaque pixels. See [collision.spec.md](collision.spec.md).
 - **Direction picking and fallbacks** live in `characters/anim_dir.gd` (`AnimDir`, [spec](../characters/anim_dir.spec.md)): exact direction → horizontal part (`north-east` → `east`) → the caller's last horizontal facing → empty (the caller falls back to `idle_<dir>`). Partial direction sets (east/west only) still look fine, and adding the missing directions later needs no code changes.
 - Every generated animation loops. One-shot actions (`fall_*`, `attack_*`) are switched to non-looping in code, so a rebuild doesn't undo it.

@@ -50,7 +50,7 @@ flowchart LR
    - **PixelLab assets** (characters, `map_object`/`object` props): edit the stored asset with `pixelart_workbench(argv=["edit", "character:<id>:<direction>", "--changes", "[...]"])` (layer `"image"`; use `patch_pixels` with each pixel's current colour as `expected`, so a wrong guess fails instead of drifting), check the before/after it returns, then write it back with `save_to_asset(image=<result id>, target="character:<id>:<direction>")` (`:<group id>` for one direction of an animation, `object:<id>` for an object). Save each direction with its own call. Then re-fetch and check `git status`: only the frames you fixed should change. Every `save_to_asset` reply prints its undo call.
    - Find the pixels in the local copy first (it equals PixelLab's): look the feature up by colour, not by eye, and patch only the pixels that must change. Do the fix on every direction that shows the feature; animations made before the fix keep the old look, so fix their frames the same way or animate again.
    - **Hand-drawn props** (`-Kind file`, sources in `props/_source/`): the drawing is the master. Change its recipe or a small script beside it and `fetch_pixellab.ps1 -Rebuild <cat/name>`.
-   - Keep a character's hand-drawn front view (`characters/style/<Name>.recipe.json`) in line with a fixed character, so a later rotation keeps the fix.
+   - If a character was rotated from a hand-drawn front view (`characters/style/<Name>.recipe.json`), keep that drawing in line with the fix, so a later rotation keeps it.
 
 ## Files
 
@@ -121,8 +121,8 @@ A bad group: `./tools/fetch_pixellab.ps1 -Remove category/name`. Grep `levels/` 
 ### A new character
 
 1. Check whether it already exists: `list_characters(search="...")`.
-2. Draw the front view by hand and rotate it ([style.spec.md](../characters/style/style.spec.md)), `wait_for_jobs`, then `get_character` and look at the preview.
-3. **Base pose first.** A new character is made in two paid stages with the user's review between them: the rotation (the 8-direction base pose), then the animations. Show the user all 8 rotations as one sheet (send it as a file) and wait for their approval before generating any animation; fix a bad pose in the free front drawing and rotate again. The user may skip the review ("just make it all"), for one character or from then on.
+2. Make the base pose as [style.spec.md](../characters/style/style.spec.md) says, `wait_for_jobs`, then `get_character` and look at the preview.
+3. **Base pose first.** A new character is made in two paid stages with the user's review between them: the rotation (the 8-direction base pose), then the animations. Show the user all 8 rotations as one sheet (send it as a file) and wait for their approval before generating any animation; fix a bad pose as the style spec says (change the prompt, or the drawing it was rotated from) and make it again. The user may skip the review ("just make it all"), for one character or from then on.
 4. `./tools/fetch_character.ps1 -Id <character id> -Folder <Name> -UsedBy characters/<x>.tscn`. Put the printed offset in the scene's `AnimatedSprite2D.offset` and in the manifest's `offset_y`; set `style` and `view` on the entry.
 5. Wire up the scene. See [animation-pipeline.md](animation-pipeline.md).
 
@@ -133,7 +133,7 @@ A bad group: `./tools/fetch_pixellab.ps1 -Remove category/name`. Grep `levels/` 
    animate_character(character_id=<id>, mode="pixminimax", frame_count=8, keep_first_frame=false,
        animation_name="run", directions=["south"],
        action_description="a fast looping run cycle, body leaning forward, ... the other arm keeps holding the umbrella against his side in every frame",
-       subject_description="<the character's style suffix, see style.spec.md>")
+       subject_description="<a short summary of the character plus the style suffix, see style.spec.md>")
    ```
 2. **Inspect** for free: `pixelart_workbench(argv=["inspect", "character:<id>:south:<group id>"])`.
 3. **Add the other 7 directions to the same group**: the same call plus `animation_group_id=<group>` and the 7 remaining `directions`. It costs 7.

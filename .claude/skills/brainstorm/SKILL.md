@@ -38,14 +38,14 @@ The format is [docs/brainstorm.md](../../../docs/brainstorm.md). Read it first. 
 
 **Objects, not scenes** (rule 7 in [docs/asset-pipeline.md](../../../docs/asset-pipeline.md)): break every place into the objects it's made of (an empty storefront shell, then the espresso machine, pastry case, cups and sign in front of it) and plan each object as its own row. Never plan a scene or composite as one asset, and never prompt for one. The level generator composes the objects.
 
-**Lack.** One row per new asset, with an `A` id. Size it against yardsticks from what exists (a person is about 110 px tall on a 128 px canvas, a boss 256; record the project's own yardsticks in `docs/game.md` as they appear: a storey, a stall, a road lane, a floor tile). Choose **How** in this order of preference, cheapest first:
+**Lack.** One row per new asset, with an `A` id. Size it against the yardsticks in `docs/game.md` (a person, an animal, a boss, a grid cell; record new ones there as they appear: a storey, a stall, a road lane). Choose **How** in this order of preference, cheapest first:
 
 1. `reuse`: an existing sheet as is, from any category. This is the default; every other row says why nothing existing fits.
 2. `variant`: redraw an existing recipe (`props/_source/<cat>/`) with changes, added as a new frame of the same group. Free.
 3. `draw`: a new hand drawing with `pixelart_workbench draw`. Free. Blocky things (buildings, kerbs, cars, furniture, floors) are always drawn.
 4. `detail`: a PixelLab detail pass (`edit_image_pro_flash`, palette correction on) on an approved drawing, where faces, dense goods or fine texture need it. It replaces the master frame, so every scene that uses it gets the detail; detail the pieces that get reused most. Cost depends on the longest side: 5 generations up to 96 px, 6 up to 208, 9 up to 256 (the limit). Price bigger frames with `get_pro_flash_capabilities` (free).
 5. `generate`: text or reference to image, only when a drawing can't do the job.
-6. `character`: hand-drawn front view, then rotation (~2), base-pose review by the user, then animations (pixminimax, 1 per direction).
+6. `character`: the character pipeline in `characters/style/style.spec.md` (base pose ~1-2, review by the user, then animations at 1 per direction).
 
 **Prompts.** For each non-reuse row, a brief: canvas, the blocks and their sizes, palette names (propose any new colour with a name), the details to add, all taken from the Sources observations. For PixelLab rows: the exact tool, settings and prompt text, as in [docs/asset-pipeline.md](../../../docs/asset-pipeline.md).
 
