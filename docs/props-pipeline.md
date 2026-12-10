@@ -1,0 +1,72 @@
+# Props pipeline (PixelLab → sprite sheets → levels)
+
+Static objects (furniture, food, fixtures, walls, facades, street furniture) and floor tiles. **Where they come from and how to add new ones is in [asset-pipeline.md](asset-pipeline.md).** In short: every prop is an entry in `props/pixellab.json`, and `tools/fetch_pixellab.ps1` turns the manifest into one horizontal sprite sheet per group. This page covers what comes out and how levels use it.
+
+```
+props/pixellab.json ──fetch_pixellab.ps1──►  props/<category>/<name>.png      (sheet, 1 row, frame i = manifest entry i)
+  (+ props/_source/*.png)                    props/catalog.json               (index)
+                                             props/_preview/contact_sheet.png (every sheet, frame numbers)
+```
+
+```powershell
+./tools/fetch_pixellab.ps1 -Key props/crate -Id <uuid> -Prompt "wooden crate of apples" -Style blocky   # add a frame (creates the group)
+./tools/fetch_pixellab.ps1 -Remove props/bad_group                                                     # drop a group everywhere
+./tools/fetch_pixellab.ps1 -Rebuild buildings/storefront                                               # re-pack a group in order (replace frames in place)
+./tools/fetch_pixellab.ps1                                                                             # rebuild everything in the manifest
+```
+
+## How packing works
+
+- **Order:** frame `i` of a sheet is entry `i` of that group in `props/pixellab.json`.
+- **Incremental:** existing sheets are read back first, so **frame indices never change**. New images are appended. Images already in the sheet (same pixels, by SHA-1 hash in `catalog.json`) are skipped, so re-running a fetch is always safe.
+- **Trimming:** each image is cropped to its opaque pixels unless the entry has `"trim": false`. That puts the ground contact at the bottom of the frame. Tiles keep their full canvas.
+- **Mixed sizes:** in a group of mixed sizes, the frame size is the largest variant, and smaller variants are bottom-centered.
+
+## catalog.json
+
+Keyed by `category/name`:
+
+| Field | Meaning |
+|---|---|
+| `sheet` | `res://props/<category>/<name>.png` |
+| `frames` | Variant count = `Sprite2D.hframes` |
+| `frame_width`, `frame_height` | Size of one frame in px |
+| `prompt`, `view` | From the manifest entry |
+| `raw_name` | Staging name (`PL_<category>__<name>`) |
+| `sources[i]`, `hashes[i]` | Staged file name and pixel hash of frame `i`, used for dedupe |
+
+## Using a prop in Godot
+
+`Sprite2D` → `texture` = the sheet, `hframes` = `frames`, `frame` = variant (drag the **Frame** slider in the Inspector to browse). For y-sorting, anchor at the base: `offset = (0, -frame_height / 2)`, then put the node where the object touches the ground. Solid props are a `StaticBody2D` (layer 1 "world") whose box is **measured from the art**, never typed in: give the prop a rule in `props/collision.json` (`sprite` = the whole graphic, `footprint` = snug width, `depth` px deep) and place it with `Add-Prop ... -Solid`. See [collision.spec.md](collision.spec.md).
+
+Every prop ([art-style.spec.md](art-style.spec.md)) is drawn at its in-game size and placed at scale 1; characters are ~100–120 px tall.
+
+## Floor tiles (TileMapLayer)
+
+Floors go in a `TileMapLayer`, not in Sprite2Ds: a `TileSet` with one atlas source per floor sheet (hand-drawn square tiles, or a PixelLab Wang tileset in mask order). A `@tool` script that fills the layer from a few exported settings (area, special rows) keeps the floor in step with the level generator; give it a `regenerate_on_ready` switch so you can still hand-paint.
+
+## Generating a level
+
+Levels are **generated, never hand-edited**: a script `tools/gen_<level>.ps1` reads `props/catalog.json`, places props with `tools/level_kit.ps1`, and writes `levels/<level>.tscn`. Change the layout in the script and re-run it.
+
+```powershell
+param([string] $Project = (Split-Path -Parent $PSScriptRoot))
+$ErrorActionPreference = 'Stop'
+. "$PSScriptRoot/level_kit.ps1"
+New-Level $Project
+Add-NodeGroup 'Props'
+foreach ($i in 0..4) { Add-Prop 'props/crate#0' (100 + $i * 80) 40 'Props' -Solid }
+Save-Level 'levels/yard.tscn' 'Yard'
+```
+
+```mermaid
+flowchart LR
+    C["props/catalog.json"] --> G["tools/gen_level.ps1<br/>(layout in code)"]
+    R["props/collision.json"] --> G
+    G -- "Add-Prop -Solid<br/>box measured from the PNG" --> T["levels/level.tscn"]
+    T --> TE["tests: collision fit,<br/>no pilot sheets, layout"]
+```
+
+- Put props under a `y_sort_enabled` node so they sort against the characters (`Add-NodeGroup`).
+- Keep the layout's numbers (rows, spacing, bounds) as named variables at the top of the script, derived from the catalog's frame sizes where possible.
+- Write a test for what the level promises (spawn points clear, exits reachable), and run `./tests/run_tests.ps1 collision`.

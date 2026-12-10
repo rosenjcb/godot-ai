@@ -1,0 +1,3 @@
+{
+  "_doc": "Collision rule per asset (docs/collision.spec.md). Key: a props/catalog.json key or an anims/<Character> folder. mode sprite = the box is the opaque pixels of the frame; mode footprint = snug to the opaque width, `depth` px deep, ending at the opaque bottom. Sizes are measured from the art by tools/collision.ps1, never typed in. Fit characters: ./tools/fit_collision.ps1; levels: re-run their gen_*.ps1."
+}

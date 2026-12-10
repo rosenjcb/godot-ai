@@ -1,0 +1,30 @@
+{
+  "_comment": "Master palette for every asset (docs/art-style.spec.md). A starter set: replace or extend it during project setup. Add a colour only deliberately, with a name, and reuse the names in recipes. Tones of one material go base / _l (top face, lighter) / _d (shadow).",
+  "style": "blocky",
+  "view": "low top-down",
+  "colors": {
+    "ink": "#14110e",
+    "white": "#f4f1ea",
+    "grey_l": "#c9c6bf",
+    "grey": "#8f8c86",
+    "grey_d": "#57544f",
+    "stone_l": "#efe3c6",
+    "stone": "#e4d6b6",
+    "stone_d": "#c4b08a",
+    "wood_l": "#c48a52",
+    "wood": "#a06a3a",
+    "wood_d": "#6e4524",
+    "metal_l": "#a9d0e4",
+    "metal": "#7fb2cf",
+    "metal_d": "#5a8aa8",
+    "red": "#c0392b",
+    "red_d": "#8e2a20",
+    "green": "#5c9a64",
+    "green_d": "#3f7a4a",
+    "yellow": "#ffe27a",
+    "blue": "#3d6fb6",
+    "skin_l": "#f2c9a0",
+    "skin": "#e0a878",
+    "skin_d": "#b97f55"
+  }
+}

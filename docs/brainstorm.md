@@ -1,0 +1,85 @@
+# Brainstorms (`*.brainstorm.md`)
+
+A **brainstorm** is the record of thinking that comes *before* a spec: what we looked at, what we considered, what the user decided, and what we plan to make. It sits next to the spec it feeds (`levels/harbour/harbour.brainstorm.md` next to `harbour.spec.md`). The spec stays the contract: what is built and tested. The brainstorm keeps the why: the sources, the options we dropped, and the plan for making the art.
+
+It is a companion document in the [spec.md](https://github.com/rosenjcb/spec.md) family, like `*.review.md` (`type: Review`). Its general part (frontmatter, Goal, Sources, Ideas, Decisions, Open questions, Outcome) is project-neutral. The **Asset plan** section is this template's extension for PixelLab art. The `brainstorm` skill ([.claude/skills/brainstorm/SKILL.md](../.claude/skills/brainstorm/SKILL.md)) writes and updates these files.
+
+```mermaid
+flowchart LR
+    I["Idea<br/>(place, character,<br/>prop family)"] --> B["name.brainstorm.md<br/>status: open"]
+    R["refs/ images<br/>+ observations"] --> B
+    B --> P["Asset plan<br/>have / lack / prompts / budget"]
+    P --> U{"User approves?"}
+    U -- "changes" --> B
+    U -- "yes: status approved" --> S["spec-md: name.spec.md"]
+    U -- "yes" --> A["props-pipeline /<br/>animation-pipeline"]
+```
+
+## When to write one
+
+- A new place, character, enemy, or prop family: anything that needs new art.
+- A design with real options, where the user should see what was weighed.
+- Not for a bug fix or a small change to something that already exists. Update its spec instead.
+
+## Frontmatter
+
+```yaml
+---
+type: Brainstorm
+title: "Brainstorm: Harbour"
+spec: ./harbour.spec.md            # the spec it feeds (may not be written yet)
+status: open                       # open | approved | superseded
+timestamp: 2026-12-08T12:00:00Z
+---
+```
+
+The spec links back with `brainstorm: ./harbour.brainstorm.md` in its own frontmatter.
+
+`status` works like a review's: it stays `open` until the user approves the plan in so many words. **Only the user approves.** On approval, set `status: approved`, a new `timestamp`, and fill in **Outcome**. A brainstorm that a newer one replaces becomes `superseded`, with a link to the new one.
+
+## Sections, in this order
+
+Every item gets a short id, so the spec, the plan and the conversation can point at it: `S1` (source), `I1` (idea), `D1` (decision), `Q1` (question), `A1` (asset). Ids are never reused or renumbered; drop an item by marking it, not by deleting it.
+
+1. **Goal.** One paragraph: what we're deciding and for which part of the game.
+2. **Sources.** What we looked at, as a table: id, what it is (photo, map, article, existing asset, conversation), where it is, and **what it shows**, written as concrete observations ("kerb painted red and white", "metal shutters painted with portraits").
+
+   **Every image source is bundled with the brainstorm**, so we always know what inspired the art. Images are committed to a `refs/` folder next to the brainstorm, named `s<N>_<slug>.<png|jpg>` after their source id (`refs/s3_road.png`), with a `.gdignore` in the folder so Godot never imports them. The Sources section shows them as a small grid of markdown images above the table. A source the conversation mentions but that isn't saved yet is listed with its file name and a **To do** note: images pasted into a chat don't reach the disk, so the user saves them (or gives a path or URL to copy from). Third-party images (street view, photos) are references only: they never go into the game, and we don't trace them.
+3. **Ideas.** The options, as a table: id, idea, verdict (`keep`, `drop`, `later`), and why. Dropped ideas stay, so nobody proposes them again without knowing why they were dropped.
+4. **Decisions.** What is settled, as a table: id, decision, who (`user` or `proposed`), and the source or idea ids it rests on. A `proposed` decision is only a recommendation until the user confirms it.
+5. **Open questions.** What the user still has to decide, as a list with ids. Each says what changes depending on the answer.
+6. **Asset plan.** See below.
+7. **Outcome.** Empty until approval. Then: the specs, scenes and manifest entries that came out of it, with links.
+
+## The asset plan
+
+The asset plan turns the ideas into a shopping list, and says what is free and what costs generations.
+
+**Reuse first.** Every asset is a shared library item (rule 6 in [asset-pipeline.md](asset-pipeline.md)): search what exists before planning anything new, never plan a second copy of something that exists, and plan new assets as generic, reusable pieces.
+
+**Have.** What exists and can be reused as is, from any category: sheets from `props/catalog.json` (`props:<cat/name>`), characters from `anims/pixellab.json` (`character:<uuid>`), scenes. Use the same `resource_ids` form the specs use.
+
+**Objects, not scenes.** Break each place into its objects (rule 7 in [asset-pipeline.md](asset-pipeline.md)): a shell (storefront, facade, wall) plus the props that fill it. Each object is its own row; a scene or composite is never one asset.
+
+**Lack.** Everything new, one row per asset:
+
+| Column | Meaning |
+|---|---|
+| Id | `A1`, `A2`… |
+| Asset | What it is, and its key in the manifest it will go into (`street/facade`, `vehicles/car`, a character name) |
+| Size | The canvas in px at scale 1, measured against what exists (a figure is about 110 px tall on a 128 px canvas) |
+| How | `reuse` (the default), `variant` (redraw an existing recipe as a new frame of the same group), `draw` (hand-drawn with `pixelart_workbench`, free), `detail` (a detail pass on a drawing), `generate` (PixelLab from text or a reference), `character` (the character pipeline) |
+| Cost | Generations, as a number. Drawing is 0 |
+| Sources | The `S` ids it is drawn from |
+| Pass | Which build pass needs it (the first pass, later) |
+
+**Prompts.** For each `draw`, `detail`, `generate` or `character` row, the brief that will be used: for a drawing, the shapes, sizes, palette names and details to draw; for a PixelLab call, the exact tool, settings and prompt text. Prompts follow [art-style.spec.md](art-style.spec.md) and [perspective.spec.md](perspective.spec.md) and name the details seen in the sources.
+
+**Budget and order.** Total generations, split into batches. Any batch of 25 or more is marked as needing the user's go-ahead. Then the order of work: pilots first ([pilot.spec.md](pilot.spec.md)), then the mock-up, then approval, and only then promotion and generations.
+
+## Rules
+
+- A brainstorm never spends generations. It plans them; the user approves; the pipeline skills spend them.
+- Write observations, not adjectives: "honey-coloured rough-cut stone blocks, about 40 × 20 cm" beats "authentic old stone".
+- Follow the content rules in [game.md](game.md) (real places, real people, tone).
+- When the spec is written, it cites the brainstorm's decision ids where they explain a requirement, and the brainstorm's Outcome links the spec.

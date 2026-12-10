@@ -1,0 +1,66 @@
+---
+name: setup-project
+description: Turn this template into a new game, or set up a new machine for an existing one. Interviews the user (name, pitch, genre, camera, art style, palette, tone and content rules), writes docs/game.md, renames the Godot project, tunes the art specs and palette, records the Godot path, enables the git hooks, checks the PixelLab MCP server and the spec-md skill, runs the tests, and points at the first brainstorm. Use when docs/game.md doesn't exist (a fresh copy of the template), when the user says "set up", "new game", "start a project", "init", or when the tools can't find Godot.
+---
+
+# Set up a project from the template
+
+**A project is new when `docs/game.md` doesn't exist.** Then nothing about the game is decided yet: no name, no pitch, no art. Don't start building features or art; run this setup first. It is a conversation, not a script: ask, record the answers, and keep every decision in the files below so the next session knows it.
+
+Do the machine checks (step 1) quietly, then the interview. Ask a few questions at a time (AskUserQuestion when available), offer the template defaults as the recommended option, and accept "you decide" (then pick the default and say so).
+
+## 1. Machine checks (every new clone or machine)
+
+| Check | How | If missing |
+|---|---|---|
+| Godot 4 | `. ./tools/godot.ps1; Resolve-Godot` | Ask for the exe path and write it to `.godot-path` (git-ignored). Also set `godotTools.editorPath.godot4` in `.vscode/settings.json` if they use VS Code. |
+| Git hooks | `git config core.hooksPath` is `.githooks` | `git config core.hooksPath .githooks` (the pre-commit spec/asset check) |
+| PixelLab MCP | a `mcp__pixellab__*` tool exists (e.g. `get_balance`) | Tell the user to add the PixelLab MCP server (https://pixellab.ai, MCP docs) to Claude Code with their API key, and never to commit the key. Art work waits until it is connected; setup can continue. |
+| spec-md | the `spec-md` skill is listed, or `npx @rosenjcb/spec-md --help` works | Point at https://github.com/rosenjcb/spec.md (Claude Code plugin + `npx @rosenjcb/spec-md lint .`). Specs still work as plain markdown without it. |
+| PowerShell 7 | `pwsh --version` | The tools need PowerShell 7 (`winget install Microsoft.PowerShell`). |
+| Import + tests | `./tests/run_tests.ps1` | Fix before going on: the template passes on a fresh copy. |
+
+If `docs/game.md` already exists, stop after this table: it's an existing project on a new machine.
+
+## 2. The interview (fresh template only)
+
+Ask, in roughly this order. Each answer goes to the file in the right column.
+
+| Topic | Ask | Template default | Goes to |
+|---|---|---|---|
+| Name | The game's name (and a short code name for files, if different) | none: must ask | `project.godot` `config/name`, `docs/game.md`, `README.md` title, `CLAUDE.md` title |
+| Pitch | One or two sentences: what the player does and why it's fun | none: must ask | `docs/game.md` |
+| Genre and camera | Top-down free movement, side-scroller, isometric, … | top-down, 3/4 view (`low top-down`) | `docs/perspective.spec.md`, `art/palette.json` `"view"` |
+| Art style | Keep the blocky house style, tune it, or describe another | blocky shapes, detailed surfaces, 1 px ink outline | `docs/art-style.spec.md`, `characters/style/style.spec.md`, `art/palette.json` `"style"` |
+| Palette | Mood, setting colours, any colours they love or hate | the starter palette in `art/palette.json` | `art/palette.json` (named colours, `ink` required; base / `_l` / `_d` tones) |
+| Characters | Who the player is; size (128 px default, bosses 256) | 128 px cast | `docs/game.md` (cast), later the character pipeline |
+| Setting | Where and when; real or invented places | none | `docs/game.md` |
+| Tone and content rules | Humour, violence, real people or brands (parody?), languages | invent businesses and people; no real brands | `docs/game.md` "Content rules" |
+| Controls | Keyboard/mouse/gamepad; the core verbs | WASD + arrows move | `project.godot` input map, `docs/game.md` |
+| Platforms | Desktop, web (itch.io?) | Web export preset included | `export_presets.cfg`; itch target in `.itch-game` (`<user>/<game>`) for `tools/deploy_web.ps1` |
+| Budget | PixelLab plan / monthly generations; the batch size that needs a go-ahead | ask before 25+ | `CLAUDE.md` rules |
+
+## 3. Write it down
+
+1. **`docs/game.md`** from [game.template.md](game.template.md): fill every section from the answers; write "Undecided" rather than inventing. This file's existence marks the project as set up.
+2. **`project.godot`**: `config/name`. Replace the placeholder label in `main.tscn` with an empty world (or the first real scene once there is one).
+3. **`CLAUDE.md`**: replace the title and the "What this project is" line; adjust the art bullets if the style or camera changed; add project-specific rules (content rules, budget). Remove the "New project?" section's instruction to run setup only if you're sure `docs/game.md` exists.
+4. **`README.md`**: the title and a one-paragraph pitch at the top; keep the stack and workflow sections.
+5. **Art specs**, if the style or camera changed: rewrite the rules in `docs/art-style.spec.md`, `docs/perspective.spec.md` and `characters/style/style.spec.md`, drop their "Template default" notes, and keep `art/palette.json` `"style"` / `"view"` in step. Adjust the tests (`tests/test_art_style.gd`, `test_style.gd`, `test_perspective.gd`) only where a rule really changed (e.g. no outline, a different colour budget). If the defaults stay, just drop the "Template default" notes.
+6. **Palette**: write the agreed colours to `art/palette.json`, each named; keep `ink`.
+7. Run `./tests/run_tests.ps1` and `./tools/check_spec_assets.ps1`. Both must pass.
+8. Offer to commit ("Initial setup: <name>") but commit only if the user says so.
+
+## 4. First steps after setup
+
+Suggest, don't start:
+
+1. **Brainstorm the first place or the player character** (`brainstorm` skill): references, ideas, the asset plan.
+2. **Pilot the look**: hand-draw 3–5 key props and the player's front view, mock them up together (`./tools/mockup.ps1`), and get the user's approval before any paid generation.
+3. **Specs before code**: each feature gets a `*.spec.md` (spec-md skill) with FR/TC ids, and tests tagged with them (`write-tests` skill).
+
+## Rules
+
+- Never commit `.godot-path`, `.claude/settings.local.json` or any API key.
+- Don't spend PixelLab generations during setup.
+- Record decisions as the user's only when they made them; mark your own picks as defaults in `docs/game.md`.

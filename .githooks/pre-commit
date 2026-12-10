@@ -1,0 +1,4 @@
+#!/bin/sh
+# Pre-commit: specs that describe something with art must list its PixelLab resource_ids.
+# Enable once per clone:  git config core.hooksPath .githooks
+exec pwsh -NoProfile -NonInteractive -File tools/check_spec_assets.ps1
