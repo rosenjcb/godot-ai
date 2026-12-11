@@ -216,4 +216,4 @@ template.json, CHANGELOG.md   template sync: game-owned files, release notes
 - Godot 4.7. The tools find it through `$GODOT`, a `.godot-path` file in the root (git-ignored), or `godot` on PATH.
 - Claude Code, with the PixelLab MCP server connected (your own API key; never commit it).
 - Optional: the [spec-md](https://github.com/rosenjcb/spec.md) Claude Code plugin; `butler` for itch.io deploys.
-- Once per clone: `git config core.hooksPath .githooks`.
+- Once per clone: `git config core.hooksPath .githooks`. In a game made from the template, also `python3 install_tools.py` (Windows: `python install_tools.py`): games don't commit the template's tools, they install them at the release pinned in `template.lock.json` ([docs/template-sync.md](docs/template-sync.md)).

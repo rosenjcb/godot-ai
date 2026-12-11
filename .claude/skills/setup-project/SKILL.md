@@ -13,6 +13,7 @@ Do the machine checks (step 1) quietly, then the interview. Ask a few questions 
 
 | Check | How | If missing |
 |---|---|---|
+| Template tools | `tools/py/_common.py` exists | A game installs the template's tools instead of committing them: `python3 install_tools.py` (Windows: `python install_tools.py`). Needs Python (below) and the template repo once. |
 | Godot 4 | `./tools/godot` prints the path | Ask for the exe path and write it to `.godot-path` (git-ignored). Also set `godotTools.editorPath.godot4` in `.vscode/settings.json` if they use VS Code. |
 | Git hooks | `git config core.hooksPath` is `.githooks` | `git config core.hooksPath .githooks` (the pre-commit spec/asset check) |
 | PixelLab MCP | a `mcp__pixellab__*` tool exists (e.g. `get_balance`) | Tell the user to add the PixelLab MCP server (https://pixellab.ai, MCP docs) to Claude Code with their API key, and never to commit the key. Art work waits until it is connected; setup can continue. |
@@ -49,7 +50,7 @@ Ask, in roughly this order. Each answer goes to the file in the right column.
 5. **Art specs**, if the style or camera changed: rewrite the rules in `docs/art-style.spec.md`, `docs/perspective.spec.md` and `characters/style/style.spec.md`, drop their "Template default" notes, and keep `art/palette.json` `"style"` / `"view"` in step. Adjust the tests (`tests/test_art_style.gd`, `test_style.gd`, `test_perspective.gd`) only where a rule really changed (e.g. no outline, a different colour budget). If the defaults stay, just drop the "Template default" notes.
 6. **Palette**: write the agreed colours to `art/palette.json`, each named; keep `ink`.
 7. Run `./tests/run_tests` and `./tools/check_spec_assets`. Both must pass.
-8. **Template lock**: `./tools/template_sync -Adopt` records which template release the game was made from in `template.lock.json`, so later template releases can be synced in (`template-sync` skill, [docs/template-sync.md](../../../docs/template-sync.md)). Commit it with the setup.
+8. **Template lock and engine**: `./tools/template_sync -Adopt` records which template release the game was made from in `template.lock.json`, so later template releases can be synced in (`template-sync` skill, [docs/template-sync.md](../../../docs/template-sync.md)). Then `python3 install_tools.py`: it takes the template's tools (the engine) out of git, keeps them on disk and git-ignores them, so the game commits only its own work and the template content. Commit both with the setup.
 9. Offer to commit ("Initial setup: <name>") but commit only if the user says so.
 
 ## 4. First steps after setup

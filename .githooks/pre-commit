@@ -1,7 +1,16 @@
 #!/bin/sh
 # Pre-commit checks. Enable once per clone:  git config core.hooksPath .githooks
-#  1. specs that describe something with art list its PixelLab resource_ids
+#  1. specs that describe something with art list its PixelLab resource_ids, and the art debt they carry
 #  2. brainstorms show every reference image they bundle (docs/brainstorm.md)
 # Git runs hooks with sh on every OS (Git for Windows too), so the bash launchers work everywhere.
+
+# In a game, the template's tools are installed from the pinned release, not committed (install_tools.py):
+# install them on a fresh clone.
+if [ -f template.lock.json ] && [ ! -f tools/py/_common.py ]; then
+    for py in "${PYTHON:-}" python3 python; do
+        [ -n "$py" ] && command -v "$py" >/dev/null 2>&1 && "$py" install_tools.py && break
+    done
+    [ -f tools/py/_common.py ] || { echo "Install the template's tools first: python3 install_tools.py" >&2; exit 1; }
+fi
 bash tools/check_spec_assets || exit 1
 exec bash tools/check_brainstorms

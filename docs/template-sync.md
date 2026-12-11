@@ -2,6 +2,17 @@
 
 A game is made from this template with "Use this template" (or `gh repo create --template`). That gives the game a fresh history with no link back, so `git merge` can't bring in template fixes. Instead the template publishes **releases** (git tags `X.Y.Z` or `vX.Y.Z`; the tools accept both, with GitHub release pages and [CHANGELOG.md](../CHANGELOG.md)), and each game pulls them with `tools/template_sync`, which merges file by file.
 
+## Engine and content
+
+The template ships two kinds of files, and a game treats them differently:
+
+| | What | In a game |
+|---|---|---|
+| **Engine** | The tools: `tools/*` (Python in `tools/py/`, the launchers, the mock-up scene) and the test runner (`tests/run_tests*`, `tests/test_case.gd`). The patterns are `engine` in `template.json`. | **Installed, not committed.** `install_tools.py` writes them at the release pinned in `template.lock.json` and lists them in a managed block of `.gitignore`, like packages pinned by a lock file. Never edited in the game: a fix goes upstream into the template, and a game extends the engine with files of its own (`tools/gen_<level>.py`, its own tools), which it commits. |
+| **Content** | CLAUDE.md, docs, skills, specs, runtime scripts (`characters/anim_dir.gd`, `art/art_finish.gd`…), the feature tests, `.githooks/`, `install_tools.py` | **Committed, merged on sync.** Games customise these (CLAUDE.md, the art specs), Godot needs the runtime scripts to build, and Claude reads the docs and skills, so they live in the game and syncs three-way merge them. |
+
+**After cloning a game:** `python3 install_tools.py` (Windows: `python install_tools.py`) installs the engine; the pre-commit hook does it too when the engine is missing. It needs the template repo once, to fetch the pinned release. `-WhatIf` shows what it would do; engine files edited by hand stop it unless `-Force`.
+
 ```mermaid
 flowchart LR
     T["template repo<br/>main"] -- "template_release<br/>tag vX.Y.Z + notes" --> R["release vX.Y.Z"]
@@ -15,10 +26,11 @@ flowchart LR
 
 | File | Where | What |
 |---|---|---|
-| `template.json` | template (synced to games) | The template's git URL and branch, and `exclude`: game-owned files that are never synced (`README.md`, `project.godot`, `art/palette.json`, the asset manifests, `docs/game.md`…). Every other file the template tracks is template-owned. |
+| `template.json` | template (synced to games) | The template's git URL and branch, `engine`: the tools, installed into games and git-ignored there, and `exclude`: game-owned files that are never synced (`README.md`, `project.godot`, `art/palette.json`, the asset manifests, `docs/game.md`…). Every other file the template tracks is template-owned content. |
+| `install_tools.py` | template (synced) | Installs the engine at the locked release (standalone: Python and git only, so it works on a fresh clone). |
 | `template.lock.json` | each game (committed) | The template commit the game last synced to (`commit`, `version`), the repo, the date, and `skip`: the game's own list of paths (wildcards allowed) never to sync, for files it has taken over for good. |
 | `CHANGELOG.md` | template (synced) | What each release changed, and under **Action** what a game must do after syncing. |
-| `tools/template_sync` | template (synced) | Adopt, check and sync. |
+| `tools/template_sync` | engine (installed) | Adopt, check and sync. |
 | `tools/template_release` | template only | Cut a release. |
 
 ## In a game
@@ -31,7 +43,7 @@ flowchart LR
 ./tools/template_sync -Ref main         # or the template's main branch, between releases
 ```
 
-The tree must be clean first (commit or stash; `-Force` overrides), so the sync is a diff of its own. Then, per template-owned file:
+The tree must be clean first (commit or stash; `-Force` overrides), so the sync is a diff of its own. The engine is installed from the new release (engine files the game had committed are staged as removed from git and stay on disk, ignored). Then, per content file:
 
 | Your copy | Result |
 |---|---|
@@ -60,9 +72,9 @@ A game made before sync existed has no lock and no sync script. Run the template
 <path to the template clone>/tools/template_sync -Root . -Adopt      # in the game's folder (bash, zsh or PowerShell)
 ```
 
-`-Adopt` compares the game with every commit on the template's main branch, lists the three closest (files identical / files in that commit), and records the best one in `template.lock.json` without changing anything else. If you know the commit the game was made from, give it: `-Adopt -Base <sha or tag>`. Commit the lock, then sync as above (the first sync brings `tools/template_sync` into the game).
+`-Adopt` compares the game with every commit on the template's main branch, lists the three closest (files identical / files in that commit), and records the best one in `template.lock.json` without changing anything else. If you know the commit the game was made from, give it: `-Adopt -Base <sha or tag>`. Then sync as above, with `-Force` if the new lock is the only uncommitted file: the first sync brings `install_tools.py`, installs the engine, and takes the engine files the game had committed out of git.
 
-The setup skill adopts a new game right after setup, so new games start with a lock.
+The setup skill adopts a new game right after setup and runs `install_tools.py`, so new games start with a lock and without the engine in their history.
 
 ### Taking a file over
 

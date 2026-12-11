@@ -3,8 +3,10 @@
 
 A game made with "Use this template" shares no git history with the template, so this works per file.
 template.lock.json (committed in the game) records the template commit the game last synced to: the base.
-For every file the template tracks, except the game-owned ones in template.json "exclude" and the game's
-own "skip" list in the lock:
+The template's engine (template.json "engine": tools/*, the test runner) isn't merged: it is installed from the
+new release by install_tools.py (git-ignored in the game, never committed; edited engine files stop the sync
+unless -Force). For every other file the template tracks (content: docs, skills, specs, runtime scripts), except
+the game-owned ones in template.json "exclude" and the game's own "skip" list in the lock:
 
   yours = template's new version             nothing to do
   yours = any earlier template version       replaced by the new version (you never edited it)
@@ -29,7 +31,7 @@ Usage:
   # a game that doesn't have this tool yet: run the template's copy against it
   ~/godot_ai/tools/template_sync -Root ~/Documents/my-game -Adopt
 Options: -Repo <git url or path> (default: the lock, then template.json), -Root <game> (default: this project),
-         -Force (run with uncommitted changes)
+         -Force (run with uncommitted changes, and overwrite engine files edited by hand)
 """
 import datetime
 import fnmatch
@@ -92,6 +94,21 @@ class Git(object):
             if r.returncode == 0 and sha:
                 return sha
         raise ToolError("No template release, branch or commit named '%s'." % what)
+
+
+def load_installer(git, commit, tmpdir):
+    """install_tools.py as the target release has it (None for releases before the engine was installed)."""
+    t = git.tree(commit)
+    if 'install_tools.py' not in t:
+        return None
+    path = os.path.join(tmpdir, 'install_tools_%s.py' % commit[:12])
+    with open(path, 'wb') as f:
+        f.write(git.blob(t['install_tools.py']))
+    import importlib.util
+    spec = importlib.util.spec_from_file_location('install_tools_%s' % commit[:12], path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
 
 
 def write_lock(path, lock):
@@ -234,7 +251,19 @@ def main(argv):
             history.setdefault(p, set()).add(sha)
     # files the template removed go first, so a new file can take the place of a removed folder
     # (tools/mockup/ became the tools/mockup launcher)
-    paths = sorted((p for p in set(base_tree) | set(new_tree) if not excluded(p, excl)), key=lambda p: (p in new_tree, p))
+    # the engine (template.json "engine": the tools) isn't merged: install_tools.py installs it, git-ignored
+    tmp_inst = tempfile.mkdtemp(prefix='template_install_')
+    installer = load_installer(git, target_sha, tmp_inst)
+    engine = []
+    if installer:
+        engine = installer.engine_patterns(root, target_sha)[0] + installer.engine_patterns(root, base_sha)[0]
+        try:                                    # refuse before touching anything if engine files were edited
+            installer.install(root, target_sha, old_commit=base_sha, force=a.Force, dry=True)
+        except installer.InstallError as e:
+            shutil.rmtree(tmp_inst, ignore_errors=True)
+            raise ToolError(str(e))
+    paths = sorted((p for p in set(base_tree) | set(new_tree) if not excluded(p, excl) and not excluded(p, engine)),
+                   key=lambda p: (p in new_tree, p))
     local = local_blobs(paths)
 
     execs = git.executables(target_sha)
@@ -316,6 +345,15 @@ def main(argv):
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
+    engine_rep = None
+    if installer:
+        try:
+            engine_rep = installer.install(root, target_sha, old_commit=base_sha, force=a.Force, dry=dry)
+        except installer.InstallError as e:
+            raise ToolError(str(e))
+        finally:
+            shutil.rmtree(tmp_inst, ignore_errors=True)
+
     say('')
     say('Template %s -> %s%s' % (lock.get('version'), target_label, ' (what if: nothing written)' if dry else ''))
     titles = [('updated', 'updated (unchanged by you)', 'green'), ('added', 'added', 'green'), ('removed', 'removed', 'green'),
@@ -326,6 +364,8 @@ def main(argv):
             say('%s (%d):' % (title, len(report[k])), colour)
             for x in report[k]:
                 say('  ' + x)
+    if engine_rep:
+        installer.summary(engine_rep, say=say, dry=dry)
     if dry:
         return 0
     # executables (the bash launchers) keep their mode: chmod here, and in git's index where the file system

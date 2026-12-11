@@ -1,7 +1,16 @@
 {
   "repo": "https://github.com/rosenjcb/godot-ai.git",
   "branch": "main",
-  "about": "Games made from this template stay up to date with tools/template_sync (docs/template-sync.md). Every file the template tracks is synced, except these game-owned ones.",
+  "about": "Games made from this template stay up to date with tools/template_sync (docs/template-sync.md). 'engine' files (the tools) are installed into each game from the pinned release by install_tools.py and git-ignored there, never committed. Every other file the template tracks is content: committed in the game and merged on sync, except the game-owned files in 'exclude'.",
+  "engine": [
+    "tools/*",
+    "tests/run_tests",
+    "tests/run_tests.ps1",
+    "tests/run_tests.gd",
+    "tests/run_tests.gd.uid",
+    "tests/test_case.gd",
+    "tests/test_case.gd.uid"
+  ],
   "exclude": [
     "README.md",
     "project.godot",
