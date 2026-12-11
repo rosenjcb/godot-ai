@@ -4,6 +4,8 @@ Template releases, newest first. Games made from the template update with `./too
 
 ## Unreleased
 
+## 1.2.0 (2026-12-11)
+
 - **Games install the template's tools instead of committing them.** `template.json` has a new `engine` list (`tools/*`, the test runner `tests/run_tests*` and `tests/test_case.gd`). In a game those files come from the release pinned in `template.lock.json`: the new `install_tools.py` (repo root, standalone, Python and git only) writes them and lists them in a managed block of `.gitignore`. Everything else stays content: committed in the game and merged on sync. [docs/template-sync.md](docs/template-sync.md)
   - `template_sync` installs the engine from the new release instead of merging it, takes engine files the game had committed out of git (staged as removed, kept on disk), and stops if an engine file was edited by hand (`-Force` overwrites).
   - The pre-commit hook installs the engine on a fresh clone; the setup skill runs `install_tools.py` after adopting.
