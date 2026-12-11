@@ -4,6 +4,8 @@ Template releases, newest first. Games made from the template update with `./too
 
 ## Unreleased
 
+## 1.1.0 (2026-12-11)
+
 - **Art finish and art debt** ([docs/art-finish.spec.md](docs/art-finish.spec.md)). Every prop frame now records whether it is PixelLab work or still programmer art, so an approved drawing can no longer pass for finished art.
   - `props/pixellab.json`: hand-made (`file`/`url`) entries always have a `stage`: `pilot`, `drawn` (new: approved, still programmer art), or `final` with its proof: `detail_job` (a detail pass), `source_job` (PixelLab made the whole image) or `accepted` (the user's reason to keep a drawing). PixelLab objects are generated and need no stage.
   - `fetch_pixellab -Promote` now gives `drawn`, not `final`. New `-Finish <cat/name> [-Frame N] -DetailJob <id> | -SourceJob <id> | -Accept "<reason>" [-Url <new png>]` records what finished a frame (and re-packs it in place with `-Url`). Recording a hand-made entry needs `-Stage pilot|drawn` or one of those proofs; every pack refuses a manifest with finish problems.
