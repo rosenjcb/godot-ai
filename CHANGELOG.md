@@ -4,6 +4,8 @@ Template releases, newest first. Games made from the template update with `./too
 
 ## Unreleased
 
+## 1.1.1 (2026-12-11)
+
 - `template_sync`: files the template removed are deleted first (and the folders they leave empty), so a new file can replace a removed folder (`tools/mockup/` became the `tools/mockup` launcher; syncing over it used to stop half-way). New executable files (the bash launchers) keep their `+x`, also on Windows, where the sync stages them with `git add --chmod=+x`.
 - `tools/art_debt` is executable in git (it wasn't in 1.1.0, so `./tools/art_debt` failed on macOS and Linux).
 - Tools exit quietly when their output is piped into `head` and the pipe closes.
