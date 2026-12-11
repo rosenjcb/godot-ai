@@ -73,6 +73,14 @@ class Git(object):
                 m[path.decode('utf-8')] = parts[2].decode()
         return m
 
+    def executables(self, commit):
+        """Paths with mode 100755 in a commit (the bash launchers)."""
+        out = set()
+        for entry in self.out('ls-tree', '-r', '-z', commit, raw=True).stdout.split(b'\0'):
+            if entry and entry.startswith(b'100755 '):
+                out.add(entry.split(b'\t', 1)[1].decode('utf-8'))
+        return out
+
     def resolve(self, what):
         names = [what]
         if re.match(r'^v?\d+\.\d+\.\d+$', what):       # a release, tagged with or without the v
@@ -224,9 +232,13 @@ def main(argv):
     for c in git.lines('rev-list', '-n', '400', target_sha):
         for p, sha in git.tree(c).items():
             history.setdefault(p, set()).add(sha)
-    paths = sorted(p for p in set(base_tree) | set(new_tree) if not excluded(p, excl))
+    # files the template removed go first, so a new file can take the place of a removed folder
+    # (tools/mockup/ became the tools/mockup launcher)
+    paths = sorted((p for p in set(base_tree) | set(new_tree) if not excluded(p, excl)), key=lambda p: (p in new_tree, p))
     local = local_blobs(paths)
 
+    execs = git.executables(target_sha)
+    written = []
     report = {k: [] for k in ('updated', 'added', 'removed', 'merged', 'conflict', 'kept', 'note')}
     tmp = tempfile.mkdtemp(prefix='template_sync_')
 
@@ -235,8 +247,12 @@ def main(argv):
             return
         full = os.path.join(root, path)
         os.makedirs(os.path.dirname(full), exist_ok=True)
+        if os.path.isdir(full):
+            raise ToolError("The template's new %s would replace the folder %s, which still holds files: move them, then "
+                            "git checkout -- . to undo this partial sync and run it again." % (path, path))
         with open(full, 'wb') as f:
             f.write(git.blob(sha))
+        written.append(path)
 
     try:
         for p in paths:
@@ -259,6 +275,10 @@ def main(argv):
                 if pristine:
                     if not dry:
                         os.remove(os.path.join(root, p))
+                        d = os.path.dirname(os.path.join(root, p))     # drop folders it leaves empty
+                        while os.path.normcase(os.path.abspath(d)) != os.path.normcase(os.path.abspath(root)) and not os.listdir(d):
+                            os.rmdir(d)
+                            d = os.path.dirname(d)
                     report['removed'].append(p)
                 elif b:
                     report['kept'].append('%s (the template deleted it; you changed it)' % p)
@@ -308,6 +328,16 @@ def main(argv):
                 say('  ' + x)
     if dry:
         return 0
+    # executables (the bash launchers) keep their mode: chmod here, and in git's index where the file system
+    # doesn't record it (Windows), so they arrive executable on macOS and Linux
+    exe = [p for p in written if p in execs]
+    if exe:
+        for p in exe:
+            full = os.path.join(root, p)
+            os.chmod(full, os.stat(full).st_mode | 0o111)
+        if git.out('config', '--get', 'core.fileMode', raw=True, ok_fail=True).stdout.decode().strip() == 'false':
+            git.out('add', '--chmod=+x', '--', *exe)
+            say('Staged %d executable launcher%s with +x (this file system does not keep the mode).' % (len(exe), '' if len(exe) == 1 else 's'))
     write_lock(lock_path, {'repo': repo, 'branch': branch, 'version': target_label, 'commit': target_sha, 'synced': today,
                            'skip': [s for s in (lock.get('skip') or []) if s]})
     say('')

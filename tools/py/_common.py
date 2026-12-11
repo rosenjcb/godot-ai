@@ -35,6 +35,12 @@ def run(main):
         code = 1
     except KeyboardInterrupt:
         code = 130
+    except BrokenPipeError:             # output piped into head/less that closed early: not an error
+        try:
+            sys.stdout = open(os.devnull, 'w')
+        except OSError:
+            pass
+        code = 0
     sys.exit(code or 0)
 
 
