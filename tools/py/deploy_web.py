@@ -3,7 +3,8 @@
 Only the web build is published, never the source. butler pushes build/web to the "html5" channel of
 -ItchGame (<user>/<game> on itch.io; default $ITCH_GAME, else the one line in .itch-game).
 
-Steps: run the tests (skip with -SkipTests), export the "Web" preset (export_presets.cfg) to build/web,
+Steps: refuse a build with art debt (programmer art or motion pilots in game files, ./tools/art_debt;
+-AllowArtDebt ships it anyway, e.g. a playtest), run the tests (skip with -SkipTests), export the "Web" preset (export_presets.cfg) to build/web,
 push it with butler.
 
 Needs:
@@ -17,6 +18,7 @@ Usage:
   ./tools/deploy_web
   ./tools/deploy_web -SkipTests
   ./tools/deploy_web -NoPush      # build and run butler --dry-run, upload nothing
+  ./tools/deploy_web -AllowArtDebt   # a playtest build with unfinished art, on purpose
 """
 import os
 import shutil
@@ -24,12 +26,23 @@ import subprocess
 
 import _cli
 from _common import ROOT, ToolError, find_godot, godot_lines, godot_quiet, run, say, warn
+import _finish as fin
 import run_tests
 
 
 def main(argv):
     a = _cli.parse(argv, {'SkipTests': (_cli.FLAG, False), 'NoPush': (_cli.FLAG, False),
-                          'ItchGame': (_cli.STR, os.environ.get('ITCH_GAME')), 'Godot': (_cli.STR, None)}, doc=__doc__)
+                          'ItchGame': (_cli.STR, os.environ.get('ITCH_GAME')), 'Godot': (_cli.STR, None),
+                          'AllowArtDebt': (_cli.FLAG, False)}, doc=__doc__)
+    st = fin.State(ROOT)
+    debt = st.game_debt()
+    if debt or st.problems:
+        lines = ['%s (%s)' % (d, ', '.join(f[:2])) for d, f in sorted(debt.items())] + st.problems[:5]
+        if not a.AllowArtDebt:
+            raise ToolError('The build would ship unfinished art (./tools/art_debt for the details and cost):\n  %s\n'
+                            'Finish it, or ship a playtest on purpose with -AllowArtDebt.' % '\n  '.join(lines))
+        warn('Shipping with art debt (-AllowArtDebt): %d items' % len(lines))
+
     g = find_godot(a.Godot)
     build = os.path.join(ROOT, 'build', 'web')
     game = a.ItchGame

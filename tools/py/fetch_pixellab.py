@@ -22,9 +22,17 @@ Usage:
   # a pilot (free hand drawing, docs/pilot.spec.md), then its promotion once the user approves it
   ./tools/fetch_pixellab -Key fixtures/stall -Id file-fixtures-stall -Kind file -Url props/_source/fixtures/stall.png -NoTrim \\
       -Stage pilot -Style blocky -Recipe props/_source/fixtures/stall.recipe.json -Prompt "hand-drawn: market stall"
-  ./tools/fetch_pixellab -Promote fixtures/stall  # stage pilot -> final (no re-pack)
-Options: -Kind map_object|object|url|file, -Url, -Prompt, -View "low top-down", -Stage pilot|final, -Recipe,
-         -Style, -Manifest props/pixellab.json, -Cache .cache/pixellab
+  ./tools/fetch_pixellab -Promote fixtures/stall  # approved: stage pilot -> drawn (still programmer art; no re-pack)
+  # finishing (docs/art-finish.spec.md): only a recorded PixelLab pass, or the user's explicit acceptance, makes art final
+  ./tools/fetch_pixellab -Finish fixtures/stall -Frame 0 -DetailJob <job id> -Url props/_source/fixtures/stall.detail.png
+  ./tools/fetch_pixellab -Finish tiles/grass -SourceJob <job id>           # PixelLab made the whole image
+  ./tools/fetch_pixellab -Finish fx/shadow -Accept "2-colour blob, nothing to detail (user, 2026-12-10)"
+Options: -Kind map_object|object|url|file, -Url, -Prompt, -View "low top-down", -Stage pilot|drawn|final, -Recipe,
+         -Style, -Finish <cat/name> [-Frame N] with -DetailJob <id[,id]> | -SourceJob <id> | -Accept "<reason>",
+         -Manifest props/pixellab.json, -Cache .cache/pixellab
+
+Stages of a hand-made (file/url) entry: pilot (awaiting approval) -> drawn (approved, programmer art: art debt)
+-> final (with detail_job, source_job or accepted). PixelLab objects (map_object/object) are generated: no stage.
 """
 import os
 import re
@@ -33,6 +41,7 @@ import _cli
 from _common import ROOT, ToolError, download, from_res, read_json, run, say, sorted_dict, write_json
 from _png import Img
 from pack_props import Packer
+import _finish as fin
 
 KINDS = ('map_object', 'object', 'url', 'file')
 
@@ -77,17 +86,45 @@ def fetch(a):
     if a.Promote:
         if a.Promote not in man:
             raise ToolError('no group %s in %s' % (a.Promote, manifest))
+        n = 0
         for e in man[a.Promote]:
-            e['stage'] = 'final'
+            if e.get('stage') == 'pilot':
+                e['stage'] = 'drawn'
+                n += 1
         write_json(manifest, man)
-        say('Promoted %s to final (%d entries)' % (a.Promote, len(man[a.Promote])))
+        Packer('props').contact_sheet()        # its frames' tags change
+        say('Promoted %s: %d pilot entries are drawn now (approved programmer art: art debt until finished with '
+            '-Finish, see ./tools/art_debt)' % (a.Promote, n))
         return
+
+    if a.Finish:
+        finish(a, man, manifest)
+        a.Rebuild = a.Finish if a.Url else None        # a new image for a frame: re-pack the group in place
+        if not a.Rebuild:
+            Packer('props').contact_sheet()    # same pixels, new tags
+            return
+        packer = Packer('props')
+        if a.Rebuild in packer.catalog:
+            _remove_sheet(packer.catalog, a.Rebuild, False)
+            del packer.catalog[a.Rebuild]
+        write_json(packer.catalog_path, packer.catalog)
 
     if a.Id:
         if a.Kind not in KINDS:
             raise _cli.UsageError('-Kind is one of %s' % ', '.join(KINDS))
-        if a.Stage not in ('', 'pilot', 'final'):
-            raise _cli.UsageError('-Stage is pilot or final')
+        if a.Stage not in ('', 'pilot', 'drawn', 'final'):
+            raise _cli.UsageError('-Stage is pilot, drawn or final')
+        evidence = _evidence(a)
+        if a.Kind in fin.GENERATED_KINDS and (a.Stage in fin.UNFINISHED or evidence):
+            raise ToolError('a PixelLab %s is generated art: -Stage pilot/drawn and -DetailJob/-SourceJob/-Accept are for '
+                            'hand-made entries (-Kind file or url)' % a.Kind)
+        if a.Kind not in fin.GENERATED_KINDS:
+            if evidence and a.Stage in fin.UNFINISHED:
+                raise ToolError('-%s makes an entry final: leave out -Stage %s' % (list(evidence)[0].title().replace('_', ''), a.Stage))
+            if not evidence and a.Stage in ('', 'final'):
+                raise ToolError('a hand-made entry (-Kind %s) needs its finish: -Stage pilot (awaiting approval), '
+                                '-Stage drawn (approved programmer art), or a final image with -DetailJob <id>, '
+                                '-SourceJob <id> (PixelLab made it) or -Accept "<reason>" (docs/art-finish.spec.md)' % a.Kind)
         if a.Stage == 'pilot':
             if a.Kind not in ('url', 'file'):
                 raise ToolError('-Stage pilot is for free hand drawings: use -Kind file or url')
@@ -104,8 +141,9 @@ def fetch(a):
                 e['url'] = a.Url
             if a.NoTrim:
                 e['trim'] = False
-            if a.Stage:
-                e['stage'] = a.Stage
+            if a.Kind not in fin.GENERATED_KINDS:
+                e['stage'] = 'final' if evidence else a.Stage
+                e.update(evidence)
             if a.Style:
                 e['style'] = a.Style
             if a.Recipe:
@@ -118,6 +156,10 @@ def fetch(a):
         say('Nothing in %s' % manifest)
         return
 
+    problems = fin.manifest_problems(man)
+    if problems:
+        raise ToolError('%s has entries without a valid finish (docs/art-finish.spec.md):\n  %s'
+                        % (manifest, '\n  '.join(problems[:10]) + ('\n  ... %d more' % (len(problems) - 10) if len(problems) > 10 else '')))
     os.makedirs(a.Cache, exist_ok=True)
     packer = Packer('props')
     for k in man.keys():
@@ -157,15 +199,65 @@ def fetch(a):
     packer.save()
 
 
+def _evidence(a):
+    ev = {}
+    if a.DetailJob:
+        ev['detail_job'] = a.DetailJob[0] if len(a.DetailJob) == 1 else list(a.DetailJob)
+    if a.SourceJob:
+        ev['source_job'] = a.SourceJob
+    if a.Accept:
+        ev['accepted'] = a.Accept
+    if len(ev) > 1:
+        raise _cli.UsageError('give one of -DetailJob, -SourceJob, -Accept')
+    return ev
+
+
+def finish(a, man, manifest):
+    """Record how a drawn entry was finished (stage final + its evidence); -Url points it at the finished image."""
+    if a.Finish not in man:
+        raise ToolError('no group %s in %s' % (a.Finish, manifest))
+    ev = _evidence(a)
+    if not ev:
+        raise _cli.UsageError('-Finish needs -DetailJob <PixelLab job id(s)>, -SourceJob <id> or -Accept "<reason>"')
+    es = man[a.Finish]
+    idx = [a.Frame] if a.Frame is not None else list(range(len(es)))
+    if any(i < 0 or i >= len(es) for i in idx):
+        raise ToolError('%s has frames 0..%d' % (a.Finish, len(es) - 1))
+    if a.Url and len(idx) != 1:
+        raise ToolError('-Url replaces one frame\'s image: give -Frame N')
+    for i in idx:
+        e = es[i]
+        if e.get('kind') in fin.GENERATED_KINDS:
+            if a.Frame is not None:
+                raise ToolError('%s [%d] is a PixelLab %s: already generated' % (a.Finish, i, e.get('kind')))
+            continue
+        if e.get('stage') == 'pilot':
+            raise ToolError('%s [%d] is a pilot: get the user\'s approval and -Promote it first' % (a.Finish, i))
+        for k in fin.EVIDENCE:
+            e.pop(k, None)
+        e.update(ev)
+        e['stage'] = 'final'
+        if a.Url:
+            e['url'] = a.Url.replace('\\', '/')
+            if a.Kind in ('url', 'file'):
+                e['kind'] = a.Kind
+            elif not re.match(r'^https?://', a.Url):
+                e['kind'] = 'file'
+        say('  %s [%d] %s: final (%s)' % (a.Finish, i, e.get('id'), ', '.join('%s %s' % kv for kv in ev.items())))
+    write_json(manifest, man)
+
+
 def main(argv):
     a = _cli.parse(argv, {
         'Key': (_cli.STR, None), 'Id': (_cli.STR, None), 'Kind': (_cli.STR, 'map_object'), 'Url': (_cli.STR, None),
         'Prompt': (_cli.STR, ''), 'View': (_cli.STR, 'low top-down'), 'NoTrim': (_cli.FLAG, False),
         'Remove': (_cli.STR, None), 'Stage': (_cli.STR, ''), 'Recipe': (_cli.STR, None), 'Style': (_cli.STR, ''),
         'Promote': (_cli.STR, None), 'Rebuild': (_cli.STR, None),
+        'Finish': (_cli.STR, None), 'Frame': (_cli.INT, None), 'DetailJob': (_cli.LIST, None), 'SourceJob': (_cli.STR, None),
+        'Accept': (_cli.STR, None),
         'Manifest': (_cli.STR, 'props/pixellab.json'), 'Cache': (_cli.STR, '.cache/pixellab')}, doc=__doc__)
     # paths the user typed are relative to where they ran the tool; the tool works from the project root
-    for opt in ('Recipe', 'Manifest', 'Cache'):
+    for opt in ('Recipe', 'Manifest', 'Cache', 'Url'):
         v = getattr(a, opt)
         if v and not os.path.isabs(v) and os.path.exists(v) and os.path.abspath(v).startswith(ROOT):
             setattr(a, opt, os.path.relpath(os.path.abspath(v), ROOT))

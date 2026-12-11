@@ -2,7 +2,8 @@
 fetch_pixellab, never by packing hand-made folders.
 
 Packs images into one horizontal sprite sheet per group, props/<category>/<name>.png, and keeps
-props/catalog.json and the contact sheet (props/_preview/contact_sheet.png) up to date. Incremental:
+props/catalog.json and the contact sheet (props/_preview/contact_sheet.png) up to date. The contact sheet tags
+every unfinished frame (docs/art-finish.spec.md): an orange "D" (drawn, programmer art) or magenta "P" (pilot). Incremental:
 existing frames keep their index, identical images (pixel hash) are skipped, new variants are appended.
 In Godot: Sprite2D.texture = the sheet, hframes = catalog frames, frame = variant index.
 
@@ -16,6 +17,9 @@ import re
 import _cli
 from _common import ROOT, ToolError, from_res, project_root_above, read_json, run, say, sort_culture, sorted_dict, to_res, write_json, write_text
 from _png import Img, text_width
+import _finish as fin
+
+TAGS = {'drawn': ('D', (230, 120, 20, 255)), 'pilot': ('P', (200, 40, 160, 255))}
 
 
 class Packer(object):
@@ -79,13 +83,33 @@ class Packer(object):
         write_json(self.catalog_path, self.catalog)
         self.contact_sheet()
 
+    def frame_finishes(self, key):
+        """frame index -> finish (props/pixellab.json entry i is source PL_<key> / PL_<key>_<i+1>)."""
+        man = read_json(os.path.join(self.root, 'props', 'pixellab.json'), {}) or {}
+        es = man.get(key) or []
+        es = es if isinstance(es, list) else [es]
+        out = {}
+        for i, src in enumerate(self.catalog.get(key, {}).get('sources') or []):
+            m = re.search(r'_(\d+)$', src) if src != self.catalog[key].get('raw_name') else None
+            n = int(m.group(1)) - 1 if m else 0
+            if 0 <= n < len(es):
+                out[i] = fin.entry_finish(es[n])[0]
+        return out
+
     def contact_sheet(self):
         preview = os.path.join(self.dest, '_preview')
         os.makedirs(preview, exist_ok=True)
         write_text(os.path.join(preview, '.gdignore'), '')       # keeps Godot from importing previews
         cat = self.catalog
         keys = sort_culture(cat.keys())
-        labels = {k: '%s\n[%s] %sx%s' % (k, cat[k]['frames'], cat[k]['frame_width'], cat[k]['frame_height']) for k in keys}
+        finishes = {k: self.frame_finishes(k) for k in keys}
+
+        def label(k):
+            fs = list(finishes[k].values())
+            debt = ' '.join('%d %s' % (fs.count(f), f) for f in fin.UNFINISHED if f in fs)
+            return '%s\n[%s] %sx%s%s' % (k, cat[k]['frames'], cat[k]['frame_width'], cat[k]['frame_height'],
+                                          '\n' + debt if debt else '')
+        labels = {k: label(k) for k in keys}
         cell, pad = 80, 16
         label_w = max(200, max([0] + [text_width(labels[k], 2) for k in keys]) + 12)
         max_frames = max([0] + [int(cat[k]['frames']) for k in keys])
@@ -104,6 +128,14 @@ class Packer(object):
                 x = label_w + i * cell
                 sheet.draw(img, x + 3, y + 3, i * fw, 0, fw, fh, max(1, round(fw * s)), max(1, round(fh * s)))
                 sheet.text(x + 2, y + cell, str(i), (0, 0, 0, 255), 1)
+                tag = TAGS.get(finishes[k].get(i))
+                if tag:                     # unfinished: a corner tag over the frame's top-left
+                    letter, rgba = tag
+                    sheet.rect(x + 1, y + 1, cell - 2, cell - 2, rgba, 1, dashed=True)
+                    for ty in range(9):
+                        for tx in range(9):
+                            sheet.blend_pixel(x + 1 + tx, y + 1 + ty, *rgba)
+                    sheet.text(x + 4, y + 3, letter, (255, 255, 255, 255), 1)
             y += cell + pad
         out = os.path.join(preview, 'contact_sheet.png')
         sheet.save(out)

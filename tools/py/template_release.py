@@ -36,15 +36,15 @@ def git(*args):
 
 
 def vkey(tag):
-    return tuple(int(x) for x in tag[1:].split('.'))
+    return tuple(int(x) for x in tag.lstrip('vV').split('.'))
 
 
 def main(argv):
     a = _cli.parse(argv, {'Version': (_cli.STR, None), 'SkipTests': (_cli.FLAG, False), 'WhatIf': (_cli.FLAG, False)},
                    positional=['Version'], doc=__doc__)
     version = a.Version or ''
-    if not re.match(r'^v\d+\.\d+\.\d+$', version):
-        raise _cli.UsageError('-Version vX.Y.Z is required')
+    if not re.match(r'^v?\d+\.\d+\.\d+$', version):
+        raise _cli.UsageError('-Version X.Y.Z (or vX.Y.Z) is required')
     if os.path.exists(os.path.join(ROOT, 'template.lock.json')):
         raise ToolError('This is a game made from the template (it has template.lock.json). Releases are made in the template repo.')
     cfg = read_json(os.path.join(ROOT, 'template.json'), {}) or {}
@@ -56,7 +56,7 @@ def main(argv):
     git('fetch', '--quiet', '--tags', 'origin')
     if git('rev-parse', 'HEAD') != git('rev-parse', 'origin/' + branch):
         raise ToolError("%s isn't the same as origin/%s: pull or push first." % (branch, branch))
-    tags = sorted((t for t in git('tag', '--list', 'v*').splitlines() if re.match(r'^v\d+\.\d+\.\d+$', t)), key=vkey)
+    tags = sorted((t for t in git('tag', '--list').splitlines() if re.match(r'^v?\d+\.\d+\.\d+$', t)), key=vkey)
     if tags and vkey(version) <= vkey(tags[-1]):
         raise ToolError("%s isn't newer than the last release, %s." % (version, tags[-1]))
 

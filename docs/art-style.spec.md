@@ -30,7 +30,7 @@ Read it before drawing or generating any art. Its companions:
 | 5 | **One master palette:** [art/palette.json](../art/palette.json). Use its colours and names in recipes. Add a colour only deliberately, with a name (detail tones included). A level may favour a subset but doesn't bring its own colours. | Everything looks related. |
 | 6 | **Colour budget:** at most 32 colours per prop frame (characters up to 96, from PixelLab's rotation). | Detail reuses the material tones; many more colours mean noise crept in. |
 | 7 | **One camera** ([perspective.spec.md](perspective.spec.md)): facades face the camera, tabletops and wall tops show their top face, floors are flat. | One camera for everything. |
-| 8 | **Hand-drawn base, generated detail.** The blocks are drawn with `pixelart_workbench draw` (recipe committed in `props/_source/<category>/`). The detail is then added either by hand or by a PixelLab **detail pass** (`edit_image_pro_flash` on the drawing, palette correction on, prompt naming the details), snapped back to the palette and checked against these rules. Passes go on single objects at prop size, never on composites ([asset-pipeline.md](asset-pipeline.md) rule 7). Text-to-image alone can't produce this style. | The drawing fixes shape, size and colours; the detail pass adds fidelity cheaply. |
+| 8 | **Hand-drawn base, generated detail.** The blocks are drawn with `pixelart_workbench draw` (recipe committed in `props/_source/<category>/`). The detail is then added by a PixelLab **detail pass** (`edit_image_pro_flash` on the drawing, palette correction on, prompt naming the details), snapped back to the palette, checked against these rules and recorded with its job id. Until then the drawing is programmer art (`drawn`, art debt, [art-finish.spec.md](art-finish.spec.md)); detail added by hand keeps it drawn unless the user accepts it as final. Passes go on single objects at prop size, never on composites ([asset-pipeline.md](asset-pipeline.md) rule 7). Text-to-image alone can't produce this style. | The drawing fixes shape, size and colours; the detail pass adds fidelity cheaply. |
 
 #### How much detail
 
@@ -63,8 +63,8 @@ The same rules, applied as in [style.spec.md](../characters/style/style.spec.md)
 
 1. Read this spec and the level's setting brief. Search for an existing asset first ([asset-pipeline.md](asset-pipeline.md) rule 6).
 2. Draw the blocks by hand with palette colours at in-game size ([pilot.spec.md](pilot.spec.md) step 1); record it with `fetch_pixellab ... -Stage pilot -Style blocky -Recipe <recipe>`.
-3. Mock it up next to the characters (`./tools/mockup <name>`), get the user's approval, then `-Promote` it.
-4. Add the detail (rule 3): by hand, or a PixelLab detail pass on the approved drawing; snap the result to the palette and point the manifest entry at it (the recipe stays the base drawing).
+3. Mock it up next to the characters (`./tools/mockup <name>`), get the user's approval, then `-Promote` it (stage `drawn`: approved, still programmer art, listed in the level spec's `art_debt`).
+4. Add the detail (rule 3): a PixelLab detail pass on the approved drawing, snapped to the palette, recorded with `fetch_pixellab -Finish <cat/name> -Frame N -DetailJob <job id> -Url <detailed png>` (the recipe stays the base drawing). Detail drawn by hand doesn't make it final; only the user can accept a drawing as final art (`-Finish ... -Accept "<reason>"`). See [art-finish.spec.md](art-finish.spec.md).
 5. Generate whatever else hand drawing can't do (rotations, animations, many variants).
 6. Run `./tests/run_tests art_style`.
 

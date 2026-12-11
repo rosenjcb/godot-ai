@@ -20,7 +20,8 @@ claude                                                                   # "hi, 
 | Tooling | Python 3.8+ scripts (standard library only, a built-in PNG helper does the image work), each with a bash launcher (macOS/Linux) and a `.ps1` launcher (Windows): `./tools/<name>` everywhere | `tools/`, `tools/py/` |
 | Specs | [spec.md](https://github.com/rosenjcb/spec.md): `*.spec.md` next to the code, FR-N requirements, TC-XXXX test cases | `**/*.spec.md` |
 | Tests | Built-in headless runner, game-time under `--fixed-fps 60`, script errors fail the test | `tests/` |
-| Guard rails | Pre-commit hook: every spec lists the PixelLab assets its code uses; every brainstorm shows its reference images | `.githooks/`, `tools/check_spec_assets`, `tools/check_brainstorms` |
+| Guard rails | Pre-commit hook: every spec lists the PixelLab assets its code uses and the programmer art it still carries (`art_debt`); every brainstorm shows its reference images | `.githooks/`, `tools/check_spec_assets`, `tools/check_brainstorms` |
+| Art debt | Every prop frame records whether it is PixelLab work or still programmer art; `art_debt` reports and prices what is left, previews tag it, deploys refuse it | `tools/art_debt`, [docs/art-finish.spec.md](docs/art-finish.spec.md) |
 | Updates | Template releases (tags + CHANGELOG), pulled into games with a per-file three-way merge | `template.json`, `tools/template_sync`, [docs/template-sync.md](docs/template-sync.md) |
 | Shipping | Web export + `butler` push to itch.io | `export_presets.cfg`, `tools/deploy_web` |
 
@@ -102,13 +103,13 @@ sequenceDiagram
     U-->>C: feedback
     C->>P: redraw (free), re-render
     U-->>C: approved
-    C->>R: fetch_pixellab -Promote
-    opt detail or variants
-        C->>U: cost estimate (ask before 25+)
-        C->>P: detail pass / generate
-        C->>R: -Rebuild (same frame index)
+    C->>R: fetch_pixellab -Promote (stage drawn = art debt)
+    C->>R: tools/gen_level places it, spec lists art_debt
+    C->>U: tools/art_debt: what is unfinished, priced
+    opt detail pass (ask before 25+)
+        C->>P: edit_image_pro_flash on the drawing
+        C->>R: fetch_pixellab -Finish -DetailJob (same frame index)
     end
-    C->>R: tools/gen_level places it
 ```
 
 ### Characters: base pose first
@@ -188,7 +189,7 @@ npx @rosenjcb/spec-md lint .      # validate the specs
 
 - **Fast by design:** `--fixed-fps 60` makes `await wait(2.0)` simulate two seconds in milliseconds, and `spawn()`/`scene()` load each scene once per run. Keep the whole suite in seconds. [docs/testing.md](docs/testing.md)
 - **Honest:** a script error during a test fails it, a file that doesn't compile fails, a hung test times out.
-- **Art is tested too:** palette use, colour budget, outlines, recipes, pilots kept out of levels, character sizes, shadows, and every collision shape against its pixels. The checks loop over the manifests, so an empty project passes and every new asset is covered.
+- **Art is tested too:** palette use, colour budget, outlines, recipes, pilots kept out of levels, every frame's finish and each spec's art debt, character sizes, shadows, and every collision shape against its pixels. The checks loop over the manifests, so an empty project passes and every new asset is covered.
 
 ## Layout
 
@@ -197,6 +198,7 @@ CLAUDE.md                     how Claude works in this repo (read first)
 docs/                         pipeline docs and the art specs; game.md once set up
 .claude/skills/               setup-project, brainstorm, props-pipeline, animation-pipeline, write-tests, template-sync
 art/palette.json              master palette + house style id + PixelLab view
+art/pixellab_prices.json      detail-pass prices (from get_pro_flash_capabilities), for art_debt
 props/                        pixellab.json (manifest), catalog.json, collision.json, sheets, _source/ drawings, _preview/
 anims/                        pixellab.json (manifest), one folder per character (generated)
 characters/                   AnimDir, GroundShadow, style/ (character style spec, front-view recipes)

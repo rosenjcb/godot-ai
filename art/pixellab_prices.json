@@ -1,0 +1,17 @@
+{
+  "_comment": "What a PixelLab detail pass costs, in generations, so ./tools/art_debt prices art debt from data, never a guess (docs/art-finish.spec.md). Read from PixelLab's free get_pro_flash_capabilities(operation=\"edit\", width, height): its cost.total for each size. Refresh it (and 'checked') when the revision changes or 'checked' is over 30 days old. Images bigger than max_side are detailed in pieces, each priced on its own.",
+  "source": "get_pro_flash_capabilities",
+  "revision": "pro-flash-presets-48-128-2026-09-29",
+  "checked": "2026-12-10",
+  "unit": "generations",
+  "edit": {
+    "min_side": 32,
+    "max_side": 256,
+    "step": 4,
+    "tiers": [
+      { "max_area": 9216, "cost": 5, "probe": "32x32, 64x64, 96x64, 96x96 cost 5" },
+      { "max_area": 30976, "cost": 6, "probe": "100x96, 112x112, 128x128, 200x100, 160x160, 176x176 cost 6" },
+      { "max_area": 65536, "cost": 9, "probe": "256x128, 192x192, 224x224, 256x256 cost 9" }
+    ]
+  }
+}

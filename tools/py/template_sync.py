@@ -74,7 +74,11 @@ class Git(object):
         return m
 
     def resolve(self, what):
-        for ref in ('refs/template/tags/' + what, 'refs/template/heads/' + what, what):
+        names = [what]
+        if re.match(r'^v?\d+\.\d+\.\d+$', what):       # a release, tagged with or without the v
+            names.append(what[1:] if what.startswith('v') else 'v' + what)
+        refs = ['refs/template/tags/' + n for n in names] + ['refs/template/heads/' + what, what]
+        for ref in refs:
             r = self.out('rev-parse', '--verify', '--quiet', ref + '^{commit}', raw=True, ok_fail=True)
             sha = r.stdout.decode().strip()
             if r.returncode == 0 and sha:
@@ -89,7 +93,7 @@ def write_lock(path, lock):
 
 
 def version_key(tag):
-    return tuple(int(x) for x in tag[1:].split('.'))
+    return tuple(int(x) for x in tag.lstrip('vV').split('.'))
 
 
 def is_binary(b):
@@ -129,7 +133,7 @@ def main(argv):
         return tags[0] if tags else '%s@%s' % (branch, sha[:7])
 
     releases = sorted((t for t in git.lines('for-each-ref', '--format=%(refname:lstrip=3)', 'refs/template/tags')
-                       if re.match(r'^v\d+\.\d+\.\d+$', t)), key=version_key)
+                       if re.match(r'^v?\d+\.\d+\.\d+$', t)), key=version_key)
     latest = releases[-1] if releases else None
 
     def excludes(commit):

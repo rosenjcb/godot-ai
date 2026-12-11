@@ -18,10 +18,13 @@ extends RefCounted
 ##   "images": [{"file": "res://characters/style/<folder>.south.png", "at": [x, y], "offset_y": -57}]
 ##             (a single picture, e.g. a pilot character's hand-drawn front view before it has a scene;
 ##              centred like a character sprite, so offset_y puts its feet on "at")
+##   "tag_unfinished": true   (default: a corner tag on every drawn "D" / pilot "P" sprite and floor,
+##                             docs/art-finish.spec.md; false for a clean picture)
 ## }
 
 const CATALOG := "res://props/catalog.json"
 const DEFAULT_ZOOM := 0.8      # the game camera (change it with the camera)
+const TAG_COLORS := {"drawn": Color("#e67814"), "pilot": Color("#c828a0")}
 
 
 static func load_layout(path: String) -> Dictionary:
@@ -53,10 +56,15 @@ static func _texture(cat: Dictionary, key: String) -> Texture2D:
 	return load(cat[key]["sheet"])
 
 
-## `cat` defaults to props/catalog.json (tests pass their own).
-static func build(layout: Dictionary, cat: Dictionary = {}) -> Node2D:
+## `cat` defaults to props/catalog.json, `unfinished` (sheet -> "drawn"/"pilot") to the manifest's
+## (tests pass their own).
+static func build(layout: Dictionary, cat: Dictionary = {}, unfinished: Variant = null) -> Node2D:
 	if cat.is_empty():
 		cat = catalog()
+	if unfinished == null:
+		unfinished = ArtFinish.unfinished_sheets()
+	if not layout.get("tag_unfinished", true):
+		unfinished = {}
 	var root := Node2D.new()
 	root.name = "Mockup"
 	var bg := ColorRect.new()
@@ -70,6 +78,7 @@ static func build(layout: Dictionary, cat: Dictionary = {}) -> Node2D:
 	var floor := Node2D.new(); floor.name = "Floor"; floor.z_index = -10; root.add_child(floor)
 	var world := Node2D.new(); world.name = "World"; world.y_sort_enabled = true; root.add_child(world)
 	var overlay := Node2D.new(); overlay.name = "Overlay"; root.add_child(overlay)
+	var tags := Node2D.new(); tags.name = "Tags"; tags.z_index = 100; root.add_child(tags)
 
 	for f in layout.get("floor", []):
 		var tex := _texture(cat, f["sheet"])
@@ -83,6 +92,8 @@ static func build(layout: Dictionary, cat: Dictionary = {}) -> Node2D:
 				t.centered = false
 				t.position = origin + Vector2(gx, gy) * cell
 				floor.add_child(t)
+		if unfinished.has(f["sheet"]):
+			_tag(tags, unfinished[f["sheet"]], origin + Vector2(int(c[0]), int(c[1])) * cell)
 
 	for s in layout.get("sprites", []):
 		var tex := _texture(cat, s["sheet"])
@@ -105,6 +116,9 @@ static func build(layout: Dictionary, cat: Dictionary = {}) -> Node2D:
 			sp.z_index = int(s.get("z", 0))
 			sp.position = _v(s["at"]) + d
 			(overlay if s.get("layer", "world") == "overlay" else world).add_child(sp)
+			if unfinished.has(s["sheet"]):
+				var w := float(s["region"][2]) if s.has("region") else float(e.get("frame_width", 0))
+				_tag(tags, unfinished[s["sheet"]], sp.position + Vector2(-w / 2.0, -h))
 
 	for l in layout.get("lines", []):
 		for d in _spots(l, "from"):
@@ -137,6 +151,21 @@ static func build(layout: Dictionary, cat: Dictionary = {}) -> Node2D:
 	cam.zoom = Vector2(z, z)
 	root.add_child(cam)
 	return root
+
+
+## A corner tag on unfinished art: orange "D" (drawn, programmer art) or magenta "P" (pilot).
+static func _tag(parent: Node, finish: String, top_left: Vector2) -> void:
+	var box := ColorRect.new()
+	box.color = TAG_COLORS.get(finish, Color.RED)
+	box.size = Vector2(14, 14)
+	box.position = top_left
+	var l := Label.new()
+	l.text = finish.substr(0, 1).to_upper()
+	l.add_theme_font_size_override("font_size", 11)
+	l.add_theme_color_override("font_color", Color.WHITE)
+	l.position = Vector2(3, -2)
+	box.add_child(l)
+	parent.add_child(box)
 
 
 ## Stop every script under the mock-up, so characters hold still for the picture.

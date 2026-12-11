@@ -28,7 +28,9 @@ flowchart LR
     SF --> G
 ```
 
-**Pilot first.** New art starts as free hand drawings in an in-game mock-up and is only generated (or placed in a level) after the user approves it: see [pilot.spec.md](pilot.spec.md). In the manifest, a pilot entry has `"stage": "pilot"` and a `"recipe"`; `-Promote cat/name` makes it final.
+**Pilot first.** New art starts as free hand drawings in an in-game mock-up and is only generated (or placed in a level) after the user approves it: see [pilot.spec.md](pilot.spec.md). In the manifest, a pilot entry has `"stage": "pilot"` and a `"recipe"`; `-Promote cat/name` makes it `drawn`: approved, but still programmer art.
+
+**Know what is finished.** Every frame records whether it is PixelLab work (generated, or a detail pass with its `detail_job`), a drawing the user accepted as final, or programmer art (`drawn`, `pilot`). Unfinished art used by the game is **art debt**: its spec lists it under `art_debt`, `./tools/art_debt` prices it in generations, previews tag it, and `deploy_web` refuses to ship it unless told to. Run `./tools/art_debt` at the start and end of every art task. See [art-finish.spec.md](art-finish.spec.md).
 
 ## Rules
 
@@ -56,7 +58,7 @@ flowchart LR
 
 | Path | Committed | What |
 |---|---|---|
-| `props/pixellab.json` | yes | `category/name` → list of `{id, kind, prompt, view, url?, trim?, stage?, style, recipe?, detail_job?}` (`detail_job` = the PixelLab detail-pass job(s) behind a `.detail.png`). **List order = frame order.** |
+| `props/pixellab.json` | yes | `category/name` → list of `{id, kind, prompt, view, url?, trim?, stage?, style, recipe?, detail_job?, source_job?, accepted?}`. Hand-made (`file`/`url`) entries always have a `stage`: `pilot`, `drawn`, or `final` with its proof: `detail_job` (the PixelLab detail-pass job(s) behind a `.detail.png`), `source_job` (PixelLab made the whole image) or `accepted` (the user's reason to keep a drawing) ([art-finish.spec.md](art-finish.spec.md)). **List order = frame order.** |
 | `props/_source/` | yes | Hand drawings (recipe + PNG) and PNGs that are edited derivatives of PixelLab output (`kind: file`). Shared drawing helpers: `recipe_kit.py`. Godot ignores this folder (`.gdignore`). |
 | `props/<category>/<name>.png` | yes, generated | One horizontal sheet per group. |
 | `props/catalog.json` | yes, generated | Sheet path, frame count and size, prompt, and pixel hashes per frame. |
@@ -65,6 +67,7 @@ flowchart LR
 | `anims/pixellab.json` | yes | `<folder>` → `{id, used_by, offset_y, rename, style, view, size?, body?}`. |
 | `anims/<folder>/` | yes, generated | `rotations/`, `animations/<Anim>/<dir>/frame_NNN.png`, `metadata.json`, `sprite_frames.tres`. |
 | `art/palette.json` | yes | The master palette, plus the house `style` id and PixelLab `view` ([art-style.spec.md](art-style.spec.md)). |
+| `art/pixellab_prices.json` | yes | Detail-pass prices by image size, from `get_pro_flash_capabilities` ([art-finish.spec.md](art-finish.spec.md)). |
 | `mockups/` | yes | Mock-up layouts (`<name>.json`) and their renders (`<name>.png`). Godot ignores the folder. |
 | `.cache/pixellab/` | no | Download cache. Safe to delete; fetches download again. |
 
@@ -74,10 +77,11 @@ Every tool is `tools/py/<name>.py`, started by `./tools/<name>` (bash launcher o
 
 | Tool | Role |
 |---|---|
-| `tools/fetch_pixellab` | **Entry point for props and tiles.** Records an id in `props/pixellab.json`, downloads, trims and packs. With no arguments it rebuilds everything in the manifest. `-Remove` drops a group, `-Rebuild` re-packs one in place, `-Promote` finalizes a pilot. |
+| `tools/fetch_pixellab` | **Entry point for props and tiles.** Records an id in `props/pixellab.json`, downloads, trims and packs. With no arguments it rebuilds everything in the manifest. `-Remove` drops a group, `-Rebuild` re-packs one in place, `-Promote` approves a pilot (stage `drawn`), `-Finish` records what finished a drawn frame (`-DetailJob`, `-SourceJob`, `-Accept`). |
 | `tools/fetch_character` | **Entry point for characters.** Records a character in `anims/pixellab.json`, downloads its ZIP, applies the renames, and builds SpriteFrames. With no arguments it re-pulls every character. |
 | `tools/fetch_spec_assets` | Pulls everything a spec lists in `resource_ids`. |
-| `tools/check_spec_assets` | The pre-commit check: specs list the assets their sources use. |
+| `tools/check_spec_assets` | The pre-commit check: specs list the assets their sources use (`resource_ids`) and the unfinished art they carry (`art_debt`), and every manifest entry has a valid finish. |
+| `tools/art_debt` | What is still programmer art, where it is used and what finishing it costs; `-Price WxH`, `-Strict`, `-Migrate` for older manifests. |
 | `tools/mockup` | Renders `mockups/<name>.json` to `mockups/<name>.png` through the game camera (`MockupBuilder`, `tools/mockup_scene/`). The review step for pilots. |
 | `tools/gen` | Runs a level generator, `tools/gen_<level>.py`: `./tools/gen <level>`. |
 | `tools/py/level_kit.py` | Helpers for level generators: `Level().add_prop`, `add_box`, `save`. |
@@ -85,7 +89,7 @@ Every tool is `tools/py/<name>.py`, started by `./tools/<name>` (bash launcher o
 | `tools/fit_collision` | Fits every character's collision capsule to its art, `-Check` lists drift, and draws `props/_preview/collision_sheet.png`. |
 | `tools/measure_anchor` | Prints the `AnimatedSprite2D.offset` that puts the feet at the node origin. |
 | `tools/pack_props`, `import_character`, `build_spriteframes` | Internal steps of the two fetch scripts. |
-| `tools/deploy_web` | Tests, exports the Web preset and pushes it to itch.io with butler. |
+| `tools/deploy_web` | Refuses art debt (`-AllowArtDebt` for a playtest), tests, exports the Web preset and pushes it to itch.io with butler. |
 | `tools/godot` | Finds the Godot exe (`$env:GODOT`, `.godot-path`, or PATH). |
 
 ## Which PixelLab tool for what
@@ -93,11 +97,11 @@ Every tool is `tools/py/<name>.py`, started by `./tools/<name>` (bash launcher o
 | Asset | PixelLab tool | Settings that worked | Cost | Then |
 |---|---|---|---|---|
 | Prop (house style) | `pixelart_workbench draw` | A recipe of rects at in-game size, palette colours ([pilot.spec.md](pilot.spec.md)) | 0 | `fetch_pixellab -Kind file ... -Stage pilot` |
-| Detail on a drawn prop | `edit_image_pro_flash` | Palette correction on, prompt naming the details (seams, grain, rivets) | 5–9 | Point the manifest entry at the result, `-Rebuild` |
+| Detail on a drawn prop | `edit_image_pro_flash` | Palette correction on, prompt naming the details (seams, grain, rivets) | 5–9 per piece up to 256 px (`./tools/art_debt -Price WxH`) | `fetch_pixellab -Finish cat/name -Frame N -DetailJob <job id> -Url <detailed png>` |
 | Prop, facade, street furniture | `create_map_object` | `view` = the project view, facing the camera straight on or sideways (say "seen from the front, facing the viewer straight on"; never diagonal), 64 px for small props, 96–128 for carts, lamps and trees, 192 for shopfronts | 1 each | `fetch_pixellab -Key cat/name -Id <id> -Prompt "..."` |
 | HUD icon | `create_map_object` | 64×64, `view="side"`, `detail="low detail"`, `shading="basic shading"`; describe a bold, centered subject "filling the frame". `create_ui_asset` makes panels and costs 10+ | 1 each | `-Key ui/<name> -Id <id> -NoTrim` (keep it square) |
 | Object made on the PixelLab website | (already exists) | `list_objects(search=...)` finds it | 0 | `fetch_pixellab -Key cat/name -Id <id> -Kind object -NoTrim` |
-| Ground tileset (two terrains) | `create_tiles_pro` | `tile_feature="tileset"`, `tile_type="square_topdown"`, `tile_view="top-down"`, `outline_mode="segmentation"`, 32 px | 10 | One `-Kind url -NoTrim` entry per tile, ids `<tileset>-tile_0` … `tile_15` in Wang-mask order |
+| Ground tileset (two terrains) | `create_tiles_pro` | `tile_feature="tileset"`, `tile_type="square_topdown"`, `tile_view="top-down"`, `outline_mode="segmentation"`, 32 px | 10 | One `-Kind url -NoTrim -SourceJob <tileset id>` entry per tile, ids `<tileset>-tile_0` … `tile_15` in Wang-mask order |
 | New character | `create_character` | Hand-drawn front view + `mode="v3"`, `view` = the project view, 128 px, 256 px for a boss ([style.spec.md](../characters/style/style.spec.md)). The user reviews the rotations before any animation | ~2 (boss 8) | `fetch_character -Id <id> -Folder <Name> -UsedBy <scene>` |
 | Character animation (any size) | `animate_character` | **`mode="pixminimax", frame_count=8, keep_first_frame=false`**, your own `action_description` + `subject_description` | **1 per direction** | Add the folder → short name to `rename`, then `fetch_character -Folder <f>` |
 | Standard clip on a small character (≤ 92 px) | `animate_character` | `template_animation_id="walking"` etc. | 1 per direction | same |
@@ -118,7 +122,7 @@ A bad group: `./tools/fetch_pixellab -Remove category/name`. Grep `levels/` and 
 ### A floor tileset
 
 1. `create_tiles_pro` with the settings above, then `get_tiles_pro` for the 16 tile URLs. (Or hand-draw square floor tiles: flat colour plus joint lines, [art-style.spec.md](art-style.spec.md).)
-2. Add each tile in **Wang-mask order** (NW 8, NE 4, SW 2, SE 1; a set bit = the "upper" terrain): `-Key floors/x -Id <tileset>-tile_<mask> -Kind url -Url <url> -NoTrim`.
+2. Add each tile in **Wang-mask order** (NW 8, NE 4, SW 2, SE 1; a set bit = the "upper" terrain): `-Key floors/x -Id <tileset>-tile_<mask> -Kind url -Url <url> -NoTrim -SourceJob <tileset id>`.
 3. Point a TileSet source at the sheet and paint a `TileMapLayer` (or fill it from a `@tool` script).
 
 ### A new character

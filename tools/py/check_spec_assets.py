@@ -5,7 +5,11 @@ Fails when:
   - a spec's sources (.tscn/.tres/.gd) use a character (res://anims/<folder>/) or a prop sheet
     (res://props/<cat>/<name>.png) that its resource_ids don't list;
   - a resource_ids entry is malformed or isn't in anims/pixellab.json / props/pixellab.json;
-  - a character in anims/pixellab.json isn't listed by any spec (a new character needs a spec).
+  - a character in anims/pixellab.json isn't listed by any spec (a new character needs a spec);
+  - art finish (docs/art-finish.spec.md): a props/pixellab.json entry has no valid finish (a hand-made entry
+    without a stage, or "final" without detail_job/source_job/accepted), a spec's sources use unfinished art
+    (drawn/pilot sheets, "@motion_pilot" fakes) that its `art_debt` doesn't list, or art_debt lists something
+    that is finished now or no longer used.
 
 Usage:
   ./tools/check_spec_assets [-Root <project>]
@@ -14,6 +18,7 @@ import os
 
 import _cli
 from _common import ROOT, rel, run, say, walk_files
+import _finish as fin
 import _spec_assets as sa
 
 
@@ -43,11 +48,16 @@ def main(argv):
         if 'character:%s' % c.get('id') not in listed:
             errors.append("anims/pixellab.json: character %s (%s, used by %s) is in no spec's resource_ids; "
                           "give its scene a spec listing character:%s" % (f, c.get('id'), c.get('used_by'), c.get('id')))
+    st = fin.State(root)
+    errors.extend(st.problems)
+    for spec, fm in st.specs:
+        errors.extend(st.spec_problems(spec, fm))
     if errors:
         say('Spec asset check failed (%d):' % len(errors), 'red')
         for e in errors:
             say('  ' + e)
         say('resource_ids format: tools/py/_spec_assets.py. Fetch a spec\'s assets: ./tools/fetch_spec_assets -Spec <file>')
+        say('Art debt: ./tools/art_debt (report), ./tools/art_debt -Migrate (an older manifest), docs/art-finish.spec.md')
         return 1
     say('Spec asset check OK (%d specs)' % len(specs))
     return 0

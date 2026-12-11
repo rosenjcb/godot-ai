@@ -2,7 +2,7 @@ extends TestCase
 ## Spec: docs/pilot.spec.md
 
 const MANIFEST := "res://props/pixellab.json"
-const STAGES := ["pilot", "final"]
+const STAGES := ["pilot", "drawn", "final"]
 
 
 func _json(path: String) -> Variant:
@@ -23,7 +23,7 @@ func _mockups() -> Array:
 	return out
 
 
-## [TC-PI1S] Given props/pixellab.json, when every entry is read, then its stage is absent, pilot or final
+## [TC-PI1S] Given props/pixellab.json, when every entry is read, then its stage is absent, pilot, drawn or final
 func test_stage_values() -> void:
 	var m = _json(MANIFEST)
 	check(m is Dictionary, "manifest read")

@@ -85,13 +85,15 @@ The asset plan turns the ideas into a shopping list, and says what is free and w
 | Asset | What it is, and its key in the manifest it will go into (`street/facade`, `vehicles/car`, a character name) |
 | Size | The canvas in px at scale 1, measured against what exists (a figure is about 110 px tall on a 128 px canvas) |
 | How | `reuse` (the default), `variant` (redraw an existing recipe as a new frame of the same group), `draw` (hand-drawn with `pixelart_workbench`, free), `detail` (a detail pass on a drawing), `generate` (PixelLab from text or a reference), `character` (the character pipeline) |
-| Cost | Generations, as a number. Drawing is 0 |
+| Cost | Generations, as a number, priced per frame from `./tools/art_debt -Price WxH` or `get_pro_flash_capabilities`, never guessed. Drawing is 0 |
 | Sources | The `S` ids it is drawn from |
 | Pass | Which build pass needs it (the first pass, later) |
 
 **Prompts.** For each `draw`, `detail`, `generate` or `character` row, the brief that will be used: for a drawing, the shapes, sizes, palette names and details to draw; for a PixelLab call, the exact tool, settings and prompt text. Prompts follow [art-style.spec.md](art-style.spec.md) and [perspective.spec.md](perspective.spec.md) and name the details seen in the sources.
 
 **Budget and order.** Total generations, split into batches. Any batch of 25 or more is marked as needing the user's go-ahead. Then the order of work: pilots first ([pilot.spec.md](pilot.spec.md)), then the mock-up, then approval, and only then promotion and generations.
+
+**Art debt.** A `draw` row that ships without a detail pass is programmer art. The budget lists its detail pass as its own batch, priced, with the decision it needs: now, before release, or the user accepts the drawing as final. It is never parked under "out of scope": once placed, it is in the level spec's `art_debt` and on `./tools/art_debt` until it is paid ([art-finish.spec.md](art-finish.spec.md)).
 
 ## Rules
 

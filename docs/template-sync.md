@@ -1,6 +1,6 @@
 # Keeping a game up to date with the template
 
-A game is made from this template with "Use this template" (or `gh repo create --template`). That gives the game a fresh history with no link back, so `git merge` can't bring in template fixes. Instead the template publishes **releases** (git tags `vX.Y.Z`, with GitHub release pages and [CHANGELOG.md](../CHANGELOG.md)), and each game pulls them with `tools/template_sync`, which merges file by file.
+A game is made from this template with "Use this template" (or `gh repo create --template`). That gives the game a fresh history with no link back, so `git merge` can't bring in template fixes. Instead the template publishes **releases** (git tags `X.Y.Z` or `vX.Y.Z`; the tools accept both, with GitHub release pages and [CHANGELOG.md](../CHANGELOG.md)), and each game pulls them with `tools/template_sync`, which merges file by file.
 
 ```mermaid
 flowchart LR

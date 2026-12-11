@@ -15,6 +15,7 @@ The format is [docs/brainstorm.md](../../../docs/brainstorm.md). Read it first. 
 - The art rules: [art-style.spec.md](../../../docs/art-style.spec.md), [perspective.spec.md](../../../docs/perspective.spec.md), [pilot.spec.md](../../../docs/pilot.spec.md), [style.spec.md](../../../characters/style/style.spec.md) for characters.
 - The specs the idea touches, and any existing brainstorm for the same area (extend it, don't start a second one).
 - What exists: `props/catalog.json` (sheet, frames, frame size), `props/pixellab.json` (stage, recipe), `anims/pixellab.json` (characters), `props/_preview/contact_sheet.png`, `mockups/`.
+- **What is unfinished:** run `./tools/art_debt` and read it before planning ([art-finish.spec.md](../../../docs/art-finish.spec.md)). Drawn art the new area reuses is debt the plan inherits: plan its detail pass, or say it stays drawn and why.
 
 ## 2. Collect the sources
 
@@ -45,13 +46,13 @@ The format is [docs/brainstorm.md](../../../docs/brainstorm.md). Read it first. 
 1. `reuse`: an existing sheet as is, from any category. This is the default; every other row says why nothing existing fits.
 2. `variant`: redraw an existing recipe (`props/_source/<cat>/`) with changes, added as a new frame of the same group. Free.
 3. `draw`: a new hand drawing with `pixelart_workbench draw`. Free. Blocky things (buildings, kerbs, cars, furniture, floors) are always drawn.
-4. `detail`: a PixelLab detail pass (`edit_image_pro_flash`, palette correction on) on an approved drawing, where faces, dense goods or fine texture need it. It replaces the master frame, so every scene that uses it gets the detail; detail the pieces that get reused most. Cost depends on the longest side: 5 generations up to 96 px, 6 up to 208, 9 up to 256 (the limit). Price bigger frames with `get_pro_flash_capabilities` (free).
+4. `detail`: a PixelLab detail pass (`edit_image_pro_flash`, palette correction on) on an approved drawing, where faces, dense goods or fine texture need it. It replaces the master frame, so every scene that uses it gets the detail; detail the pieces that get reused most. Cost depends on the image area: 5 generations up to 96×96, 6 up to 176×176, 9 up to 256×256 (the limit); bigger images are done in 256 px pieces, each priced (a 288×240 frame is 2 pieces, 18). **Never guess a price:** take it from `./tools/art_debt -Price WxH` (prices in `art/pixellab_prices.json`) or `get_pro_flash_capabilities` (free), per frame.
 5. `generate`: text or reference to image, only when a drawing can't do the job.
 6. `character`: the character pipeline in `characters/style/style.spec.md` (base pose ~1-2, review by the user, then animations at 1 per direction).
 
 **Prompts.** For each non-reuse row, a brief: canvas, the blocks and their sizes, palette names (propose any new colour with a name), the details to add, all taken from the Sources observations. For PixelLab rows: the exact tool, settings and prompt text, as in [docs/asset-pipeline.md](../../../docs/asset-pipeline.md).
 
-**Budget and order.** Batches with generation counts. Mark every batch of 25+ as needing the user's go-ahead. Pilots (free) come first, then a mock-up (`mockups/<name>_pilot.json`), then approval, then generations.
+**Budget and order.** Batches with generation counts, every count priced per frame as above. Mark every batch of 25+ as needing the user's go-ahead. Pilots (free) come first, then a mock-up (`mockups/<name>_pilot.json`), then approval, then generations. **Every `draw` row whose look is approved without a detail pass is art debt:** the budget lists its detail pass as a batch, with its price and the decision it needs (do it now, do it before release, or the user accepts the drawing as final). Never park it under "out of scope": the level's spec carries it in `art_debt` and `./tools/art_debt` reports it until it is paid.
 
 ## 5. Show it and wait
 

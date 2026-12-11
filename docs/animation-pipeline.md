@@ -73,7 +73,7 @@ Directions (8): `south, south-east, east, north-east, north, north-west, west, s
 - **Collision:** never typed in. Add the character's rule to `props/collision.json` (a footprint at the feet, `depth` 20) and run `./tools/fit_collision` after the anchor is set: it fits the capsule to the rotations' opaque pixels. See [collision.spec.md](collision.spec.md).
 - **Direction picking and fallbacks** live in `characters/anim_dir.gd` (`AnimDir`, [spec](../characters/anim_dir.spec.md)): exact direction → horizontal part (`north-east` → `east`) → the caller's last horizontal facing → empty (the caller falls back to `idle_<dir>`). Partial direction sets (east/west only) still look fine, and adding the missing directions later needs no code changes.
 - Every generated animation loops. One-shot actions (`fall_*`, `attack_*`) are switched to non-looping in code, so a rebuild doesn't undo it.
-- **Code against animation names before they exist** (a motion pilot, [pilot.spec.md](pilot.spec.md)): when `AnimDir.resolve` finds nothing, fake the move on the sprite node (lift, squash, a tween lunge). The real animation takes over once it is fetched.
+- **Code against animation names before they exist** (a motion pilot, [pilot.spec.md](pilot.spec.md)): when `AnimDir.resolve` finds nothing, fake the move on the sprite node (lift, squash, a tween lunge). The real animation takes over once it is fetched. Tag the faking line `# @motion_pilot <anim>` and list `motion:<anim>` in the spec's `art_debt` ([art-finish.spec.md](art-finish.spec.md)).
 - The project uses nearest-neighbor texture filtering (`rendering/textures/canvas_textures/default_texture_filter=0`) so the pixel art stays crisp.
 
 ## Gotchas

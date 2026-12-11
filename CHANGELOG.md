@@ -4,6 +4,19 @@ Template releases, newest first. Games made from the template update with `./too
 
 ## Unreleased
 
+- **Art finish and art debt** ([docs/art-finish.spec.md](docs/art-finish.spec.md)). Every prop frame now records whether it is PixelLab work or still programmer art, so an approved drawing can no longer pass for finished art.
+  - `props/pixellab.json`: hand-made (`file`/`url`) entries always have a `stage`: `pilot`, `drawn` (new: approved, still programmer art), or `final` with its proof: `detail_job` (a detail pass), `source_job` (PixelLab made the whole image) or `accepted` (the user's reason to keep a drawing). PixelLab objects are generated and need no stage.
+  - `fetch_pixellab -Promote` now gives `drawn`, not `final`. New `-Finish <cat/name> [-Frame N] -DetailJob <id> | -SourceJob <id> | -Accept "<reason>" [-Url <new png>]` records what finished a frame (and re-packs it in place with `-Url`). Recording a hand-made entry needs `-Stage pilot|drawn` or one of those proofs; every pack refuses a manifest with finish problems.
+  - Specs list the unfinished art their sources use: `art_debt: [props:<cat/name>, motion:<anim>]`. Motion pilots are tagged in code with `# @motion_pilot <anim>`. The pre-commit hook (`check_spec_assets`) fails on unlisted or stale debt; `tests/test_art_finish.gd` checks the same and prints each level's debt.
+  - `./tools/art_debt`: inventory (PixelLab vs hand), debt per spec, priced in generations from `art/pixellab_prices.json` (recorded from `get_pro_flash_capabilities`); `-Price WxH`, `-All`, `-Strict`, `-Json`, `-Migrate`.
+  - `deploy_web` refuses a build with art debt unless given `-AllowArtDebt`. The contact sheet and mock-ups tag drawn (orange D) and pilot (magenta P) frames.
+  - Brainstorm and props skills: run `./tools/art_debt` at the start and end of every art task; detail-pass costs come from the price table, never a guess; a deferred detail pass is a priced batch, never an "out of scope" note.
+- Releases may be tagged `X.Y.Z` or `vX.Y.Z`: `template_sync` and `template_release` accept both, and `-Version 1.0.0` finds a `v1.0.0` tag and the other way round.
+
+**Action:** run `./tools/art_debt -Migrate -WhatIf`, then `./tools/art_debt -Migrate`: hand-made entries with a `detail_job` become `final`, the rest `drawn` (check any it can't tell, such as a url without a recipe: `-Finish <key> -Frame N -SourceJob <id>` if PixelLab made it), and every spec whose sources use drawn art gets its `art_debt`. Tag each faked animation with `# @motion_pilot <anim>` (`art_debt` lists the untagged "motion pilot" comments) and add `motion:<anim>` to its spec's `art_debt`. Then `./tools/check_spec_assets`, `./tests/run_tests`, and `./tools/art_debt` to see what finishing costs. A drawing that should stay as it is needs the user's word: `-Finish <key> -Accept "<reason>"`.
+
+## 1.0.0 (2026-12-10)
+
 The first release: the baseline that games adopt.
 
 - Template sync: `template.json` (what the template owns), `tools/template_sync` (adopt, check, sync with three-way merges), `template.lock.json` in each game, `tools/template_release` for the template's maintainers. [docs/template-sync.md](docs/template-sync.md)
