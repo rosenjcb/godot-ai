@@ -1,0 +1,22 @@
+{
+  "repo": "https://github.com/rosenjcb/godot-ai.git",
+  "branch": "main",
+  "about": "Games made from this template stay up to date with tools/template_sync (docs/template-sync.md). Every file the template tracks is synced, except these game-owned ones.",
+  "exclude": [
+    "README.md",
+    "project.godot",
+    "main.tscn",
+    "icon.svg",
+    "export_presets.cfg",
+    "art/palette.json",
+    "props/pixellab.json",
+    "props/catalog.json",
+    "props/collision.json",
+    "anims/pixellab.json",
+    "docs/game.md",
+    "template.lock.json",
+    "tools/template_release",
+    "tools/template_release.ps1",
+    "tools/py/template_release.py"
+  ]
+}

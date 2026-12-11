@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Internal: unpack a character ZIP into anims/ (fetch_character calls it).
+# macOS/Linux launcher: the tool is tools/py/import_character.py (Python 3.8+); options: ./tools/import_character -Help
+. "$(dirname "$0")/lib.sh"; run_py import_character "$@"

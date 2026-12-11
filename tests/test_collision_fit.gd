@@ -1,7 +1,7 @@
 extends TestCase
 ## Spec: docs/collision.spec.md
 ## Every collision shape of a prop or a character matches the box its rule (props/collision.json)
-## gives over its art. Measured here independently of tools/collision.ps1, from the PNGs themselves.
+## gives over its art. Measured here independently of tools/py/_collision.py, from the PNGs themselves.
 
 const RULES := "res://props/collision.json"
 const CATALOG := "res://props/catalog.json"

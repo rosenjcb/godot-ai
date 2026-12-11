@@ -1,6 +1,6 @@
 extends SceneTree
-## Renders a mock-up layout to a PNG. Run through tools/mockup.ps1 (needs a window: headless can't render).
-##   godot --path . --resolution 1600x900 --script res://tools/mockup/mockup.gd -- <layout.json> <out.png>
+## Renders a mock-up layout to a PNG. Run through tools/mockup (needs a window: headless can't render).
+##   godot --path . --resolution 1600x900 --script res://tools/mockup_scene/mockup.gd -- <layout.json> <out.png>
 ## Spec: docs/pilot.spec.md
 
 

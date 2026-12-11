@@ -20,7 +20,9 @@ The format is [docs/brainstorm.md](../../../docs/brainstorm.md). Read it first. 
 
 - Ask the user for references if there are none: photos, Street View, maps, films, games. For a real place, also use what you know and search the web (`WebSearch`, standard mode) for the facts.
 - **Bundle every image** in `<dir>/refs/` as `s<N>_<slug>.png|jpg` (create the folder with an empty `.gdignore`). Copy from a path or URL the user gives. Images pasted into the chat usually don't reach the disk. Claude Code sometimes keeps uploads under `~/.claude/uploads/<session>/`, but those folders also hold images from other conversations, so **read each file and copy it only if it is the reference you mean**. Otherwise list the file name in Sources with a **To do** for the user to save it.
-- Show the images as a markdown grid at the top of Sources, and write a row per source: **what it shows, as concrete observations** (materials, colours, sizes, signs, who is there), never adjectives. These observations are what the prompts are made of.
+- **Embed every image in its Sources row** (the *Where* column), by relative path with a fixed width: `<img src="refs/s3_road.png" width="200">`. The same goes for images from elsewhere in the repo (pilots, mock-ups, base poses): embed them, don't just link them. A source not saved yet is written as code (`` `refs/s9_gate.png` ``) with a **To do**, never as a broken embed. The point: whoever opens the brainstorm sees each reference next to its observations.
+- Write a row per source: **what it shows, as concrete observations** (materials, colours, sizes, signs, who is there), never adjectives. These observations are what the prompts are made of.
+- Run `./tools/check_brainstorms` before you hand over (the pre-commit hook runs it too): it fails on a refs/ image that isn't shown, a broken or web embed, or an image that is only linked.
 - The user's statements in the conversation are a source too (`S5 | The conversation`), with the date.
 
 ## 3. Ideas, decisions, questions

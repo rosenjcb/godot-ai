@@ -3,10 +3,10 @@
 The test runner is built in (no addon): `tests/run_tests.gd` runs every `tests/test_*.gd` headless, and each suite extends `TestCase` (`tests/test_case.gd`). Keep the whole suite **in seconds**, not minutes: a test that takes 0.5 s or more is printed with its time, and that is a smell. (The project this template came from ran 360+ tests in about 6 s.)
 
 ```powershell
-./tests/run_tests.ps1                 # everything (imports first)
-./tests/run_tests.ps1 player          # filter by file, test name or TC id
-./tests/run_tests.ps1 -NoImport       # skip the import pass when no art or class_name changed
-$env:TEST_TIMES=1; ./tests/run_tests.ps1 player   # every test's time
+./tests/run_tests                 # everything (imports first)
+./tests/run_tests player          # filter by file, test name or TC id
+./tests/run_tests -NoImport       # skip the import pass when no art or class_name changed
+$env:TEST_TIMES=1; ./tests/run_tests player   # every test's time
 ```
 
 Each feature's `*.spec.md` sits next to its code; its QA table's `TC-XXXX` ids tag the tests (`## [TC-XXXX] Given ..., when ..., then ...` on the line above `func test_...`). Format and coverage: the `spec-md` skill.
@@ -14,7 +14,7 @@ Each feature's `*.spec.md` sits next to its code; its QA table's `TC-XXXX` ids t
 ```mermaid
 flowchart LR
     S["feature.spec.md<br/>FR-N requirements<br/>TC-XXXX cases"] --> T["tests/test_feature.gd<br/>## [TC-XXXX] above each test"]
-    T --> R["run_tests.ps1<br/>headless, --fixed-fps 60"]
+    T --> R["run_tests<br/>headless, --fixed-fps 60"]
     R --> C["spec-md coverage<br/>every TC has a test"]
     C -.-> S
 ```
@@ -28,7 +28,7 @@ flowchart LR
 
 - A test fails when it reports a failure, when a **script error** happens while it runs (a broken script would otherwise just end the test early and pass), or when it runs longer than 30 s (an error inside an awaited call never returns).
 - A test file that doesn't compile fails as a whole, with the parse errors.
-- The exit code is 1 on any failure, so `run_tests.ps1` works in hooks and CI.
+- The exit code is 1 on any failure, so `run_tests` works in hooks and CI.
 
 ## Rules for new tests
 
@@ -43,7 +43,7 @@ flowchart LR
 
 ## When a test is slow
 
-Run `$env:TEST_TIMES=1; ./tests/run_tests.ps1 <file>` and look at the times:
+Run `$env:TEST_TIMES=1; ./tests/run_tests <file>` and look at the times:
 
 - **Every test in a file takes about the same time:** a per-test fixed cost. Usually a `load()` that bypasses the cache, or a big scene spawned in `before_each`.
 - **One test is slow:** it loads a level or many scenes (fine if it is about the level), or it loops over every registered scene. Keep those to one test per property.

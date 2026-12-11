@@ -2,7 +2,7 @@
 type: Spec
 title: "Spec: Pilot first (draw free, generate when approved)"
 description: New art starts as free hand drawings shown in an in-game mock-up; PixelLab generations are spent only after the user approves the look
-sources: [../tools/fetch_pixellab.ps1, ../tools/mockup.ps1, ../tools/mockup/mockup.gd, ../tools/mockup/mockup_builder.gd, ../props/pixellab.json]
+sources: [../tools/py/fetch_pixellab.py, ../tools/py/mockup.py, ../tools/mockup_scene/mockup.gd, ../tools/mockup_scene/mockup_builder.gd, ../props/pixellab.json]
 tests: [../tests/test_pilot.gd]
 tags: [art, pipeline, pixellab, workflow]
 timestamp: 2026-12-09T00:00:00Z
@@ -14,13 +14,13 @@ Generations cost money and are slow to redo; hand drawings with `pixelart_workbe
 
 ```mermaid
 flowchart TD
-    D["1. Draw<br/>pixelart_workbench draw<br/>recipe in props/_source/"] --> R["2. Record<br/>fetch_pixellab.ps1 -Stage pilot"]
-    R --> M["3. Mock up<br/>mockups/name.json<br/>./tools/mockup.ps1 name"]
+    D["1. Draw<br/>pixelart_workbench draw<br/>recipe in props/_source/"] --> R["2. Record<br/>fetch_pixellab -Stage pilot"]
+    R --> M["3. Mock up<br/>mockups/name.json<br/>./tools/mockup name"]
     M --> V{"4. User review"}
     V -- "feedback (free)" --> D
-    V -- approved --> P["5. Promote<br/>fetch_pixellab.ps1 -Promote"]
+    V -- approved --> P["5. Promote<br/>fetch_pixellab -Promote"]
     P --> G["6. Generate (paid)<br/>only what drawing can't do:<br/>rotations, animations, detail"]
-    G --> B["7. Build<br/>tools/gen_level.ps1"]
+    G --> B["7. Build<br/>tools/gen_level"]
 ```
 
 ## The workflow
@@ -28,12 +28,12 @@ flowchart TD
 | Step | What | Cost | Tool |
 |---|---|---|---|
 | 1. Draw | Hand-draw each piece at its in-game size with `pixelart_workbench draw` (the house style, see [art-style.spec.md](art-style.spec.md); the fine detail can come later in a detail pass). Save the PNG and its `recipe.json` in `props/_source/<category>/`. Recipe scripts share their helpers (rects, lines, pixel grids, walls, a sign font) from `props/_source/recipe_kit.py`. Draw one object per recipe, never a whole scene ([asset-pipeline.md](asset-pipeline.md) rule 7); several objects can be rendered on one sheet and cut apart. For recipes made only of rects and grids, `recipe_kit.render()` draws the frames locally, pixel-identical to the workbench | free | workbench |
-| 2. Record | `fetch_pixellab.ps1 -Key <cat/name> -Id file-<cat>-<name> -Kind file -Url <png> -NoTrim -Stage pilot -Style <house style> -Recipe <recipe>` | free | fetch_pixellab |
-| 3. Mock up | Write `mockups/<name>.json` (floor, sprites, lines, characters, images) and run `./tools/mockup.ps1 <name>`. It renders `mockups/<name>.png` through the game camera | free | mockup |
+| 2. Record | `fetch_pixellab -Key <cat/name> -Id file-<cat>-<name> -Kind file -Url <png> -NoTrim -Stage pilot -Style <house style> -Recipe <recipe>` | free | fetch_pixellab |
+| 3. Mock up | Write `mockups/<name>.json` (floor, sprites, lines, characters, images) and run `./tools/mockup <name>`. It renders `mockups/<name>.png` through the game camera | free | mockup |
 | 4. Review | Send the PNG to the user. Apply feedback to the recipes or the layout and re-render, as often as needed | free | |
-| 5. Promote | On approval: `fetch_pixellab.ps1 -Promote <cat/name>`. The drawing is now final art; static props usually stay exactly as drawn | free | fetch_pixellab |
+| 5. Promote | On approval: `fetch_pixellab -Promote <cat/name>`. The drawing is now final art; static props usually stay exactly as drawn | free | fetch_pixellab |
 | 6. Generate | Only now spend generations where hand drawing can't do the job: rotating and animating characters ([style.spec.md](../characters/style/style.spec.md)), detail passes, or many variants from an approved reference. The 25+ batch rule still applies | paid | PixelLab |
-| 7. Build | Place promoted art in a level (`tools/gen_<level>.ps1`) | free | |
+| 7. Build | Place promoted art in a level (`tools/gen_<level>.py`) | free | |
 
 A mock-up is a throwaway composition: it never becomes the level. The level is built from promoted sheets with its real layout, collision and spawns.
 
@@ -57,8 +57,8 @@ A motion pilot fakes timing, not a pose: no amount of squash makes legs tuck. Wh
 
 ## In Scope
 
-- The `stage` and `recipe` fields of `props/pixellab.json`, and `fetch_pixellab.ps1 -Stage/-Recipe/-Promote`.
-- The mock-up layout format, `MockupBuilder`, and `tools/mockup.ps1`.
+- The `stage` and `recipe` fields of `props/pixellab.json`, and `fetch_pixellab -Stage/-Recipe/-Promote`.
+- The mock-up layout format, `MockupBuilder`, and `tools/mockup`.
 
 ## Out of Scope
 

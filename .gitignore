@@ -5,12 +5,12 @@
 # Claude Code per-user settings
 .claude/settings.local.json
 
-# Per-machine path to the Godot exe (tools/godot.ps1)
+# Per-machine path to the Godot exe (tools/godot)
 /.godot-path
 
-# PixelLab download cache (tools/fetch_pixellab.ps1, tools/fetch_character.ps1)
+# PixelLab download cache (tools/fetch_pixellab, tools/fetch_character)
 /.cache/
 
-# Web export output (tools/deploy_web.ps1)
+# Web export output (tools/deploy_web)
 /build/
 __pycache__/

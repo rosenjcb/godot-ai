@@ -44,7 +44,23 @@ Every item gets a short id, so the spec, the plan and the conversation can point
 1. **Goal.** One paragraph: what we're deciding and for which part of the game.
 2. **Sources.** What we looked at, as a table: id, what it is (photo, map, article, existing asset, conversation), where it is, and **what it shows**, written as concrete observations ("kerb painted red and white", "metal shutters painted with portraits").
 
-   **Every image source is bundled with the brainstorm**, so we always know what inspired the art. Images are committed to a `refs/` folder next to the brainstorm, named `s<N>_<slug>.<png|jpg>` after their source id (`refs/s3_road.png`), with a `.gdignore` in the folder so Godot never imports them. The Sources section shows them as a small grid of markdown images above the table. A source the conversation mentions but that isn't saved yet is listed with its file name and a **To do** note: images pasted into a chat don't reach the disk, so the user saves them (or gives a path or URL to copy from). Third-party images (street view, photos) are references only: they never go into the game, and we don't trace them.
+   **Every image source is bundled with the brainstorm and shown in it**, so opening the file (GitHub, the VS Code preview, any markdown viewer) shows exactly what inspired the art, next to what we wrote about it. Images are committed to a `refs/` folder next to the brainstorm, named `s<N>_<slug>.<png|jpg>` after their source id (`refs/s3_road.png`), with a `.gdignore` in the folder so Godot never imports them.
+
+   - **Embed each image in its own Sources row**, in the *Where* column, with a relative path and a fixed width so a big photo doesn't blow up the table: `<img src="refs/s3_road.png" width="200">`. Small pixel-art references get a whole multiple of their size (a 64 px sprite at `width="192"`).
+   - Images that live elsewhere in the repo (an approved pilot, a mock-up, a character's base pose) are embedded the same way by relative path (`<img src="../../mockups/shuk_pilot.png" width="200">`), never just linked.
+   - A source that isn't saved yet is written as code, not as an image (`` `refs/s9_gate.png` ``), with a **To do** note, so the page never shows a broken picture. Images pasted into a chat don't reach the disk, so the user saves them (or gives a path or URL to copy from); then it becomes an embed.
+   - Web images are copied into `refs/`, never embedded from their URL: web copies vanish.
+   - With many images, a grid of thumbnails above the table is welcome as an overview, but the row embed is the one that counts.
+
+   `tools/check_brainstorms` (run by the pre-commit hook) enforces this: every image in `refs/` is embedded, no embed is broken or remote, and no image is only linked. Third-party images (street view, photos) are references only: they never go into the game, and we don't trace them.
+
+   ```markdown
+   | Id | What | Where | What it shows |
+   |---|---|---|---|
+   | S2 | Street View on the market's edge (user) | <img src="refs/s2_street.png" width="200"> | Two- and three-storey buildings of honey and cream rough-cut stone blocks… |
+   | S4 | The approved pilot | <img src="../../mockups/market_pilot.png" width="200"> | Limestone, steel-blue trusses, 288 × 240 shopfronts |
+   | S9 | **To do (user):** the gate from inside | `refs/s9_gate.png` | Not saved yet. From our own knowledge: … |
+   ```
 3. **Ideas.** The options, as a table: id, idea, verdict (`keep`, `drop`, `later`), and why. Dropped ideas stay, so nobody proposes them again without knowing why they were dropped.
 4. **Decisions.** What is settled, as a table: id, decision, who (`user` or `proposed`), and the source or idea ids it rests on. A `proposed` decision is only a recommendation until the user confirms it.
 5. **Open questions.** What the user still has to decide, as a list with ids. Each says what changes depending on the answer.

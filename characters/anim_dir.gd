@@ -1,5 +1,5 @@
 class_name AnimDir
-## Shared helpers for 8-direction "<action>_<direction>" animations built by tools/build_spriteframes.ps1.
+## Shared helpers for 8-direction "<action>_<direction>" animations built by tools/build_spriteframes.
 
 const DIRS := ["east", "south-east", "south", "south-west", "west", "north-west", "north", "north-east"]
 

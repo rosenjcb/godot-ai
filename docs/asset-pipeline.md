@@ -22,9 +22,9 @@ flowchart LR
     MO -- id --> PJ
     TP -- url --> PJ
     CC -- id --> AJ
-    PJ -- "tools/fetch_pixellab.ps1<br/>(download, trim, pack)" --> SH
-    AJ -- "tools/fetch_character.ps1<br/>(download ZIP, rename, build)" --> SF
-    SH --> G["Godot scenes<br/>(levels via tools/gen_*.ps1)"]
+    PJ -- "tools/fetch_pixellab<br/>(download, trim, pack)" --> SH
+    AJ -- "tools/fetch_character<br/>(download ZIP, rename, build)" --> SF
+    SH --> G["Godot scenes<br/>(levels via tools/gen_*.py)"]
     SF --> G
 ```
 
@@ -40,16 +40,16 @@ flowchart LR
 6. **Reuse assets; never make the same thing twice.** Every asset is a library item that any scene can place, not a one-off for the scene that first needed it. A sandwich is drawn once and used wherever a sandwich appears.
    - **Search before you make anything.** Check `props/catalog.json` (and the contact sheet), the prompts in `props/pixellab.json`, `anims/pixellab.json`, and PixelLab's `list_objects` / `list_characters`. If something close exists, use it, or add a variant frame to its group. Don't start a new group.
    - **Make it reusable from the start.** Name it for what it is, not where it's first used (`food/sandwich`, not `cafe_level/cafe_sandwich`). Keep it free of scene context: no baked-in floor, wall, neighbours or lighting. Split kits into pieces that combine: a storefront, its awning and its sign are separate groups.
-   - **Upgrade the master, not a copy.** A detail pass or a redraw replaces the frame in its own group (same key, same frame index: point the manifest entry at the new PNG and run `fetch_pixellab.ps1 -Rebuild <cat/name>`), so every scene that uses it improves at once.
+   - **Upgrade the master, not a copy.** A detail pass or a redraw replaces the frame in its own group (same key, same frame index: point the manifest entry at the new PNG and run `fetch_pixellab -Rebuild <cat/name>`), so every scene that uses it improves at once.
    - **Specs point at the shared asset.** A level's `resource_ids` list `props:<cat/name>` groups from any category, not just its own.
-7. **Make objects, compose scenes.** A drawing, prompt or detail pass makes one object: an espresso machine, a pastry case, a sign board, an empty storefront shell. It never makes a scene or a composite (a whole café front, a street corner, a room). Scenes are put together from objects in the level generator (`tools/gen_*.ps1`, using `tools/level_kit.ps1`).
+7. **Make objects, compose scenes.** A drawing, prompt or detail pass makes one object: an espresso machine, a pastry case, a sign board, an empty storefront shell. It never makes a scene or a composite (a whole café front, a street corner, a room). Scenes are put together from objects in the level generator (`tools/gen_<level>.py`, using `tools/py/level_kit.py`).
    - **Big pieces are shells.** A storefront, facade or room wall is a clean hand drawing with calm surfaces and no contents. Its contents (goods, machines, shelves, signs) are separate props placed in front of it.
    - **Detail goes on objects at prop size** (about 48–128 px), where the model gives each thing its full attention. A detail pass on a big composite spreads that attention thin and only adds specks and grime.
    - **Plan by breaking scenes down.** A brainstorm turns each place into its list of objects, and each object is checked against rule 6 before anything new is planned.
 8. **Fix art where its master lives.** Small fixes (a unibrow, a stray pixel, a missing button) are free, exact pixel edits, never a regeneration and never a patch on a downloaded copy, which the next fetch would overwrite.
    - **PixelLab assets** (characters, `map_object`/`object` props): edit the stored asset with `pixelart_workbench(argv=["edit", "character:<id>:<direction>", "--changes", "[...]"])` (layer `"image"`; use `patch_pixels` with each pixel's current colour as `expected`, so a wrong guess fails instead of drifting), check the before/after it returns, then write it back with `save_to_asset(image=<result id>, target="character:<id>:<direction>")` (`:<group id>` for one direction of an animation, `object:<id>` for an object). Save each direction with its own call. Then re-fetch and check `git status`: only the frames you fixed should change. Every `save_to_asset` reply prints its undo call.
    - Find the pixels in the local copy first (it equals PixelLab's): look the feature up by colour, not by eye, and patch only the pixels that must change. Do the fix on every direction that shows the feature; animations made before the fix keep the old look, so fix their frames the same way or animate again.
-   - **Hand-drawn props** (`-Kind file`, sources in `props/_source/`): the drawing is the master. Change its recipe or a small script beside it and `fetch_pixellab.ps1 -Rebuild <cat/name>`.
+   - **Hand-drawn props** (`-Kind file`, sources in `props/_source/`): the drawing is the master. Change its recipe or a small script beside it and `fetch_pixellab -Rebuild <cat/name>`.
    - If a character was rotated from a hand-drawn front view (`characters/style/<Name>.recipe.json`), keep that drawing in line with the fix, so a later rotation keeps it.
 
 ## Files
@@ -70,33 +70,36 @@ flowchart LR
 
 ## Tools
 
-| Script | Role |
+Every tool is `tools/py/<name>.py`, started by `./tools/<name>` (bash launcher on macOS/Linux, `.ps1` launcher on Windows). `-Help` prints its options.
+
+| Tool | Role |
 |---|---|
-| `tools/fetch_pixellab.ps1` | **Entry point for props and tiles.** Records an id in `props/pixellab.json`, downloads, trims and packs. With no arguments it rebuilds everything in the manifest. `-Remove` drops a group, `-Rebuild` re-packs one in place, `-Promote` finalizes a pilot. |
-| `tools/fetch_character.ps1` | **Entry point for characters.** Records a character in `anims/pixellab.json`, downloads its ZIP, applies the renames, and builds SpriteFrames. With no arguments it re-pulls every character. |
-| `tools/fetch_spec_assets.ps1` | Pulls everything a spec lists in `resource_ids`. |
-| `tools/check_spec_assets.ps1` | The pre-commit check: specs list the assets their sources use. |
-| `tools/mockup.ps1` | Renders `mockups/<name>.json` to `mockups/<name>.png` through the game camera (`MockupBuilder`, `tools/mockup/`). The review step for pilots. |
-| `tools/level_kit.ps1` | Helpers for level generators (`tools/gen_<level>.ps1`): `Add-Prop`, `Add-Box`, `Save-Level`. |
-| `tools/collision.ps1` | Measures collision boxes from the art (`Get-PropBox`, `Get-CharacterBox`). |
-| `tools/fit_collision.ps1` | Fits every character's collision capsule to its art, `-Check` lists drift, and draws `props/_preview/collision_sheet.png`. |
-| `tools/measure_anchor.ps1` | Prints the `AnimatedSprite2D.offset` that puts the feet at the node origin. |
-| `tools/pack_props.ps1`, `import_character.ps1`, `build_spriteframes.ps1` | Internal steps of the two fetch scripts. |
-| `tools/deploy_web.ps1` | Tests, exports the Web preset and pushes it to itch.io with butler. |
-| `tools/godot.ps1` | Finds the Godot exe (`$env:GODOT`, `.godot-path`, or PATH). |
+| `tools/fetch_pixellab` | **Entry point for props and tiles.** Records an id in `props/pixellab.json`, downloads, trims and packs. With no arguments it rebuilds everything in the manifest. `-Remove` drops a group, `-Rebuild` re-packs one in place, `-Promote` finalizes a pilot. |
+| `tools/fetch_character` | **Entry point for characters.** Records a character in `anims/pixellab.json`, downloads its ZIP, applies the renames, and builds SpriteFrames. With no arguments it re-pulls every character. |
+| `tools/fetch_spec_assets` | Pulls everything a spec lists in `resource_ids`. |
+| `tools/check_spec_assets` | The pre-commit check: specs list the assets their sources use. |
+| `tools/mockup` | Renders `mockups/<name>.json` to `mockups/<name>.png` through the game camera (`MockupBuilder`, `tools/mockup_scene/`). The review step for pilots. |
+| `tools/gen` | Runs a level generator, `tools/gen_<level>.py`: `./tools/gen <level>`. |
+| `tools/py/level_kit.py` | Helpers for level generators: `Level().add_prop`, `add_box`, `save`. |
+| `tools/py/_collision.py` | Measures collision boxes from the art (`prop_box`, `character_box`). |
+| `tools/fit_collision` | Fits every character's collision capsule to its art, `-Check` lists drift, and draws `props/_preview/collision_sheet.png`. |
+| `tools/measure_anchor` | Prints the `AnimatedSprite2D.offset` that puts the feet at the node origin. |
+| `tools/pack_props`, `import_character`, `build_spriteframes` | Internal steps of the two fetch scripts. |
+| `tools/deploy_web` | Tests, exports the Web preset and pushes it to itch.io with butler. |
+| `tools/godot` | Finds the Godot exe (`$env:GODOT`, `.godot-path`, or PATH). |
 
 ## Which PixelLab tool for what
 
 | Asset | PixelLab tool | Settings that worked | Cost | Then |
 |---|---|---|---|---|
-| Prop (house style) | `pixelart_workbench draw` | A recipe of rects at in-game size, palette colours ([pilot.spec.md](pilot.spec.md)) | 0 | `fetch_pixellab.ps1 -Kind file ... -Stage pilot` |
+| Prop (house style) | `pixelart_workbench draw` | A recipe of rects at in-game size, palette colours ([pilot.spec.md](pilot.spec.md)) | 0 | `fetch_pixellab -Kind file ... -Stage pilot` |
 | Detail on a drawn prop | `edit_image_pro_flash` | Palette correction on, prompt naming the details (seams, grain, rivets) | 5–9 | Point the manifest entry at the result, `-Rebuild` |
-| Prop, facade, street furniture | `create_map_object` | `view` = the project view, facing the camera straight on or sideways (say "seen from the front, facing the viewer straight on"; never diagonal), 64 px for small props, 96–128 for carts, lamps and trees, 192 for shopfronts | 1 each | `fetch_pixellab.ps1 -Key cat/name -Id <id> -Prompt "..."` |
+| Prop, facade, street furniture | `create_map_object` | `view` = the project view, facing the camera straight on or sideways (say "seen from the front, facing the viewer straight on"; never diagonal), 64 px for small props, 96–128 for carts, lamps and trees, 192 for shopfronts | 1 each | `fetch_pixellab -Key cat/name -Id <id> -Prompt "..."` |
 | HUD icon | `create_map_object` | 64×64, `view="side"`, `detail="low detail"`, `shading="basic shading"`; describe a bold, centered subject "filling the frame". `create_ui_asset` makes panels and costs 10+ | 1 each | `-Key ui/<name> -Id <id> -NoTrim` (keep it square) |
-| Object made on the PixelLab website | (already exists) | `list_objects(search=...)` finds it | 0 | `fetch_pixellab.ps1 -Key cat/name -Id <id> -Kind object -NoTrim` |
+| Object made on the PixelLab website | (already exists) | `list_objects(search=...)` finds it | 0 | `fetch_pixellab -Key cat/name -Id <id> -Kind object -NoTrim` |
 | Ground tileset (two terrains) | `create_tiles_pro` | `tile_feature="tileset"`, `tile_type="square_topdown"`, `tile_view="top-down"`, `outline_mode="segmentation"`, 32 px | 10 | One `-Kind url -NoTrim` entry per tile, ids `<tileset>-tile_0` … `tile_15` in Wang-mask order |
-| New character | `create_character` | Hand-drawn front view + `mode="v3"`, `view` = the project view, 128 px, 256 px for a boss ([style.spec.md](../characters/style/style.spec.md)). The user reviews the rotations before any animation | ~2 (boss 8) | `fetch_character.ps1 -Id <id> -Folder <Name> -UsedBy <scene>` |
-| Character animation (any size) | `animate_character` | **`mode="pixminimax", frame_count=8, keep_first_frame=false`**, your own `action_description` + `subject_description` | **1 per direction** | Add the folder → short name to `rename`, then `fetch_character.ps1 -Folder <f>` |
+| New character | `create_character` | Hand-drawn front view + `mode="v3"`, `view` = the project view, 128 px, 256 px for a boss ([style.spec.md](../characters/style/style.spec.md)). The user reviews the rotations before any animation | ~2 (boss 8) | `fetch_character -Id <id> -Folder <Name> -UsedBy <scene>` |
+| Character animation (any size) | `animate_character` | **`mode="pixminimax", frame_count=8, keep_first_frame=false`**, your own `action_description` + `subject_description` | **1 per direction** | Add the folder → short name to `rename`, then `fetch_character -Folder <f>` |
 | Standard clip on a small character (≤ 92 px) | `animate_character` | `template_animation_id="walking"` etc. | 1 per direction | same |
 
 Template mode on large characters costs about 6 per direction and takes 30+ minutes, and v3 costs up to 8 per direction. Use pixminimax.
@@ -107,10 +110,10 @@ Template mode on large characters costs about 6 per direction and takes 30+ minu
 
 1. Search first (rule 6). Then draw it as a pilot ([pilot.spec.md](pilot.spec.md)), or, where drawing can't do the job, `create_map_object(description="...", view=<project view>, width=64, height=64)`. Queue a few variants at once.
 2. `wait_for_jobs`, then check each result with `get_map_object` (the preview image).
-3. For each keeper: `./tools/fetch_pixellab.ps1 -Key props/crate -Id <id> -Prompt "wooden crate of apples" -Style <house style>`. The first id creates the group; later ids append frames.
+3. For each keeper: `./tools/fetch_pixellab -Key props/crate -Id <id> -Prompt "wooden crate of apples" -Style <house style>`. The first id creates the group; later ids append frames.
 4. Open `props/_preview/contact_sheet.png`, note the frame index, and place it in a level generator (see [props-pipeline.md](props-pipeline.md)).
 
-A bad group: `./tools/fetch_pixellab.ps1 -Remove category/name`. Grep `levels/` and `tools/gen_*.ps1` for it first.
+A bad group: `./tools/fetch_pixellab -Remove category/name`. Grep `levels/` and `tools/gen_*.py` for it first.
 
 ### A floor tileset
 
@@ -123,7 +126,7 @@ A bad group: `./tools/fetch_pixellab.ps1 -Remove category/name`. Grep `levels/` 
 1. Check whether it already exists: `list_characters(search="...")`.
 2. Make the base pose as [style.spec.md](../characters/style/style.spec.md) says, `wait_for_jobs`, then `get_character` and look at the preview.
 3. **Base pose first.** A new character is made in two paid stages with the user's review between them: the rotation (the 8-direction base pose), then the animations. Show the user all 8 rotations as one sheet (send it as a file) and wait for their approval before generating any animation; fix a bad pose as the style spec says (change the prompt, or the drawing it was rotated from) and make it again. The user may skip the review ("just make it all"), for one character or from then on.
-4. `./tools/fetch_character.ps1 -Id <character id> -Folder <Name> -UsedBy characters/<x>.tscn`. Put the printed offset in the scene's `AnimatedSprite2D.offset` and in the manifest's `offset_y`; set `style` and `view` on the entry.
+4. `./tools/fetch_character -Id <character id> -Folder <Name> -UsedBy characters/<x>.tscn`. Put the printed offset in the scene's `AnimatedSprite2D.offset` and in the manifest's `offset_y`; set `style` and `view` on the entry.
 5. Wire up the scene. See [animation-pipeline.md](animation-pipeline.md).
 
 ### A new animation, or filling missing directions
@@ -138,7 +141,7 @@ A bad group: `./tools/fetch_pixellab.ps1 -Remove category/name`. Grep `levels/` 
 2. **Inspect** for free: `pixelart_workbench(argv=["inspect", "character:<id>:south:<group id>"])`.
 3. **Add the other 7 directions to the same group**: the same call plus `animation_group_id=<group>` and the 7 remaining `directions`. It costs 7.
 4. Add `"<PixelLab folder name>": "<Short>"` to that character's `rename` in `anims/pixellab.json`. The folder name is `animation_name` (e.g. `run`), or the truncated prompt for website animations. The short name is what the code plays: `Walk`, `Run`, `Attack`, `Fall` (lowercased in Godot: `run_east`, …).
-5. `./tools/fetch_character.ps1 -Folder <folder>`. Then check every frame with the contact-sheet snippet below.
+5. `./tools/fetch_character -Folder <folder>`. Then check every frame with the contact-sheet snippet below.
 
 **Redoing an animation** (e.g. a broken walk): generate it under a new name (`walk8`) and map it onto the old one (`"walk8": "Walk"`). The rename replaces the old folder.
 
@@ -151,15 +154,20 @@ Prompt tips:
 
 ### Contact sheet of an animation (check every frame)
 
-```powershell
-Add-Type -AssemblyName System.Drawing
-$dirs = 'south','south-east','east','north-east','north','north-west','west','south-west'
-$root = 'anims/Hero/animations/Run'; $c = 168
-$out = [Drawing.Bitmap]::new($c*8, $c*8); $g = [Drawing.Graphics]::FromImage($out); $g.Clear([Drawing.Color]::LightGray)
-for ($r = 0; $r -lt 8; $r++) { for ($f = 0; $f -lt 8; $f++) {
-  $p = "$root/$($dirs[$r])/frame_{0:D3}.png" -f $f
-  if (Test-Path $p) { $b = [Drawing.Bitmap]::new($p); $g.DrawImage($b, $f*$c, $r*$c, $c, $c); $b.Dispose() } } }
-$out.Save("$env:TEMP\run_sheet.png")
+```python
+# python3 (Windows: python), from the project root
+import os, sys, tempfile
+sys.path.insert(0, 'tools/py')
+from _png import Img                     # the tools' PNG helper, same on every OS
+dirs = ['south', 'south-east', 'east', 'north-east', 'north', 'north-west', 'west', 'south-west']
+root, c = 'anims/Hero/animations/Run', 168
+out = Img(c * 8, c * 8); out.clear(211, 211, 211, 255)
+for r, d in enumerate(dirs):
+    for f in range(8):
+        p = '%s/%s/frame_%03d.png' % (root, d, f)
+        if os.path.exists(p):
+            b = Img.load(p); out.draw(b, f * c, r * c, 0, 0, b.width, b.height, c, c)
+out.save(os.path.join(tempfile.gettempdir(), 'run_sheet.png'))
 ```
 
 The pixel tools' `join` caps sheets at 1024 px a side, so 164–168 px animation frames fit 6 per row. The local snippet is simpler.
@@ -167,9 +175,9 @@ The pixel tools' `join` caps sheets at 1024 px a side, so 164–168 px animation
 ### Rebuilding everything (fresh clone, or after deleting outputs)
 
 ```powershell
-./tools/fetch_pixellab.ps1        # all prop sheets + catalog + contact sheet
-./tools/fetch_character.ps1       # all characters
-./tests/run_tests.ps1             # imports, then runs every test
+./tools/fetch_pixellab        # all prop sheets + catalog + contact sheet
+./tools/fetch_character       # all characters
+./tests/run_tests             # imports, then runs every test
 ```
 
 ## Download endpoints (no auth; the id is the key)
@@ -192,7 +200,5 @@ A download that is still generating answers 423 (characters) or returns a non-PN
 - **Facades come out angled** unless described as a "flat front wall facing the viewer".
 - **Standalone tiles never match a tileset's edges.** Paint details onto a tileset tile instead (`props/_source/`).
 - **Text prompts can't make a house style.** A distinctive look comes from hand drawings that PixelLab then rotates, animates or details ([art-style.spec.md](art-style.spec.md)).
-- **Windows paths ignore case:** `import_character.ps1` handles case-only renames (`run` → `Run`) with a temporary name. Don't "fix" that.
-- **GDI+ keeps files locked** when a Bitmap is opened from a path. The tools load through a `MemoryStream`.
-- **PowerShell aliases:** `R`, `H`, `Group`, `Sort` and others are built-in aliases. Give helper functions Verb-Noun names.
-- **No Python, ImageMagick or ffmpeg needed.** The tools use PowerShell 7 and `System.Drawing`. (`recipe_kit.py` runs in PixelLab's sandbox or a local Python if you have one.)
+- **Windows and macOS paths ignore case:** `import_character` handles case-only renames (`run` → `Run`) with a temporary name. Don't "fix" that.
+- **Python 3.8+, git and Godot are all the tools need, on any OS.** No ImageMagick, ffmpeg or pip packages: image work goes through `tools/py/_png.py` (PNG read/write, crop, draw, opaque bounds, pixel hash, a pixel font) in plain Python. The `.ps1` and bash launchers only start the Python script, so a fix goes in `tools/py/`, once. On Windows, a `python` that opens the Microsoft Store is the Store alias: install Python (`winget install Python.Python.3.12`) or set `$env:PYTHON`.

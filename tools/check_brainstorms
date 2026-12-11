@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Check that brainstorms embed every reference image (pre-commit).
+# macOS/Linux launcher: the tool is tools/py/check_brainstorms.py (Python 3.8+); options: ./tools/check_brainstorms -Help
+. "$(dirname "$0")/lib.sh"; run_py check_brainstorms "$@"

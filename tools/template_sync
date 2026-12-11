@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Sync this game with a newer godot-ai template release.
+# macOS/Linux launcher: the tool is tools/py/template_sync.py (Python 3.8+); options: ./tools/template_sync -Help
+. "$(dirname "$0")/lib.sh"; run_py template_sync "$@"

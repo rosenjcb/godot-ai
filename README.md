@@ -17,11 +17,12 @@ claude                                                                   # "hi, 
 | Engine | Godot 4.7 (GDScript, Forward+, nearest-neighbour filtering for crisp pixels) | `project.godot` |
 | AI pair | Claude Code, steered by `CLAUDE.md` and project skills | `CLAUDE.md`, `.claude/skills/` |
 | Art | [PixelLab](https://pixellab.ai) through its MCP server: free hand drawing (`pixelart_workbench`), objects, tilesets, characters, animations, detail passes | `props/`, `anims/`, `art/palette.json` |
-| Tooling | PowerShell 7 scripts, no Python/ImageMagick/ffmpeg needed (System.Drawing does the image work) | `tools/` |
+| Tooling | Python 3.8+ scripts (standard library only, a built-in PNG helper does the image work), each with a bash launcher (macOS/Linux) and a `.ps1` launcher (Windows): `./tools/<name>` everywhere | `tools/`, `tools/py/` |
 | Specs | [spec.md](https://github.com/rosenjcb/spec.md): `*.spec.md` next to the code, FR-N requirements, TC-XXXX test cases | `**/*.spec.md` |
 | Tests | Built-in headless runner, game-time under `--fixed-fps 60`, script errors fail the test | `tests/` |
-| Guard rails | Pre-commit hook: every spec lists the PixelLab assets its code uses | `.githooks/`, `tools/check_spec_assets.ps1` |
-| Shipping | Web export + `butler` push to itch.io | `export_presets.cfg`, `tools/deploy_web.ps1` |
+| Guard rails | Pre-commit hook: every spec lists the PixelLab assets its code uses; every brainstorm shows its reference images | `.githooks/`, `tools/check_spec_assets`, `tools/check_brainstorms` |
+| Updates | Template releases (tags + CHANGELOG), pulled into games with a per-file three-way merge | `template.json`, `tools/template_sync`, [docs/template-sync.md](docs/template-sync.md) |
+| Shipping | Web export + `butler` push to itch.io | `export_presets.cfg`, `tools/deploy_web` |
 
 ## How a game grows here
 
@@ -39,7 +40,7 @@ flowchart LR
     S --> T["Tests tagged TC-XXXX"]
     F --> L["Level generator<br/>composes objects"]
     T --> C["Code"]
-    L --> R["run_tests.ps1<br/>+ pre-commit check"]
+    L --> R["run_tests<br/>+ pre-commit check"]
     C --> R
 ```
 
@@ -76,8 +77,8 @@ flowchart LR
     DP --> PJ
     MO --> PJ
     CH --> AJ
-    PJ -- "fetch_pixellab.ps1" --> SH["props/category/name.png<br/>catalog.json<br/>contact_sheet.png"]
-    AJ -- "fetch_character.ps1" --> SF["anims/Folder/<br/>sprite_frames.tres"]
+    PJ -- "fetch_pixellab" --> SH["props/category/name.png<br/>catalog.json<br/>contact_sheet.png"]
+    AJ -- "fetch_character" --> SF["anims/Folder/<br/>sprite_frames.tres"]
     SH --> GD["Godot"]
     SF --> GD
 ```
@@ -95,19 +96,19 @@ sequenceDiagram
     C->>R: search catalog + manifests (reuse first)
     C->>P: pixelart_workbench draw (free)
     P-->>C: drawing + recipe
-    C->>R: fetch_pixellab.ps1 -Stage pilot
-    C->>R: mockups/name.json → tools/mockup.ps1
+    C->>R: fetch_pixellab -Stage pilot
+    C->>R: mockups/name.json → tools/mockup
     C->>U: mock-up PNG
     U-->>C: feedback
     C->>P: redraw (free), re-render
     U-->>C: approved
-    C->>R: fetch_pixellab.ps1 -Promote
+    C->>R: fetch_pixellab -Promote
     opt detail or variants
         C->>U: cost estimate (ask before 25+)
         C->>P: detail pass / generate
         C->>R: -Rebuild (same frame index)
     end
-    C->>R: tools/gen_level.ps1 places it
+    C->>R: tools/gen_level places it
 ```
 
 ### Characters: base pose first
@@ -128,7 +129,7 @@ sequenceDiagram
     U-->>C: approve base pose (or "skip review")
     C->>P: animate 1 direction (1 gen)
     C->>P: inspect (free), then 7 more directions
-    C->>R: fetch_character.ps1 → SpriteFrames
+    C->>R: fetch_character → SpriteFrames
     C->>R: anchor, collision fit, spec resource_ids
 ```
 
@@ -143,6 +144,17 @@ flowchart LR
     S --> F["re-fetch"]
     F --> G["git status:<br/>only fixed frames changed"]
 ```
+
+## Staying up to date with the template
+
+Games made from the template keep getting its fixes and new tools. The template is released as tagged versions with a [CHANGELOG](CHANGELOG.md); a game pulls one with:
+
+```powershell
+./tools/template_sync -Check     # whats new since this games version
+./tools/template_sync            # merge the newest release in (nothing is committed)
+```
+
+Files you never edited are replaced, files you edited are three-way merged, and game-owned files (`README.md`, `project.godot`, the palette and manifests, `docs/game.md`) are never touched. `template.lock.json` records the version. A game made before this existed adopts once with `-Adopt`. Details: [docs/template-sync.md](docs/template-sync.md).
 
 ## Rules that keep it consistent
 
@@ -160,17 +172,17 @@ Behaviour lives in `*.spec.md` files next to the code. Each spec has numbered re
 ```mermaid
 flowchart LR
     SP["feature.spec.md<br/>FR-1..N, TC-XXXX<br/>resource_ids"] --> TS["tests/test_feature.gd<br/>## [TC-XXXX] Given…when…then"]
-    TS --> RN["./tests/run_tests.ps1<br/>headless, --fixed-fps 60"]
-    SP --> HK["pre-commit:<br/>check_spec_assets.ps1"]
+    TS --> RN["./tests/run_tests<br/>headless, --fixed-fps 60"]
+    SP --> HK["pre-commit:<br/>check_spec_assets"]
     RN --> OK{"pass?"}
     HK --> OK
     OK -- yes --> CM["commit"]
 ```
 
 ```powershell
-./tests/run_tests.ps1             # all tests, headless (exit code 1 on failure)
-./tests/run_tests.ps1 collision   # filter by file, test name, or TC id
-./tests/run_tests.ps1 -NoImport   # skip the import when no art or class_name changed
+./tests/run_tests             # all tests, headless (exit code 1 on failure)
+./tests/run_tests collision   # filter by file, test name, or TC id
+./tests/run_tests -NoImport   # skip the import when no art or class_name changed
 npx @rosenjcb/spec-md lint .      # validate the specs
 ```
 
@@ -183,21 +195,23 @@ npx @rosenjcb/spec-md lint .      # validate the specs
 ```
 CLAUDE.md                     how Claude works in this repo (read first)
 docs/                         pipeline docs and the art specs; game.md once set up
-.claude/skills/               setup-project, brainstorm, props-pipeline, animation-pipeline, write-tests
+.claude/skills/               setup-project, brainstorm, props-pipeline, animation-pipeline, write-tests, template-sync
 art/palette.json              master palette + house style id + PixelLab view
 props/                        pixellab.json (manifest), catalog.json, collision.json, sheets, _source/ drawings, _preview/
 anims/                        pixellab.json (manifest), one folder per character (generated)
 characters/                   AnimDir, GroundShadow, style/ (character style spec, front-view recipes)
 mockups/                      mock-up layouts and renders (pilot review)
-tools/                        fetch, pack, collision, level kit, mock-up, deploy, spec asset checks
+tools/                        launchers: <name> (bash) and <name>.ps1 (Windows); gen_<level>.py level generators
+tools/py/                     the tools themselves (Python 3.8+): fetch, pack, collision, level kit, mock-up, deploy, checks, sync
 tests/                        runner, TestCase, art and pipeline tests, fixtures/
-.githooks/pre-commit          spec ↔ asset check
+.githooks/pre-commit          spec ↔ asset check, brainstorm image check
+template.json, CHANGELOG.md   template sync: game-owned files, release notes
 ```
 
 ## Requirements
 
-- Windows with PowerShell 7 (`pwsh`). The image tools use `System.Drawing`.
-- Godot 4.7. The tools find it through `$env:GODOT`, a `.godot-path` file in the root (git-ignored), or `godot` on PATH.
+- Windows, macOS or Linux with **Python 3.8 or newer** and git. The tools are Python scripts in `tools/py/` (standard library only: no pip installs, no ImageMagick). Run them as `./tools/<name>` from bash, zsh or PowerShell: the extensionless file is the bash launcher, the `.ps1` is the PowerShell one, and both start the same script. They find Python as `$PYTHON`, `python3`, `python` or `py -3`.
+- Godot 4.7. The tools find it through `$GODOT`, a `.godot-path` file in the root (git-ignored), or `godot` on PATH.
 - Claude Code, with the PixelLab MCP server connected (your own API key; never commit it).
 - Optional: the [spec-md](https://github.com/rosenjcb/spec.md) Claude Code plugin; `butler` for itch.io deploys.
 - Once per clone: `git config core.hooksPath .githooks`.

@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Pull props from props/pixellab.json into sheets, catalog and contact sheet.
+# macOS/Linux launcher: the tool is tools/py/fetch_pixellab.py (Python 3.8+); options: ./tools/fetch_pixellab -Help
+. "$(dirname "$0")/lib.sh"; run_py fetch_pixellab "$@"

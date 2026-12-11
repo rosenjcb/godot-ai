@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Render a mock-up layout to a PNG through the game camera.
+# macOS/Linux launcher: the tool is tools/py/mockup.py (Python 3.8+); options: ./tools/mockup -Help
+. "$(dirname "$0")/lib.sh"; run_py mockup "$@"

@@ -13,12 +13,12 @@ Do the machine checks (step 1) quietly, then the interview. Ask a few questions 
 
 | Check | How | If missing |
 |---|---|---|
-| Godot 4 | `. ./tools/godot.ps1; Resolve-Godot` | Ask for the exe path and write it to `.godot-path` (git-ignored). Also set `godotTools.editorPath.godot4` in `.vscode/settings.json` if they use VS Code. |
+| Godot 4 | `./tools/godot` prints the path | Ask for the exe path and write it to `.godot-path` (git-ignored). Also set `godotTools.editorPath.godot4` in `.vscode/settings.json` if they use VS Code. |
 | Git hooks | `git config core.hooksPath` is `.githooks` | `git config core.hooksPath .githooks` (the pre-commit spec/asset check) |
 | PixelLab MCP | a `mcp__pixellab__*` tool exists (e.g. `get_balance`) | Tell the user to add the PixelLab MCP server (https://pixellab.ai, MCP docs) to Claude Code with their API key, and never to commit the key. Art work waits until it is connected; setup can continue. |
 | spec-md | the `spec-md` skill is listed, or `npx @rosenjcb/spec-md --help` works | Point at https://github.com/rosenjcb/spec.md (Claude Code plugin + `npx @rosenjcb/spec-md lint .`). Specs still work as plain markdown without it. |
-| PowerShell 7 | `pwsh --version` | The tools need PowerShell 7 (`winget install Microsoft.PowerShell`). |
-| Import + tests | `./tests/run_tests.ps1` | Fix before going on: the template passes on a fresh copy. |
+| Python 3.8+ | `python3 --version` (Windows: `python --version`) | The tools are Python scripts (standard library only) on every OS: Windows `winget install Python.Python.3.12` (turn off the Microsoft Store `python` alias if it opens the Store), macOS `xcode-select --install` or `brew install python`, Linux the package manager's `python3`. |
+| Import + tests | `./tests/run_tests` | Fix before going on: the template passes on a fresh copy. |
 
 If `docs/game.md` already exists, stop after this table: it's an existing project on a new machine.
 
@@ -37,7 +37,7 @@ Ask, in roughly this order. Each answer goes to the file in the right column.
 | Setting | Where and when; real or invented places | none | `docs/game.md` |
 | Tone and content rules | Humour, violence, real people or brands (parody?), languages | invent businesses and people; no real brands | `docs/game.md` "Content rules" |
 | Controls | Keyboard/mouse/gamepad; the core verbs | WASD + arrows move | `project.godot` input map, `docs/game.md` |
-| Platforms | Desktop, web (itch.io?) | Web export preset included | `export_presets.cfg`; itch target in `.itch-game` (`<user>/<game>`) for `tools/deploy_web.ps1` |
+| Platforms | Desktop, web (itch.io?) | Web export preset included | `export_presets.cfg`; itch target in `.itch-game` (`<user>/<game>`) for `tools/deploy_web` |
 | Budget | PixelLab plan / monthly generations; the batch size that needs a go-ahead | ask before 25+ | `CLAUDE.md` rules |
 
 ## 3. Write it down
@@ -48,15 +48,16 @@ Ask, in roughly this order. Each answer goes to the file in the right column.
 4. **`README.md`**: the title and a one-paragraph pitch at the top; keep the stack and workflow sections.
 5. **Art specs**, if the style or camera changed: rewrite the rules in `docs/art-style.spec.md`, `docs/perspective.spec.md` and `characters/style/style.spec.md`, drop their "Template default" notes, and keep `art/palette.json` `"style"` / `"view"` in step. Adjust the tests (`tests/test_art_style.gd`, `test_style.gd`, `test_perspective.gd`) only where a rule really changed (e.g. no outline, a different colour budget). If the defaults stay, just drop the "Template default" notes.
 6. **Palette**: write the agreed colours to `art/palette.json`, each named; keep `ink`.
-7. Run `./tests/run_tests.ps1` and `./tools/check_spec_assets.ps1`. Both must pass.
-8. Offer to commit ("Initial setup: <name>") but commit only if the user says so.
+7. Run `./tests/run_tests` and `./tools/check_spec_assets`. Both must pass.
+8. **Template lock**: `./tools/template_sync -Adopt` records which template release the game was made from in `template.lock.json`, so later template releases can be synced in (`template-sync` skill, [docs/template-sync.md](../../../docs/template-sync.md)). Commit it with the setup.
+9. Offer to commit ("Initial setup: <name>") but commit only if the user says so.
 
 ## 4. First steps after setup
 
 Suggest, don't start:
 
 1. **Brainstorm the first place or the player character** (`brainstorm` skill): references, ideas, the asset plan.
-2. **Pilot the look**: hand-draw 3–5 key props and the player's front view, mock them up together (`./tools/mockup.ps1`), and get the user's approval before any paid generation.
+2. **Pilot the look**: hand-draw 3–5 key props and the player's front view, mock them up together (`./tools/mockup`), and get the user's approval before any paid generation.
 3. **Specs before code**: each feature gets a `*.spec.md` (spec-md skill) with FR/TC ids, and tests tagged with them (`write-tests` skill).
 
 ## Rules

@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Fit character collision capsules to their art and draw the preview sheet.
+# macOS/Linux launcher: the tool is tools/py/fit_collision.py (Python 3.8+); options: ./tools/fit_collision -Help
+. "$(dirname "$0")/lib.sh"; run_py fit_collision "$@"

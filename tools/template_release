@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Publish a template release (template maintainers only).
+# macOS/Linux launcher: the tool is tools/py/template_release.py (Python 3.8+); options: ./tools/template_release -Help
+. "$(dirname "$0")/lib.sh"; run_py template_release "$@"

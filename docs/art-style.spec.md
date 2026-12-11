@@ -2,7 +2,7 @@
 type: Spec
 title: "Spec: Art style (house style)"
 description: The one art style every asset follows (characters, props, architecture, floors) so that every level looks like the same game
-sources: [../art/palette.json, ../props/pixellab.json, ../tools/fetch_pixellab.ps1]
+sources: [../art/palette.json, ../props/pixellab.json, ../tools/fetch_pixellab]
 tests: [../tests/test_art_style.gd]
 tags: [art, style, palette, pixellab]
 timestamp: 2026-12-09T00:00:00Z
@@ -62,11 +62,11 @@ The same rules, applied as in [style.spec.md](../characters/style/style.spec.md)
 ## How a new asset gets made
 
 1. Read this spec and the level's setting brief. Search for an existing asset first ([asset-pipeline.md](asset-pipeline.md) rule 6).
-2. Draw the blocks by hand with palette colours at in-game size ([pilot.spec.md](pilot.spec.md) step 1); record it with `fetch_pixellab.ps1 ... -Stage pilot -Style blocky -Recipe <recipe>`.
-3. Mock it up next to the characters (`./tools/mockup.ps1 <name>`), get the user's approval, then `-Promote` it.
+2. Draw the blocks by hand with palette colours at in-game size ([pilot.spec.md](pilot.spec.md) step 1); record it with `fetch_pixellab ... -Stage pilot -Style blocky -Recipe <recipe>`.
+3. Mock it up next to the characters (`./tools/mockup <name>`), get the user's approval, then `-Promote` it.
 4. Add the detail (rule 3): by hand, or a PixelLab detail pass on the approved drawing; snap the result to the palette and point the manifest entry at it (the recipe stays the base drawing).
 5. Generate whatever else hand drawing can't do (rotations, animations, many variants).
-6. Run `./tests/run_tests.ps1 art_style`.
+6. Run `./tests/run_tests art_style`.
 
 ### Definitions
 

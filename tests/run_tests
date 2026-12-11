@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Run the Godot test suite headless.
+# macOS/Linux launcher: the tool is tools/py/run_tests.py (Python 3.8+); options: ./tests/run_tests -Help
+. "$(dirname "$0")/../tools/lib.sh"; run_py run_tests "$@"

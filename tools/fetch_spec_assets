@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Pull the PixelLab assets a spec lists in resource_ids.
+# macOS/Linux launcher: the tool is tools/py/fetch_spec_assets.py (Python 3.8+); options: ./tools/fetch_spec_assets -Help
+. "$(dirname "$0")/lib.sh"; run_py fetch_spec_assets "$@"

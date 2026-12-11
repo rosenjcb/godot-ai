@@ -10,7 +10,7 @@ timestamp: 2026-12-07T19:00:00Z
 
 # Animation direction (AnimDir)
 
-`AnimDir` converts a vector to one of 8 direction names. It also selects the best animation for an action and a facing. Characters often have animations for some directions only, so `AnimDir` falls back to the nearest one. The animation names come from `tools/build_spriteframes.ps1` (see [docs/animation-pipeline.md](../docs/animation-pipeline.md)).
+`AnimDir` converts a vector to one of 8 direction names. It also selects the best animation for an action and a facing. Characters often have animations for some directions only, so `AnimDir` falls back to the nearest one. The animation names come from `tools/build_spriteframes` (see [docs/animation-pipeline.md](../docs/animation-pipeline.md)).
 
 ### Definitions
 

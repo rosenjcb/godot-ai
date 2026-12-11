@@ -4,25 +4,25 @@ How characters get from PixelLab into a playable `AnimatedSprite2D`. **How to cr
 
 ```mermaid
 flowchart LR
-    M["anims/pixellab.json<br/>{ id, rename, offset_y, style, view }"] -- fetch_character.ps1 --> Z["character ZIP<br/>(PixelLab)"]
-    Z -- "import_character.ps1<br/>unzip + rename anims" --> F["anims/Folder/<br/>rotations/ + animations/"]
-    F -- build_spriteframes.ps1 --> S["sprite_frames.tres"]
+    M["anims/pixellab.json<br/>{ id, rename, offset_y, style, view }"] -- fetch_character --> Z["character ZIP<br/>(PixelLab)"]
+    Z -- "import_character<br/>unzip + rename anims" --> F["anims/Folder/<br/>rotations/ + animations/"]
+    F -- build_spriteframes --> S["sprite_frames.tres"]
     S --> C["character scene<br/>AnimatedSprite2D + AnimDir"]
-    F -- measure_anchor.ps1 --> O["offset_y<br/>(feet at origin)"]
-    F -- fit_collision.ps1 --> K["CollisionShape2D<br/>(measured capsule)"]
+    F -- measure_anchor --> O["offset_y<br/>(feet at origin)"]
+    F -- fit_collision --> K["CollisionShape2D<br/>(measured capsule)"]
 ```
 
 ```powershell
-./tools/fetch_character.ps1                                   # re-pull every character after a PixelLab change
-./tools/fetch_character.ps1 -Folder Hero                      # just one
-./tools/fetch_character.ps1 -Id <uuid> -Folder Name -UsedBy characters/x.tscn -Rename @{ 'Long_prompt_folder' = 'Fall' }   # a new one
-./tools/fetch_spec_assets.ps1 -Spec characters/x.spec.md      # everything a spec lists in resource_ids
-./tools/measure_anchor.ps1 -Character anims/Hero              # feet offset for AnimatedSprite2D
+./tools/fetch_character                                   # re-pull every character after a PixelLab change
+./tools/fetch_character -Folder Hero                      # just one
+./tools/fetch_character -Id <uuid> -Folder Name -UsedBy characters/x.tscn -Rename Long_prompt_folder=Fall   # a new one
+./tools/fetch_spec_assets -Spec characters/x.spec.md      # everything a spec lists in resource_ids
+./tools/measure_anchor -Character anims/Hero              # feet offset for AnimatedSprite2D
 ```
 
-Afterwards, run Godot's import (`./tests/run_tests.ps1` does it) or switch back to the editor so it imports the new PNGs. The scenes pick up new animations automatically if they follow the naming rules below.
+Afterwards, run Godot's import (`./tests/run_tests` does it) or switch back to the editor so it imports the new PNGs. The scenes pick up new animations automatically if they follow the naming rules below.
 
-No extra installs are needed. The scripts use PowerShell 7 and `System.Drawing` (built into Windows).
+The tools need Python 3.8+ (standard library only), git and Godot, on Windows, macOS or Linux. Image work goes through `tools/py/_png.py`.
 
 ## The characters
 
@@ -50,9 +50,9 @@ anims/<folder>/
 
 Directions (8): `south, south-east, east, north-east, north, north-west, west, south-west`.
 
-- `build_spriteframes.ps1` **scans the folders**. It doesn't read the animation list from `metadata.json`.
+- `build_spriteframes` **scans the folders**. It doesn't read the animation list from `metadata.json`.
 - A fetch replaces the PNGs with what PixelLab has now, but keeps Godot's `.import` files for frames that come back. Their uids stay put, so a re-fetch doesn't churn git.
-- The ZIP has no frame rate, so builds default to 10 fps (`-Fps` on `import_character.ps1` overrides it). Speed attacks up in code.
+- The ZIP has no frame rate, so builds default to 10 fps (`-Fps` on `import_character` overrides it). Speed attacks up in code.
 - An optional `frames.json` (`{ "delays_ms": [...] }`) next to a direction's frames sets per-frame timing.
 
 ## metadata.json (PixelLab ZIP manifest)
@@ -69,8 +69,8 @@ Directions (8): `south, south-east, east, north-east, north, north-west, west, s
 ## In Godot
 
 - A character scene is a `CharacterBody2D` with a `GroundShadow` first (at the feet), an `AnimatedSprite2D` (using `sprite_frames.tres`, at scale 1), and a `CollisionShape2D`.
-- **Anchor:** the node origin must sit at the feet, for Y-sorting and collisions. `offset.y = canvas_height/2 - feet_y`. `measure_anchor.ps1` measures it from the frames the game plays, the idle and walk animations (the rotations only when there is no animation yet): PixelLab's template animations are often drawn a few px higher on the canvas than the rotations, so measuring the stills leaves the sprite floating above its shadow. Attacks and falls crouch and would pull it off, so they are skipped. After adding animations, re-run `fetch_character.ps1` (it re-measures) and copy the new offset into the scene, and re-measure anything placed relative to the feet (hand and attachment points). Keep the scene's value and `offset_y` in the manifest in sync.
-- **Collision:** never typed in. Add the character's rule to `props/collision.json` (a footprint at the feet, `depth` 20) and run `./tools/fit_collision.ps1` after the anchor is set: it fits the capsule to the rotations' opaque pixels. See [collision.spec.md](collision.spec.md).
+- **Anchor:** the node origin must sit at the feet, for Y-sorting and collisions. `offset.y = canvas_height/2 - feet_y`. `measure_anchor` measures it from the frames the game plays, the idle and walk animations (the rotations only when there is no animation yet): PixelLab's template animations are often drawn a few px higher on the canvas than the rotations, so measuring the stills leaves the sprite floating above its shadow. Attacks and falls crouch and would pull it off, so they are skipped. After adding animations, re-run `fetch_character` (it re-measures) and copy the new offset into the scene, and re-measure anything placed relative to the feet (hand and attachment points). Keep the scene's value and `offset_y` in the manifest in sync.
+- **Collision:** never typed in. Add the character's rule to `props/collision.json` (a footprint at the feet, `depth` 20) and run `./tools/fit_collision` after the anchor is set: it fits the capsule to the rotations' opaque pixels. See [collision.spec.md](collision.spec.md).
 - **Direction picking and fallbacks** live in `characters/anim_dir.gd` (`AnimDir`, [spec](../characters/anim_dir.spec.md)): exact direction → horizontal part (`north-east` → `east`) → the caller's last horizontal facing → empty (the caller falls back to `idle_<dir>`). Partial direction sets (east/west only) still look fine, and adding the missing directions later needs no code changes.
 - Every generated animation loops. One-shot actions (`fall_*`, `attack_*`) are switched to non-looping in code, so a rebuild doesn't undo it.
 - **Code against animation names before they exist** (a motion pilot, [pilot.spec.md](pilot.spec.md)): when `AnimDir.resolve` finds nothing, fake the move on the sprite node (lift, squash, a tween lunge). The real animation takes over once it is fetched.

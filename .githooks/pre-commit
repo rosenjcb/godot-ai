@@ -1,4 +1,7 @@
 #!/bin/sh
-# Pre-commit: specs that describe something with art must list its PixelLab resource_ids.
-# Enable once per clone:  git config core.hooksPath .githooks
-exec pwsh -NoProfile -NonInteractive -File tools/check_spec_assets.ps1
+# Pre-commit checks. Enable once per clone:  git config core.hooksPath .githooks
+#  1. specs that describe something with art list its PixelLab resource_ids
+#  2. brainstorms show every reference image they bundle (docs/brainstorm.md)
+# Git runs hooks with sh on every OS (Git for Windows too), so the bash launchers work everywhere.
+bash tools/check_spec_assets || exit 1
+exec bash tools/check_brainstorms

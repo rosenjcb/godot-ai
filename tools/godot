@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Print the Godot 4 executable the tools use.
+# macOS/Linux launcher: the tool is tools/py/godot.py (Python 3.8+); options: ./tools/godot -Help
+. "$(dirname "$0")/lib.sh"; run_py godot "$@"

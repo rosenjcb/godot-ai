@@ -2,7 +2,7 @@
 type: Spec
 title: "Spec: Collision boxes fitted to the art"
 description: Every prop and character collision shape is measured from its sprite's opaque pixels by a per-asset rule (sprite or footprint), never typed in by hand
-sources: [../props/collision.json, ../tools/collision.ps1, ../tools/fit_collision.ps1, ../tools/level_kit.ps1]
+sources: [../props/collision.json, ../tools/py/_collision.py, ../tools/py/fit_collision.py, ../tools/py/level_kit.py]
 tests: [../tests/test_collision_fit.gd]
 tags: [collision, props, characters, tools]
 timestamp: 2026-12-09T00:00:00Z
@@ -32,8 +32,8 @@ flowchart LR
     A["art PNG<br/>(sheet frame or rotations)"] --> O["opaque rect<br/>(alpha > 0)"]
     R["props/collision.json<br/>sprite | footprint + depth"] --> B["box"]
     O --> B
-    B -- "level_kit.ps1 Add-Prop -Solid" --> L["RectangleShape2D in the level"]
-    B -- "fit_collision.ps1" --> C["CapsuleShape2D in the character scene"]
+    B -- "level_kit add_prop solid=True" --> L["RectangleShape2D in the level"]
+    B -- "fit_collision" --> C["CapsuleShape2D in the character scene"]
     L --> T["test_collision_fit.gd<br/>re-measures independently"]
     C --> T
 ```
@@ -41,17 +41,17 @@ flowchart LR
 ## How to use it
 
 ```powershell
-./tools/gen_<level>.ps1                 # level props: boxes measured as the level is generated (-Solid)
-./tools/fit_collision.ps1               # character scenes: rewrite each body's capsule + draw the preview
-./tools/fit_collision.ps1 -Check        # change nothing; list characters whose capsule drifted (exit 1)
-./tests/run_tests.ps1 collision         # the authority: every shape vs its art
+./tools/gen <level>                 # level props: boxes measured as the level is generated (solid=True)
+./tools/fit_collision               # character scenes: rewrite each body's capsule + draw the preview
+./tools/fit_collision -Check        # change nothing; list characters whose capsule drifted (exit 1)
+./tests/run_tests collision         # the authority: every shape vs its art
 ```
 
-- **New solid prop:** add its rule to `props/collision.json`, place it with `Add-Prop ... -Solid` in the generator. No sizes.
-- **New character:** add `"anims/<Folder>": { "mode": "footprint", "depth": 20 }`, then `./tools/fit_collision.ps1`.
-- **Art changed** (re-fetched sheet or character): re-run the generator / `fit_collision.ps1`; the test fails until you do.
+- **New solid prop:** add its rule to `props/collision.json`, place it with `add_prop(..., solid=True)` in the generator. No sizes.
+- **New character:** add `"anims/<Folder>": { "mode": "footprint", "depth": 20 }`, then `./tools/fit_collision`.
+- **Art changed** (re-fetched sheet or character): re-run the generator / `fit_collision`; the test fails until you do.
 - **Looks wrong?** Open `props/_preview/collision_sheet.png`: every rule's art at 2×, its opaque pixels dashed, its collision box red. Fix the rule (mode or depth), never the box.
-- Library: `tools/collision.ps1` (`Get-PropBox`, `Get-CharacterBox`, `Get-CapsuleFor`, `Get-OpaqueRect`). The test measures the PNGs again on its own, so a bug in the tool can't hide itself.
+- Library: `tools/py/_collision.py` (`prop_box`, `character_box`, `capsule_for`, `opaque_rect`). The test measures the PNGs again on its own, so a bug in the tool can't hide itself.
 
 ### Definitions
 

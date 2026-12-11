@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Build a character's sprite_frames.tres from its PNGs.
+# macOS/Linux launcher: the tool is tools/py/build_spriteframes.py (Python 3.8+); options: ./tools/build_spriteframes -Help
+. "$(dirname "$0")/lib.sh"; run_py build_spriteframes "$@"

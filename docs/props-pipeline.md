@@ -1,18 +1,18 @@
 # Props pipeline (PixelLab → sprite sheets → levels)
 
-Static objects (furniture, food, fixtures, walls, facades, street furniture) and floor tiles. **Where they come from and how to add new ones is in [asset-pipeline.md](asset-pipeline.md).** In short: every prop is an entry in `props/pixellab.json`, and `tools/fetch_pixellab.ps1` turns the manifest into one horizontal sprite sheet per group. This page covers what comes out and how levels use it.
+Static objects (furniture, food, fixtures, walls, facades, street furniture) and floor tiles. **Where they come from and how to add new ones is in [asset-pipeline.md](asset-pipeline.md).** In short: every prop is an entry in `props/pixellab.json`, and `tools/fetch_pixellab` turns the manifest into one horizontal sprite sheet per group. This page covers what comes out and how levels use it.
 
 ```
-props/pixellab.json ──fetch_pixellab.ps1──►  props/<category>/<name>.png      (sheet, 1 row, frame i = manifest entry i)
+props/pixellab.json ──fetch_pixellab──►  props/<category>/<name>.png      (sheet, 1 row, frame i = manifest entry i)
   (+ props/_source/*.png)                    props/catalog.json               (index)
                                              props/_preview/contact_sheet.png (every sheet, frame numbers)
 ```
 
 ```powershell
-./tools/fetch_pixellab.ps1 -Key props/crate -Id <uuid> -Prompt "wooden crate of apples" -Style blocky   # add a frame (creates the group)
-./tools/fetch_pixellab.ps1 -Remove props/bad_group                                                     # drop a group everywhere
-./tools/fetch_pixellab.ps1 -Rebuild buildings/storefront                                               # re-pack a group in order (replace frames in place)
-./tools/fetch_pixellab.ps1                                                                             # rebuild everything in the manifest
+./tools/fetch_pixellab -Key props/crate -Id <uuid> -Prompt "wooden crate of apples" -Style blocky   # add a frame (creates the group)
+./tools/fetch_pixellab -Remove props/bad_group                                                     # drop a group everywhere
+./tools/fetch_pixellab -Rebuild buildings/storefront                                               # re-pack a group in order (replace frames in place)
+./tools/fetch_pixellab                                                                             # rebuild everything in the manifest
 ```
 
 ## How packing works
@@ -37,7 +37,7 @@ Keyed by `category/name`:
 
 ## Using a prop in Godot
 
-`Sprite2D` → `texture` = the sheet, `hframes` = `frames`, `frame` = variant (drag the **Frame** slider in the Inspector to browse). For y-sorting, anchor at the base: `offset = (0, -frame_height / 2)`, then put the node where the object touches the ground. Solid props are a `StaticBody2D` (layer 1 "world") whose box is **measured from the art**, never typed in: give the prop a rule in `props/collision.json` (`sprite` = the whole graphic, `footprint` = snug width, `depth` px deep) and place it with `Add-Prop ... -Solid`. See [collision.spec.md](collision.spec.md).
+`Sprite2D` → `texture` = the sheet, `hframes` = `frames`, `frame` = variant (drag the **Frame** slider in the Inspector to browse). For y-sorting, anchor at the base: `offset = (0, -frame_height / 2)`, then put the node where the object touches the ground. Solid props are a `StaticBody2D` (layer 1 "world") whose box is **measured from the art**, never typed in: give the prop a rule in `props/collision.json` (`sprite` = the whole graphic, `footprint` = snug width, `depth` px deep) and place it with `add_prop(..., solid=True)`. See [collision.spec.md](collision.spec.md).
 
 Every prop ([art-style.spec.md](art-style.spec.md)) is drawn at its in-game size and placed at scale 1; characters are ~100–120 px tall.
 
@@ -47,26 +47,29 @@ Floors go in a `TileMapLayer`, not in Sprite2Ds: a `TileSet` with one atlas sour
 
 ## Generating a level
 
-Levels are **generated, never hand-edited**: a script `tools/gen_<level>.ps1` reads `props/catalog.json`, places props with `tools/level_kit.ps1`, and writes `levels/<level>.tscn`. Change the layout in the script and re-run it.
+Levels are **generated, never hand-edited**: a Python script `tools/gen_<level>.py` reads `props/catalog.json`, places props with `level_kit` (`tools/py/level_kit.py`), and writes `levels/<level>.tscn`. Change the layout in the script and re-run it with `./tools/gen <level>`.
 
-```powershell
-param([string] $Project = (Split-Path -Parent $PSScriptRoot))
-$ErrorActionPreference = 'Stop'
-. "$PSScriptRoot/level_kit.ps1"
-New-Level $Project
-Add-NodeGroup 'Props'
-foreach ($i in 0..4) { Add-Prop 'props/crate#0' (100 + $i * 80) 40 'Props' -Solid }
-Save-Level 'levels/yard.tscn' 'Yard'
+```python
+# tools/gen_yard.py, run with ./tools/gen yard
+from level_kit import Level
+
+lv = Level()
+lv.add_node_group('Props')
+for i in range(5):
+    lv.add_prop('props/crate#0', 100 + i * 80, 40, 'Props', solid=True)
+lv.save('levels/yard.tscn', 'Yard')
 ```
+
+The full API is in the docstring of `tools/py/level_kit.py`.
 
 ```mermaid
 flowchart LR
-    C["props/catalog.json"] --> G["tools/gen_level.ps1<br/>(layout in code)"]
+    C["props/catalog.json"] --> G["tools/gen_level.py<br/>(layout in code)"]
     R["props/collision.json"] --> G
-    G -- "Add-Prop -Solid<br/>box measured from the PNG" --> T["levels/level.tscn"]
+    G -- "add_prop solid=True<br/>box measured from the PNG" --> T["levels/level.tscn"]
     T --> TE["tests: collision fit,<br/>no pilot sheets, layout"]
 ```
 
-- Put props under a `y_sort_enabled` node so they sort against the characters (`Add-NodeGroup`).
+- Put props under a `y_sort_enabled` node so they sort against the characters (`add_node_group`).
 - Keep the layout's numbers (rows, spacing, bounds) as named variables at the top of the script, derived from the catalog's frame sizes where possible.
-- Write a test for what the level promises (spawn points clear, exits reachable), and run `./tests/run_tests.ps1 collision`.
+- Write a test for what the level promises (spawn points clear, exits reachable), and run `./tests/run_tests collision`.

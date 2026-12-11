@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Pull the PixelLab characters in anims/pixellab.json into anims/.
+# macOS/Linux launcher: the tool is tools/py/fetch_character.py (Python 3.8+); options: ./tools/fetch_character -Help
+. "$(dirname "$0")/lib.sh"; run_py fetch_character "$@"

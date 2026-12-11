@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Measure where a character's feet are and print the sprite offset.
+# macOS/Linux launcher: the tool is tools/py/measure_anchor.py (Python 3.8+); options: ./tools/measure_anchor -Help
+. "$(dirname "$0")/lib.sh"; run_py measure_anchor "$@"

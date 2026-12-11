@@ -23,7 +23,7 @@ flowchart TD
     S --> Q{"Base pose approved?<br/>(user may skip)"}
     Q -- "no: fix the drawing (free)" --> D
     Q -- yes --> A["Animate: pixminimax<br/>test 1 direction, then 7<br/>(1 per direction)"]
-    A --> F["fetch_character.ps1<br/>anchor, collision, spec resource_ids"]
+    A --> F["fetch_character<br/>anchor, collision, spec resource_ids"]
 ```
 
 ### Definitions
@@ -72,7 +72,7 @@ flowchart TD
      subject_description="<the style suffix>")
    ```
    Always put the style suffix in `subject_description`, or frames drift back to rounded shapes.
-6. **Pull it in:** `./tools/fetch_character.ps1 -Id <id> -Folder <Folder> -UsedBy <scene>`, set `"style"` (the house style) and `"view"` (the project view) on the entry, add the id to the scene's spec `resource_ids`, then import and run the tests.
+6. **Pull it in:** `./tools/fetch_character -Id <id> -Folder <Folder> -UsedBy <scene>`, set `"style"` (the house style) and `"view"` (the project view) on the entry, add the id to the scene's spec `resource_ids`, then import and run the tests.
 
 ## Prompts that worked
 
