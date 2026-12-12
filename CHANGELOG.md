@@ -4,6 +4,8 @@ Template releases, newest first. Games made from the template update with `./too
 
 ## Unreleased
 
+## 1.3.0 (2026-12-11)
+
 - **`tests/game_test_case.gd`: the game's part of `TestCase`.** `TestCase` (engine, installed) now extends it and calls its `game_after_each()` after its own cleanup. A game's extra cleanup (data a test edits, worlds to rebuild, screens to free) and its test helpers go there instead of into `tests/test_case.gd`. It is content: committed and yours to edit.
 - Mock-ups: sprites take `"lift"` (drawn that many px higher, still sorted at `"at"`: a roof over a footprint) and `"alpha"` (faded: a building out of the player's way).
 
