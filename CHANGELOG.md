@@ -4,6 +4,8 @@ Template releases, newest first. Games made from the template update with `./too
 
 ## Unreleased
 
+## 1.5.0 (2026-12-11)
+
 - **The tools can use Python packages.** `tools/requirements.txt` lists them (Pillow for now). The launchers run every tool in the project's `.venv` and set it up with any Python 3.8+ on first use (it needs the network once), and update it when the list changes (`tools/py/_venv.py`); `install_tools.py` does it on install. `.venv/` is git-ignored. `GODOT_AI_NO_VENV=1` runs the tools on your own Python instead.
 - `tools/py/_png.py` is a small wrapper over Pillow now, with the same calls (and a new `fill`); the hand-written PNG decoder and encoder are gone. Sheets keep the same pixels and catalog hashes.
 - `pack_props` no longer rewrites `props/_preview/.gdignore` on every pack.
