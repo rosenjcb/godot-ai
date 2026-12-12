@@ -18,29 +18,69 @@ def frame_outline(w, h):
     return {"op": "rect", "box": [0, 0, w - 1, h - 1], "color": "ink", "fill": False}
 
 
-def wall(x0, y0, x1, y1, course=30, seed=0):
+def wall(x0, y0, x1, y1, course=30, seed=0, tones=('stone', 'stone_l', 'stone_d'), widths=None, detail=True):
     """A stone or brick wall: courses of uneven blocks, 1 px joints, a few lighter blocks.
-    Palette names: stone (blocks), stone_d (joints), stone_l (lighter blocks)."""
-    ops = [R(x0, y0, x1, y1, 'stone')]
-    widths = [56, 44, 64, 48, 52, 40, 60]
+    tones = (face, light block, joint); widths = the block widths to cycle through.
+    detail = hand detail per block (art-style rule 3, kept sparse so the wall stays calm): chisel tooling dashes,
+    chipped corners, a hairline crack, all in the joint tone. Deterministic from seed."""
+    face, light, joint = tones
+    ops = [R(x0, y0, x1, y1, face)]
+    marks = []
+    widths = widths or [56, 44, 64, 48, 52, 40, 60]
     k = 0
     for y in range(y0, y1 + 1, course):
         ya, yb = y, min(y + course - 1, y1)
         if y > y0:
-            ops.append(R(x0, y, x1, y, 'stone_d'))
+            ops.append(R(x0, y, x1, y, joint))
         x = x0 + ((k + seed) % 3) * 17
+        if x > x0:
+            marks += _stone_marks(x0, ya, x - 1, yb, joint, seed * 7919 + k * 131)
         i = k + seed
         while True:
             w = widths[i % len(widths)]
             i += 1
             if (i + k) % 6 == 0 and x + w - 2 <= x1:
-                ops.append(R(x + 1, ya + 1, min(x + w - 2, x1), yb - 1, 'stone_l'))
+                ops.append(R(x + 1, ya + 1, min(x + w - 2, x1), yb - 1, light))
+            marks += _stone_marks(x, ya, min(x + w - 1, x1), yb, joint, seed * 7919 + k * 131 + i * 17)
             x += w
             if x >= x1:
                 break
-            ops.append(R(x, ya + 1, x, yb, 'stone_d'))
+            ops.append(R(x, ya + 1, x, yb, joint))
         k += 1
-    return ops
+    return ops + (marks if detail else [])
+
+
+def _stone_marks(bx0, by0, bx1, by1, joint, h):
+    """Detail inside one stone block (bx0..bx1 x by0..by1, joints included on the left/top edge)."""
+    h = (h * 2654435761) & 0xFFFFFFFF
+
+    def rnd(n):
+        nonlocal h
+        h = (h * 1103515245 + 12345) & 0x7FFFFFFF
+        return (h >> 8) % n
+    w, ht = bx1 - bx0, by1 - by0
+    if w < 14 or ht < 12:
+        return []
+    out = []
+    kind = rnd(8)
+    if kind < 3:                                   # chisel tooling: a short row of 2 px dashes near one edge
+        n = 2 + rnd(3)
+        yy = by0 + 3 + rnd(max(1, ht - 8))
+        xx = bx0 + 4 + rnd(max(1, w - 6 * n - 6))
+        for j in range(n):
+            out.append(R(xx + j * 5, yy, xx + j * 5, yy + 1, joint))
+    elif kind < 5:                                 # chipped corner: a small step notch against the joints
+        if rnd(2):
+            out += [R(bx0 + 1, by0 + 1, bx0 + 4, by0 + 1, joint), R(bx0 + 1, by0 + 2, bx0 + 2, by0 + 2, joint),
+                    R(bx0 + 1, by0 + 3, bx0 + 1, by0 + 3, joint)]
+        else:
+            out += [R(bx1 - 4, by1, bx1 - 1, by1, joint), R(bx1 - 2, by1 - 1, bx1 - 1, by1 - 1, joint),
+                    R(bx1 - 1, by1 - 2, bx1 - 1, by1 - 2, joint)]
+    elif kind == 5:                                # hairline crack: three stepped 1 px pieces
+        cx = bx0 + 5 + rnd(max(1, w - 12))
+        cy = by0 + 2 + rnd(max(1, ht - 9))
+        out += [R(cx, cy, cx, cy + 1, joint), R(cx + 1, cy + 2, cx + 1, cy + 3, joint), R(cx + 1, cy + 4, cx + 2, cy + 4, joint)]
+    return out                                     # kinds 6-7: a plain block (calm areas between the marks)
 
 
 def recipe(w, h, nodes, variants):

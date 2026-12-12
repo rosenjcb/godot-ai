@@ -64,7 +64,7 @@ The same rules, applied as in [style.spec.md](../characters/style/style.spec.md)
 1. Read this spec and the level's setting brief. Search for an existing asset first ([asset-pipeline.md](asset-pipeline.md) rule 6).
 2. Draw the blocks by hand with palette colours at in-game size ([pilot.spec.md](pilot.spec.md) step 1); record it with `fetch_pixellab ... -Stage pilot -Style blocky -Recipe <recipe>`.
 3. Mock it up next to the characters (`./tools/mockup <name>`), get the user's approval, then `-Promote` it (stage `drawn`: approved, still programmer art, listed in the level spec's `art_debt`).
-4. Add the detail (rule 3): a PixelLab detail pass on the approved drawing, snapped to the palette, recorded with `fetch_pixellab -Finish <cat/name> -Frame N -DetailJob <job id> -Url <detailed png>` (the recipe stays the base drawing). Detail drawn by hand doesn't make it final; only the user can accept a drawing as final art (`-Finish ... -Accept "<reason>"`). See [art-finish.spec.md](art-finish.spec.md).
+4. Add the detail (rule 3): a PixelLab detail pass on the approved drawing (on each object cut out of it with `./tools/detail_pass cut`, when the frame is big or mostly plain stone), put back on the drawing with `./tools/detail_pass apply` (the drawing's alpha and outline, snapped to the palette; `-Keep` boxes the pass garbled), recorded with `fetch_pixellab -Finish <cat/name> -Frame N -DetailJob <job id> -Url <detailed png>` (the recipe stays the base drawing). Detail drawn by hand doesn't make it final; only the user can accept a drawing as final art (`-Finish ... -Accept "<reason>"`). See [art-finish.spec.md](art-finish.spec.md).
 5. Generate whatever else hand drawing can't do (rotations, animations, many variants).
 6. Run `./tests/run_tests art_style`.
 

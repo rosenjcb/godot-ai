@@ -40,7 +40,7 @@ A sheet is as finished as its least finished frame. A hand-made entry (`kind` `f
 |---|---|
 | Record a pilot | `./tools/fetch_pixellab -Key <cat/name> -Id file-<cat>-<name> -Kind file -Url <png> -NoTrim -Stage pilot -Style <style> -Recipe <recipe>` |
 | Approve it | `./tools/fetch_pixellab -Promote <cat/name>` (pilot → **drawn**, not final) |
-| Detail it | a PixelLab detail pass (`edit_image_pro_flash` on the drawing), then `./tools/fetch_pixellab -Finish <cat/name> -Frame N -DetailJob <job id> -Url <detailed png>` (the frame is replaced in place, the group re-packed) |
+| Detail it | a PixelLab detail pass (`edit_image_pro_flash` on the drawing, or on objects cut out of it with `./tools/detail_pass cut`), `./tools/detail_pass apply` to put it back on the drawing, then `./tools/fetch_pixellab -Finish <cat/name> -Frame N -DetailJob <job id> -Url <detailed png>` (the frame is replaced in place, the group re-packed) |
 | Keep the drawing | only when the user says so: `./tools/fetch_pixellab -Finish <cat/name> [-Frame N] -Accept "<why, who, when>"` |
 | See the debt | `./tools/art_debt` (`-All` lists every sheet's finish) |
 | Price a size | `./tools/art_debt -Price 288x200` |

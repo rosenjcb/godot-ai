@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Finish a frame from PixelLab detail passes: cut objects, apply passes, keep boxes, graft, split.
+# macOS/Linux launcher: the tool is tools/py/detail_pass.py (Python 3.8+); options: ./tools/detail_pass -Help
+. "$(dirname "$0")/lib.sh"; run_py detail_pass "$@"

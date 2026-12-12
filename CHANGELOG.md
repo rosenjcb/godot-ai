@@ -4,6 +4,9 @@ Template releases, newest first. Games made from the template update with `./too
 
 ## Unreleased
 
+- **`tools/detail_pass`**: puts PixelLab detail passes back onto their drawings. `cut` cuts objects out of a frame for their own passes (and prices them); `apply` pastes the result, keeps the drawing's alpha and ink outline, snaps to the palette, puts back `-Keep` boxes and a `-Border`, and can `-Despeckle`; `keep`, `graft` (carry a pass onto a redrawn frame for free) and `split` (a strip of frames into PNGs). Standard library only, from taglit's PIL scripts; the same pixels.
+- `props/_source/recipe_kit.py`: `wall()` takes `tones`, `widths` and `detail`, and by default hand-details each block (chisel marks, chipped corners, hairline cracks), so plain stone needs no paid pass.
+
 ## 1.3.0 (2026-12-11)
 
 - **`tests/game_test_case.gd`: the game's part of `TestCase`.** `TestCase` (engine, installed) now extends it and calls its `game_after_each()` after its own cleanup. A game's extra cleanup (data a test edits, worlds to rebuild, screens to free) and its test helpers go there instead of into `tests/test_case.gd`. It is content: committed and yours to edit.

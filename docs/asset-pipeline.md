@@ -82,6 +82,7 @@ Every tool is `tools/py/<name>.py`, started by `./tools/<name>` (bash launcher o
 | `tools/fetch_spec_assets` | Pulls everything a spec lists in `resource_ids`. |
 | `tools/check_spec_assets` | The pre-commit check: specs list the assets their sources use (`resource_ids`) and the unfinished art they carry (`art_debt`), and every manifest entry has a valid finish. |
 | `tools/art_debt` | What is still programmer art, where it is used and what finishing it costs; `-Price WxH`, `-Strict`, `-Migrate` for older manifests. |
+| `tools/detail_pass` | Detail passes back onto their drawings: `cut` objects out (priced), `apply` the results (drawing alpha and outline, palette snap, `-Keep` boxes, `-Border`, `-Despeckle`), `keep`, `graft` a pass onto a redrawn frame, `split` a strip of frames. |
 | `tools/mockup` | Renders `mockups/<name>.json` to `mockups/<name>.png` through the game camera (`MockupBuilder`, `tools/mockup_scene/`). The review step for pilots. |
 | `tools/gen` | Runs a level generator, `tools/gen_<level>.py`: `./tools/gen <level>`. |
 | `tools/py/level_kit.py` | Helpers for level generators: `Level().add_prop`, `add_box`, `save`. |
@@ -97,7 +98,7 @@ Every tool is `tools/py/<name>.py`, started by `./tools/<name>` (bash launcher o
 | Asset | PixelLab tool | Settings that worked | Cost | Then |
 |---|---|---|---|---|
 | Prop (house style) | `pixelart_workbench draw` | A recipe of rects at in-game size, palette colours ([pilot.spec.md](pilot.spec.md)) | 0 | `fetch_pixellab -Kind file ... -Stage pilot` |
-| Detail on a drawn prop | `edit_image_pro_flash` | Palette correction on, prompt naming the details (seams, grain, rivets) | 5–9 per piece up to 256 px (`./tools/art_debt -Price WxH`) | `fetch_pixellab -Finish cat/name -Frame N -DetailJob <job id> -Url <detailed png>` |
+| Detail on a drawn prop | `edit_image_pro_flash` | Palette correction on, prompt naming the details (seams, grain, rivets) | 5–9 per piece up to 256 px (`./tools/art_debt -Price WxH`) | `./tools/detail_pass apply <drawing> -Pass <result>`, then `fetch_pixellab -Finish cat/name -Frame N -DetailJob <job id> -Url <detailed png>` |
 | Prop, facade, street furniture | `create_map_object` | `view` = the project view, facing the camera straight on or sideways (say "seen from the front, facing the viewer straight on"; never diagonal), 64 px for small props, 96–128 for carts, lamps and trees, 192 for shopfronts | 1 each | `fetch_pixellab -Key cat/name -Id <id> -Prompt "..."` |
 | HUD icon | `create_map_object` | 64×64, `view="side"`, `detail="low detail"`, `shading="basic shading"`; describe a bold, centered subject "filling the frame". `create_ui_asset` makes panels and costs 10+ | 1 each | `-Key ui/<name> -Id <id> -NoTrim` (keep it square) |
 | Object made on the PixelLab website | (already exists) | `list_objects(search=...)` finds it | 0 | `fetch_pixellab -Key cat/name -Id <id> -Kind object -NoTrim` |
