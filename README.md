@@ -17,7 +17,7 @@ claude                                                                   # "hi, 
 | Engine | Godot 4.7 (GDScript, Forward+, nearest-neighbour filtering for crisp pixels) | `project.godot` |
 | AI pair | Claude Code, steered by `CLAUDE.md` and project skills | `CLAUDE.md`, `.claude/skills/` |
 | Art | [PixelLab](https://pixellab.ai) through its MCP server: free hand drawing (`pixelart_workbench`), objects, tilesets, characters, animations, detail passes | `props/`, `anims/`, `art/palette.json` |
-| Tooling | Python 3.8+ scripts (standard library only, a built-in PNG helper does the image work), each with a bash launcher (macOS/Linux) and a `.ps1` launcher (Windows): `./tools/<name>` everywhere | `tools/`, `tools/py/` |
+| Tooling | Python 3.8+ scripts (packages in `tools/requirements.txt`, installed into `.venv` by the launchers), each with a bash launcher (macOS/Linux) and a `.ps1` launcher (Windows): `./tools/<name>` everywhere | `tools/`, `tools/py/` |
 | Specs | [spec.md](https://github.com/rosenjcb/spec.md): `*.spec.md` next to the code, FR-N requirements, TC-XXXX test cases | `**/*.spec.md` |
 | Tests | Built-in headless runner, game-time under `--fixed-fps 60`, script errors fail the test | `tests/` |
 | Guard rails | Pre-commit hook: every spec lists the PixelLab assets its code uses and the programmer art it still carries (`art_debt`); every brainstorm shows its reference images | `.githooks/`, `tools/check_spec_assets`, `tools/check_brainstorms` |
@@ -212,7 +212,7 @@ template.json, CHANGELOG.md   template sync: game-owned files, release notes
 
 ## Requirements
 
-- Windows, macOS or Linux with **Python 3.8 or newer** and git. The tools are Python scripts in `tools/py/` (standard library only: no pip installs, no ImageMagick). Run them as `./tools/<name>` from bash, zsh or PowerShell: the extensionless file is the bash launcher, the `.ps1` is the PowerShell one, and both start the same script. They find Python as `$PYTHON`, `python3`, `python` or `py -3`.
+- Windows, macOS or Linux with **Python 3.8 or newer** and git. The tools are Python scripts in `tools/py/` (their packages, `tools/requirements.txt`, go into the project's `.venv` on first use: the launchers do it; no ImageMagick). Run them as `./tools/<name>` from bash, zsh or PowerShell: the extensionless file is the bash launcher, the `.ps1` is the PowerShell one, and both start the same script. They find Python as `$PYTHON`, `python3`, `python` or `py -3`.
 - Godot 4.7. The tools find it through `$GODOT`, a `.godot-path` file in the root (git-ignored), or `godot` on PATH.
 - Claude Code, with the PixelLab MCP server connected (your own API key; never commit it).
 - Optional: the [spec-md](https://github.com/rosenjcb/spec.md) Claude Code plugin; `butler` for itch.io deploys.

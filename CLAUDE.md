@@ -1,6 +1,6 @@
 # Godot AI game template
 
-A Godot 4.7 game built with Claude Code. The tools in `tools/` are Python 3.8+ scripts (`tools/py/`, standard library only) with two launchers each: `tools/<name>` (bash, macOS/Linux) and `tools/<name>.ps1` (Windows). Run them as `./tools/<name>` on any OS. **Python 3.8+ is required.** All art comes from the PixelLab MCP server.
+A Godot 4.7 game built with Claude Code. The tools in `tools/` are Python 3.8+ scripts (`tools/py/`) with two launchers each: `tools/<name>` (bash, macOS/Linux) and `tools/<name>.ps1` (Windows). Run them as `./tools/<name>` on any OS. **Python 3.8+ is required**; the launchers run the tools in the project's `.venv`, with the packages in `tools/requirements.txt` (Pillow), and set it up on first use. All art comes from the PixelLab MCP server.
 
 **In a game made from this template, the tools are installed, not committed:** `template.json` `engine` (`tools/*`, the test runner) comes from the release pinned in `template.lock.json` and is git-ignored. If `tools/` is missing (a fresh clone), run `python3 install_tools.py` (Windows: `python install_tools.py`) first. Never edit an installed tool: fix it in the template, or add a tool file of the game's own.
 

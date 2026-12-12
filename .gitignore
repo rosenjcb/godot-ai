@@ -8,6 +8,9 @@
 # Per-machine path to the Godot exe (tools/godot)
 /.godot-path
 
+# The tools' Python environment (tools/requirements.txt, set up by the launchers)
+/.venv/
+
 # PixelLab download cache (tools/fetch_pixellab, tools/fetch_character)
 /.cache/
 

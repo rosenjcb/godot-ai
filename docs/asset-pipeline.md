@@ -160,18 +160,17 @@ Prompt tips:
 ### Contact sheet of an animation (check every frame)
 
 ```python
-# python3 (Windows: python), from the project root
-import os, sys, tempfile
-sys.path.insert(0, 'tools/py')
-from _png import Img                     # the tools' PNG helper, same on every OS
+# .venv/bin/python (Windows: .venv\Scripts\python), from the project root: Pillow is installed there
+import os, tempfile
+from PIL import Image
 dirs = ['south', 'south-east', 'east', 'north-east', 'north', 'north-west', 'west', 'south-west']
 root, c = 'anims/Hero/animations/Run', 168
-out = Img(c * 8, c * 8); out.clear(211, 211, 211, 255)
+out = Image.new('RGBA', (c * 8, c * 8), (211, 211, 211, 255))
 for r, d in enumerate(dirs):
     for f in range(8):
         p = '%s/%s/frame_%03d.png' % (root, d, f)
         if os.path.exists(p):
-            b = Img.load(p); out.draw(b, f * c, r * c, 0, 0, b.width, b.height, c, c)
+            b = Image.open(p).convert('RGBA').resize((c, c), Image.NEAREST); out.alpha_composite(b, (f * c, r * c))
 out.save(os.path.join(tempfile.gettempdir(), 'run_sheet.png'))
 ```
 
@@ -206,4 +205,4 @@ A download that is still generating answers 423 (characters) or returns a non-PN
 - **Standalone tiles never match a tileset's edges.** Paint details onto a tileset tile instead (`props/_source/`).
 - **Text prompts can't make a house style.** A distinctive look comes from hand drawings that PixelLab then rotates, animates or details ([art-style.spec.md](art-style.spec.md)).
 - **Windows and macOS paths ignore case:** `import_character` handles case-only renames (`run` → `Run`) with a temporary name. Don't "fix" that.
-- **Python 3.8+, git and Godot are all the tools need, on any OS.** No ImageMagick, ffmpeg or pip packages: image work goes through `tools/py/_png.py` (PNG read/write, crop, draw, opaque bounds, pixel hash, a pixel font) in plain Python. The `.ps1` and bash launchers only start the Python script, so a fix goes in `tools/py/`, once. On Windows, a `python` that opens the Microsoft Store is the Store alias: install Python (`winget install Python.Python.3.12`) or set `$env:PYTHON`.
+- **Python 3.8+, git and Godot are all the tools need, on any OS.** Python packages are listed in `tools/requirements.txt` (Pillow for images; `tools/py/_png.py` wraps crop, draw, opaque bounds, pixel hash and a pixel font) and installed by the launchers into the project's `.venv` (git-ignored) on first use and whenever the list changes; `GODOT_AI_NO_VENV=1` uses your own Python instead. No ImageMagick or ffmpeg. The `.ps1` and bash launchers only start the Python script, so a fix goes in `tools/py/`, once. On Windows, a `python` that opens the Microsoft Store is the Store alias: install Python (`winget install Python.Python.3.12`) or set `$env:PYTHON`.

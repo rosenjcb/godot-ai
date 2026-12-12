@@ -99,7 +99,8 @@ class Packer(object):
     def contact_sheet(self):
         preview = os.path.join(self.dest, '_preview')
         os.makedirs(preview, exist_ok=True)
-        write_text(os.path.join(preview, '.gdignore'), '')       # keeps Godot from importing previews
+        if not os.path.exists(os.path.join(preview, '.gdignore')):
+            write_text(os.path.join(preview, '.gdignore'), '')   # keeps Godot from importing previews
         cat = self.catalog
         keys = sort_culture(cat.keys())
         finishes = {k: self.frame_finishes(k) for k in keys}
@@ -132,9 +133,7 @@ class Packer(object):
                 if tag:                     # unfinished: a corner tag over the frame's top-left
                     letter, rgba = tag
                     sheet.rect(x + 1, y + 1, cell - 2, cell - 2, rgba, 1, dashed=True)
-                    for ty in range(9):
-                        for tx in range(9):
-                            sheet.blend_pixel(x + 1 + tx, y + 1 + ty, *rgba)
+                    sheet.fill(x + 1, y + 1, 9, 9, rgba)
                     sheet.text(x + 4, y + 3, letter, (255, 255, 255, 255), 1)
             y += cell + pad
         out = os.path.join(preview, 'contact_sheet.png')

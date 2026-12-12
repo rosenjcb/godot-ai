@@ -18,7 +18,7 @@ Do the machine checks (step 1) quietly, then the interview. Ask a few questions 
 | Git hooks | `git config core.hooksPath` is `.githooks` | `git config core.hooksPath .githooks` (the pre-commit spec/asset check) |
 | PixelLab MCP | a `mcp__pixellab__*` tool exists (e.g. `get_balance`) | Tell the user to add the PixelLab MCP server (https://pixellab.ai, MCP docs) to Claude Code with their API key, and never to commit the key. Art work waits until it is connected; setup can continue. |
 | spec-md | the `spec-md` skill is listed, or `npx @rosenjcb/spec-md --help` works | Point at https://github.com/rosenjcb/spec.md (Claude Code plugin + `npx @rosenjcb/spec-md lint .`). Specs still work as plain markdown without it. |
-| Python 3.8+ | `python3 --version` (Windows: `python --version`) | The tools are Python scripts (standard library only) on every OS: Windows `winget install Python.Python.3.12` (turn off the Microsoft Store `python` alias if it opens the Store), macOS `xcode-select --install` or `brew install python`, Linux the package manager's `python3`. |
+| Python 3.8+ | `python3 --version` (Windows: `python --version`) | The tools are Python scripts on every OS; their packages (`tools/requirements.txt`) go into `.venv` on first use, which needs the network once. Install Python: Windows `winget install Python.Python.3.12` (turn off the Microsoft Store `python` alias if it opens the Store), macOS `xcode-select --install` or `brew install python`, Linux the package manager's `python3`. |
 | Import + tests | `./tests/run_tests` | Fix before going on: the template passes on a fresh copy. |
 
 If `docs/game.md` already exists, stop after this table: it's an existing project on a new machine.

@@ -94,75 +94,55 @@ class Snap(object):
 
 def paste(dst, src, x, y):
     """Copy src's pixels onto dst at (x, y), replacing (no blending), clipped to dst."""
-    W, H = dst.width, dst.height
-    x0, x1 = max(0, -x), min(src.width, W - x)
-    if x1 <= x0:
-        return
-    for j in range(src.height):
-        dy = y + j
-        if 0 <= dy < H:
-            s = (j * src.width + x0) * 4
-            d = (dy * W + x + x0) * 4
-            dst.px[d:d + (x1 - x0) * 4] = src.px[s:s + (x1 - x0) * 4]
+    dst.im.paste(src.im, (x, y))
 
 
 def put_back(det, orig, bxs):
     for x0, y0, x1, y1 in bxs:
-        paste(det, orig.crop(x0, y0, x1 - x0, y1 - y0), x0, y0)
-
-
-def copy_img(img):
-    return Img(img.width, img.height, bytearray(img.px))
+        det.im.paste(orig.im.crop((x0, y0, x1, y1)), (x0, y0))
 
 
 def finish(orig, det, cols, keep=(), border=0, despeckle=False):
     """The post-process of a pass result det (same size as the drawing orig)."""
     W, H = orig.width, orig.height
     snap = Snap(cols)
-    op, px = orig.px, det.px
-    for i in range(0, W * H * 4, 4):
-        if op[i + 3] == 0:
-            px[i:i + 4] = b'\0\0\0\0'
-            continue
-        if px[i + 3] < 128:                      # the pass ate a pixel: take the drawing's
-            c = (op[i], op[i + 1], op[i + 2])
-        else:
-            c = (px[i], px[i + 1], px[i + 2])
-        r, g, b = snap(c)
-        px[i:i + 4] = bytes((r, g, b, 255))
+    op, px = orig.im.load(), det.im.load()
+    for y in range(H):
+        for x in range(W):
+            o = op[x, y]
+            if o[3] == 0:
+                px[x, y] = (0, 0, 0, 0)
+                continue
+            c = px[x, y]
+            if c[3] < 128:                       # the pass ate a pixel: take the drawing's
+                c = o
+            px[x, y] = snap(c[:3]) + (255,)
     ink = cols.get('ink') or snap(INK)
     for y in range(H):                           # the silhouette keeps the drawing's ink outline (rule 4)
         for x in range(W):
-            i = (y * W + x) * 4
-            if op[i + 3] and (op[i], op[i + 1], op[i + 2]) == ink:
+            o = op[x, y]
+            if o[3] and o[:3] == ink:
                 for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
                     nx, ny = x + dx, y + dy
-                    if not (0 <= nx < W and 0 <= ny < H) or op[(ny * W + nx) * 4 + 3] == 0:
-                        px[i:i + 4] = op[i:i + 4]
+                    if not (0 <= nx < W and 0 <= ny < H) or op[nx, ny][3] == 0:
+                        px[x, y] = o
                         break
     if border:
         b = border
         put_back(det, orig, [(0, 0, W, b), (0, H - b, W, H), (0, 0, b, H), (W - b, 0, W, H)])
     if despeckle:
-        src = bytes(px)
+        sp = det.im.copy().load()
         for y in range(1, H - 1):
             for x in range(1, W - 1):
-                i = (y * W + x) * 4
-                me = src[i:i + 4]
-                nb = [src[((y + dy) * W + x + dx) * 4:((y + dy) * W + x + dx) * 4 + 4] for dx, dy in N8]
-                if me not in nb:
-                    px[i:i + 4] = max(set(nb), key=nb.count)
+                nb = [sp[x + dx, y + dy] for dx, dy in N8]
+                if sp[x, y] not in nb:
+                    px[x, y] = max(set(nb), key=nb.count)
     put_back(det, orig, keep)
     return det
 
 
 def colours(img):
-    seen = set()
-    p = img.px
-    for i in range(0, len(p), 4):
-        if p[i + 3]:
-            seen.add(bytes(p[i:i + 3]))
-    return len(seen)
+    return len({c[:3] for _, c in img.im.getcolors(1 << 24) if c[3]})
 
 
 def need(path, what):
@@ -215,7 +195,7 @@ def cmd_apply(a, root):
                 spec = json.load(fh)
         except (OSError, ValueError) as e:
             raise ToolError('%s/crops.json: %s (made by detail_pass cut)' % (a.Crops, e))
-        det = copy_img(orig)
+        det = orig.copy()
         used = 0
         for c in spec.get('crops', []):
             p = os.path.join(a.Crops, 'out', c['file'])
@@ -257,12 +237,14 @@ def cmd_graft(a, root):
     A, B, N = Img.load(od), Img.load(odet), Img.load(nd)
     if not ((A.width, A.height) == (B.width, B.height) == (N.width, N.height)):
         raise ToolError('the three images differ in size')
-    out = copy_img(N)
+    out = N.copy()
+    ap, bp, np_ = A.im.load(), B.im.load(), out.im.load()
     k = 0
-    for i in range(0, len(A.px), 4):
-        if A.px[i:i + 4] != B.px[i:i + 4]:
-            out.px[i:i + 4] = B.px[i:i + 4]
-            k += 1
+    for y in range(A.height):
+        for x in range(A.width):
+            if ap[x, y] != bp[x, y]:
+                np_[x, y] = bp[x, y]
+                k += 1
     dst = a.Out or detail_path(nd)
     out.save(dst)
     say('wrote %s: %d pixels carried over from the pass' % (rel(os.path.abspath(dst), root), k))

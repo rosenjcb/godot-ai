@@ -22,7 +22,7 @@ flowchart LR
 
 Afterwards, run Godot's import (`./tests/run_tests` does it) or switch back to the editor so it imports the new PNGs. The scenes pick up new animations automatically if they follow the naming rules below.
 
-The tools need Python 3.8+ (standard library only), git and Godot, on Windows, macOS or Linux. Image work goes through `tools/py/_png.py`.
+The tools need Python 3.8+, git and Godot, on Windows, macOS or Linux. The launchers run them in the project's `.venv` with the packages in `tools/requirements.txt` (Pillow for images).
 
 ## The characters
 

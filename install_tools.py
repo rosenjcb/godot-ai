@@ -105,7 +105,7 @@ def read_block(root):
     for l in lines[i + 1:]:
         if l == END:
             break
-        if l.startswith('/'):
+        if l.startswith('/') and not l.endswith('/'):     # files; /.venv/ is not one
             out.append(l[1:])
     return out
 
@@ -123,7 +123,7 @@ def write_block(root, paths):
         while lines and lines[-1] == '':
             lines.pop()
     if paths:
-        lines += ([''] if lines else []) + [BEGIN] + ['/' + p for p in sorted(paths)] + [END]
+        lines += ([''] if lines else []) + [BEGIN] + ['/' + p for p in sorted(paths)] + ['/.venv/'] + [END]
     with open(path, 'w', encoding='utf-8', newline='\n') as f:
         f.write('\n'.join(lines) + '\n')
 
@@ -238,6 +238,11 @@ def main(argv):
         return 1
     print('Template %s' % lock.get('version'))
     summary(rep, dry=dry)
+    venv_py = os.path.join(root, 'tools', 'py', '_venv.py')
+    if not dry and os.path.isfile(venv_py) and not os.environ.get('GODOT_AI_NO_VENV'):
+        # the tools' packages (tools/requirements.txt) into .venv; the launchers would do it on first use anyway
+        if subprocess.run([sys.executable, venv_py], stdout=subprocess.DEVNULL).returncode:
+            print('WARNING: .venv is not set up (see above); the launchers will try again on first use.', file=sys.stderr)
     return 0
 
 

@@ -5,7 +5,7 @@ description: Draw or generate props, facades and floor tiles with the PixelLab M
 
 # Props pipeline (Godot 4, PixelLab)
 
-Overview of all assets: `docs/asset-pipeline.md`. Props in detail: `docs/props-pipeline.md`. Run the tools from the project root as `./tools/<name>`: from bash or zsh that is the bash launcher, from PowerShell the `.ps1` launcher; both start the same Python script in `tools/py/` (Python 3.8+, standard library only), with the same options. Image work goes through `tools/py/_png.py`; never shell out to ImageMagick or ffmpeg, and never use OS-specific commands in a tool.
+Overview of all assets: `docs/asset-pipeline.md`. Props in detail: `docs/props-pipeline.md`. Run the tools from the project root as `./tools/<name>`: from bash or zsh that is the bash launcher, from PowerShell the `.ps1` launcher; both start the same Python script in `tools/py/` (Python 3.8+), with the same options, in the project's `.venv` (packages from `tools/requirements.txt`, set up by the launchers on first use). Image work goes through Pillow (`tools/py/_png.py` wraps the common operations); a new package goes in `tools/requirements.txt`. Never shell out to ImageMagick or ffmpeg, and never use OS-specific commands in a tool.
 
 **Every prop is an entry in `props/pixellab.json`.** `tools/fetch_pixellab` is the only way in: it records the id, downloads it (cache `.cache/pixellab/`), trims it and packs it into `props/<category>/<name>.png` + `props/catalog.json`. `pack_props` is an internal step.
 
