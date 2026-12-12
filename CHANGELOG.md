@@ -4,6 +4,8 @@ Template releases, newest first. Games made from the template update with `./too
 
 ## Unreleased
 
+## 1.4.0 (2026-12-11)
+
 - **`tools/detail_pass`**: puts PixelLab detail passes back onto their drawings. `cut` cuts objects out of a frame for their own passes (and prices them); `apply` pastes the result, keeps the drawing's alpha and ink outline, snaps to the palette, puts back `-Keep` boxes and a `-Border`, and can `-Despeckle`; `keep`, `graft` (carry a pass onto a redrawn frame for free) and `split` (a strip of frames into PNGs). Standard library only, from taglit's PIL scripts; the same pixels.
 - `props/_source/recipe_kit.py`: `wall()` takes `tones`, `widths` and `detail`, and by default hand-details each block (chisel marks, chipped corners, hairline cracks), so plain stone needs no paid pass.
 
