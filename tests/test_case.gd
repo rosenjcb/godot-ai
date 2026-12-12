@@ -1,6 +1,7 @@
 class_name TestCase
-extends Node
-## Base class for tests run by tests/run_tests.gd.
+extends "res://tests/game_test_case.gd"
+## Base class for tests run by tests/run_tests.gd. The game's own cleanup and helpers go in
+## tests/game_test_case.gd, which this extends (this file is the template's: never edit it in a game).
 ## Each `func test_*()` is one test. Put its spec tag on the line above:
 ##   ## [TC-....] Given ..., when ..., then ...   (the id from the spec's QA table)
 ## Tests may `await`. Nodes made with spawn() are freed after each test.
@@ -27,6 +28,7 @@ func after_each() -> void:
 	# UI screens a test opened at the root (shops, dialogs, menus) are freed too: give them this group.
 	for n in get_tree().get_nodes_in_group("free_after_test"):
 		n.queue_free()
+	game_after_each()
 	await physics_frames(2)
 
 

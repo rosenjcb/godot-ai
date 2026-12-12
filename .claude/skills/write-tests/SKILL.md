@@ -13,7 +13,7 @@ Read [docs/testing.md](../../../docs/testing.md) first. It has the rules and the
    - Node behaviour: `spawn(<scene>)` of that one scene, stubs for its neighbours.
    - Level layout or placement: spawn the level, once per property.
 3. **Write it** in `tests/test_<feature>.gd` (`extends TestCase`, `## Spec: <path>` at the top). Use `spawn(path)` or `scene(path).instantiate()`, **never `load(path).instantiate()`** (that defeats the per-run scene cache). Wait with `await physics_frames(n)` or `await wait(seconds)`; both are game time under `--fixed-fps 60`. `duplicate()` a shared resource before changing it. Small fixture scenes go in `tests/fixtures/`.
-4. **Global state:** a new autoload that keeps state gets a `reset()`; `TestCase.after_each` calls it on every autoload. A UI screen a test may open at the root joins the `free_after_test` group.
+4. **Global state:** a new autoload that keeps state gets a `reset()`; `TestCase.after_each` calls it on every autoload. A UI screen a test may open at the root joins the `free_after_test` group. Other cleanup the game needs, and its own test helpers, go in `tests/game_test_case.gd` (`game_after_each()`; `TestCase` extends it). Never edit `tests/test_case.gd` in a game: it is the template's, installed.
 5. **Run it:** `./tests/run_tests <file or TC id>` (`-NoImport` if no art or `class_name` changed). Then check it is fast: `$env:TEST_TIMES=1; ./tests/run_tests <file>`. A test of 0.5 s or more is printed with its time; find out why (docs/testing.md, "When a test is slow").
 6. **Run the whole suite** before finishing. If it got noticeably slower, say so and find out which test did it.
 7. Report coverage with the `spec-md` skill if the spec changed.

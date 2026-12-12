@@ -11,8 +11,11 @@ extends RefCounted
 ##   "floor":  [{"sheet": "floors/slab", "cells": [x0, y0, cols, rows], "cell": 96, "origin": [0, 48]}],
 ##             (later entries paint over earlier ones)
 ##   "sprites": [{"sheet": "buildings/storefront", "frame": 0, "at": [x, y], "repeat": [count, dx, dy],
-##               "z": 0, "layer": "world" | "overlay", "region": [x, y, w, h], "flip": false}],
-##             ("at" is where the sprite meets the ground; "world" sprites are y-sorted with the characters)
+##               "z": 0, "layer": "world" | "overlay", "region": [x, y, w, h], "flip": false,
+##               "lift": 0, "alpha": 1.0}],
+##             ("at" is where the sprite meets the ground; "world" sprites are y-sorted with the characters.
+##              "lift" draws the sprite that many px higher while it still sorts at "at": a roof over a footprint.
+##              "alpha" fades it: a building that gets out of the way of the player behind it)
 ##   "lines":  [{"from": [x, y], "to": [x, y], "color": "#2a2a2a", "width": 1, "z": 5, "repeat": [count, dx, dy]}],
 ##   "characters": [{"scene": "res://characters/player/player.tscn", "at": [x, y]}],
 ##   "images": [{"file": "res://characters/style/<folder>.south.png", "at": [x, y], "offset_y": -57}]
@@ -111,14 +114,16 @@ static func build(layout: Dictionary, cat: Dictionary = {}, unfinished: Variant 
 				sp.region_enabled = true
 				sp.region_rect = Rect2(float(r[0]), float(r[1]), float(r[2]), float(r[3]))
 				h = float(r[3])
-			sp.offset = Vector2(0, -h / 2.0)          # anchored where it meets the ground
+			var lift := float(s.get("lift", 0))
+			sp.offset = Vector2(0, -h / 2.0 - lift)   # anchored where it meets the ground
+			sp.modulate.a = float(s.get("alpha", 1.0))
 			sp.flip_h = bool(s.get("flip", false))
 			sp.z_index = int(s.get("z", 0))
 			sp.position = _v(s["at"]) + d
 			(overlay if s.get("layer", "world") == "overlay" else world).add_child(sp)
 			if unfinished.has(s["sheet"]):
 				var w := float(s["region"][2]) if s.has("region") else float(e.get("frame_width", 0))
-				_tag(tags, unfinished[s["sheet"]], sp.position + Vector2(-w / 2.0, -h))
+				_tag(tags, unfinished[s["sheet"]], sp.position + Vector2(-w / 2.0, -h - lift))
 
 	for l in layout.get("lines", []):
 		for d in _spots(l, "from"):
