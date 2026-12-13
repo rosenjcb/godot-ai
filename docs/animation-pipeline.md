@@ -32,7 +32,8 @@ The tools need Python 3.8+, git and Godot, on Windows, macOS or Linux. The launc
 - **Odd canvases are fitted.** An animation drawn from a custom start frame (`animate_character` v3 with `custom_start_frame_url`) comes back on a bigger canvas than the character's. The import crops it back to the character canvas, keeping it centred horizontally and moving it so its feet line up with the same direction's idle (else its rotation). It prints `Fitted <anim>/<dir> from WxH to WxH`.
 - **Case-only renames** (`run` → `Run`) are fine.
 - **Name new characters with `-Folder`.** v3 characters' ZIPs all call their folder `Idle`; the fetch refuses a folder name another character already has.
-- Manifest fields: `id`, `used_by` (the scene), `offset_y`, `rename`, `style` (the house style id, or `legacy`), `view`, and optionally `size: "boss"` (256 px canvas) or `body: "quadruped"`.
+- Manifest fields: `id`, `used_by` (the scene), `offset_y`, `rename`, `style` (the house style id, or `legacy`), `view`, `project` (the game's tag, written by `fetch_character -Id`), and optionally `size: "boss"` (256 px canvas) or `body: "quadruped"`.
+- **Each character belongs to the game on PixelLab too:** filed in the game's folder and tagged `[<game tag>, "pilot"]` when it is made, `in-game` once recorded here, `unused` when replaced (rule 9 in [asset-pipeline.md](asset-pipeline.md), [pixellab-project.spec.md](pixellab-project.spec.md)).
 
 ## Folder layout
 

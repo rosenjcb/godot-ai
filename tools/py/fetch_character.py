@@ -3,11 +3,13 @@ anims/pixellab.json.
 
 anims/pixellab.json (committed) records every PixelLab character the game uses:
     { "<folder>": { "id": "<character uuid>", "used_by": "<scene>", "offset_y": -57,
-                    "rename": { "<PixelLab anim folder>": "<Godot anim name>" } } }
+                    "rename": { "<PixelLab anim folder>": "<Godot anim name>" }, "project": "<game tag>" } }
 <folder> is anims/<folder>/ (PixelLab's folder name for the character: its name, truncated).
 "rename" maps PixelLab animation folders (custom animations are named after the prompt) to the short
 names the code plays: Walk, Run, Attack, Attack2, Fall, ... (lowercased in Godot: walk_east, ...).
 A rename onto a name the ZIP already has replaces that animation (used to swap in a redone animation).
+"project" is the game's tag from art/pixellab_project.json, written when a character is recorded with -Id
+(docs/pixellab-project.spec.md): file it in the game's PixelLab folder and tag it "in-game" too.
 
 For each character it downloads the ZIP (/mcp/characters/<id>/download, no auth; cache:
 .cache/pixellab/characters/<id>.zip), wipes anims/<folder>/rotations + animations (a clean copy of what
@@ -27,6 +29,7 @@ import json
 import _cli
 from _common import ROOT, ToolError, download, read_json, run, say, sorted_dict, write_json
 import import_character
+import _project
 
 
 def character_zip(cid, cache, cached):
@@ -63,6 +66,9 @@ def fetch(folder=None, cid=None, rename=None, used_by='', cached=False, manifest
         e['rename'].update(rename)
         if used_by:
             e['used_by'] = used_by
+        tag = _project.tag_of(ROOT)         # the game this character belongs to (docs/pixellab-project.spec.md)
+        if tag:
+            e['project'] = tag
         man[new_folder] = e
         man = sorted_dict(man)
         write_json(manifest, man)

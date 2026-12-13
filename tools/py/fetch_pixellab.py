@@ -1,8 +1,11 @@
 """fetch_pixellab: THE way props get into the game. Every prop sheet in props/ is built from props/pixellab.json.
 
 props/pixellab.json (committed) records every PixelLab asset the game uses:
-    { "category/name": [ { "id": "<uuid>", "kind": "map_object", "prompt": "...", "view": "low top-down" }, ... ] }
-The list order is the frame order of props/<category>/<name>.png.
+    { "category/name": [ { "id": "<uuid>", "kind": "map_object", "prompt": "...", "view": "low top-down",
+                           "project": "<game tag>" }, ... ] }
+The list order is the frame order of props/<category>/<name>.png. "project" is the game's tag from
+art/pixellab_project.json, written on every new entry (docs/pixellab-project.spec.md): file the asset in the
+game's PixelLab folder and tag it "in-game" too.
 
 Each entry is downloaded once (cache: .cache/pixellab/<id>.png, git-ignored), trimmed to its opaque pixels
 unless it has "trim": false (so the bottom of every frame is where the object meets the ground), and packed
@@ -42,6 +45,7 @@ from _common import ROOT, ToolError, download, from_res, read_json, run, say, so
 from _png import Img
 from pack_props import Packer
 import _finish as fin
+import _project
 
 KINDS = ('map_object', 'object', 'url', 'file')
 
@@ -148,6 +152,9 @@ def fetch(a):
                 e['style'] = a.Style
             if a.Recipe:
                 e['recipe'] = a.Recipe.replace('\\', '/')
+            tag = _project.tag_of(ROOT)     # the game this asset belongs to (docs/pixellab-project.spec.md)
+            if tag:
+                e['project'] = tag
             lst.append(e)
         man[a.Key] = lst
         man = sorted_dict(man)

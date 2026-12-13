@@ -18,6 +18,7 @@
     "icon.svg",
     "export_presets.cfg",
     "art/palette.json",
+    "art/pixellab_project.json",
     "props/pixellab.json",
     "props/catalog.json",
     "props/collision.json",

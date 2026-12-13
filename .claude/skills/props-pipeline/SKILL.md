@@ -11,6 +11,8 @@ Overview of all assets: `docs/asset-pipeline.md`. Props in detail: `docs/props-p
 
 **Art debt** ([docs/art-finish.spec.md](../../../docs/art-finish.spec.md)). Run `./tools/art_debt` at the start and the end of every art task and show the user the result: what is still programmer art (`drawn`, `pilot`), where it is used, and what finishing it costs in generations. Approving a pilot is not finishing it. Never leave a finishing generation as an "out of scope" note: it stays on that report, and in the level spec's `art_debt`, until it is paid or the user accepts the drawing.
 
+**Every asset belongs to the game** ([docs/pixellab-project.spec.md](../../../docs/pixellab-project.spec.md)). `art/pixellab_project.json` holds the game's PixelLab `folder_id` and `tag`. Right after any call that makes a stored asset (`create_map_object`, `create_1_direction_object`, `create_object_pro_flash`, `create_tiles_pro`, `create_image_pro_flash` and other image jobs that save to the gallery, `import_object`), `add_to_project(project_id=<folder_id>, asset_id=<id>)`, and for objects and map objects `update_object_tags(<id>, [<tag>, "pilot"] + its other tags)` (tags replace the whole set: read them first with `list_objects`). Recorded with `fetch_pixellab` (it writes `"project": <tag>`): retag it `in-game`. Variants the user didn't pick, frames replaced by a finish, groups `-Remove`d: retag them `unused`. Never delete. Free drawings are not library assets. Run `./tools/check_pixellab_project` with `./tools/art_debt` at the start and end of every art task.
+
 ## New art
 
 **Objects, not scenes** (rule 7 in `docs/asset-pipeline.md`). A drawing, generation or detail pass makes one object at prop size, never a whole storefront, room or street. Big pieces are clean shells, and their contents are separate props placed in front of them by the level generator. Detail passes go on objects, never on composites.
@@ -28,13 +30,13 @@ Overview of all assets: `docs/asset-pipeline.md`. Props in detail: `docs/props-p
    - **Props and facades from text:** `create_map_object(description, width, height, view=<project view>)`, 1 generation each. Use 64 px for small props, 96–128 for carts, lamps and trees, 192 for shopfronts. For facades, say "flat front wall facing the viewer".
    - **Seamless ground:** `create_tiles_pro` (`tile_feature="tileset"`, `tile_type="square_topdown"`, `tile_view="top-down"`, `outline_mode="segmentation"`, 32 px), 10 generations.
    - **Something already on PixelLab** (made on the website): `list_objects(search=...)` and use its id with `-Kind object -NoTrim`.
-3. Queue at most about 8 jobs, then `wait_for_jobs`. Look at each result (`get_map_object` shows a preview) before fetching it.
-4. `./tools/fetch_pixellab -Key category/name -Id <uuid> -Prompt "..." -Style <house style>`. Use snake_case and an existing category unless nothing fits.
+3. Queue at most about 8 jobs, then `wait_for_jobs`. File each result in the game's folder and tag it `pilot` as soon as its id is known (above). Look at each result (`get_map_object` shows a preview) before fetching it.
+4. `./tools/fetch_pixellab -Key category/name -Id <uuid> -Prompt "..." -Style <house style>`. Use snake_case and an existing category unless nothing fits. Retag the object `in-game`, and the candidates not picked `unused`.
    - Tiles go in as `-Kind url -Url <storage url> -NoTrim -SourceJob <tileset id>`, with ids `<tileset>-tile_<mask>` in Wang order.
    - A hand-drawn PNG goes in as `-Kind file -Url props/_source/... -NoTrim -Stage pilot` (or `-Stage drawn` if the user already approved the look); a PixelLab result saved as a file says what made it (`-SourceJob <id>` or `-DetailJob <id>`).
 5. Read `props/_preview/contact_sheet.png` for the frame numbers. Show the user the new groups. `-Remove category/name` anything empty, washed out or wrong; grep `levels/` and `tools/gen_*.py` for references first.
 6. Add the group to the `resource_ids` of the spec whose sources use it (`props:<cat/name>`), and to its `art_debt` while it is drawn or pilot. The pre-commit hook checks both.
-7. End with `./tools/art_debt` and tell the user what debt is left and its cost.
+7. End with `./tools/art_debt` and `./tools/check_pixellab_project`, and tell the user what debt is left and its cost.
 
 Frame `i` of a sheet is manifest entry `i`. Fetching is incremental and existing frame indices never change, so never reorder or delete entries in a group that scenes use. To rename a group, change its key in `pixellab.json`, delete the old sheet and catalog entry (`-Remove old/key`), re-run `./tools/fetch_pixellab`, and fix the `res://props/...` references.
 

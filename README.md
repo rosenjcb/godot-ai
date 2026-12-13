@@ -21,6 +21,7 @@ claude                                                                   # "hi, 
 | Specs | [spec.md](https://github.com/rosenjcb/spec.md): `*.spec.md` next to the code, FR-N requirements, TC-XXXX test cases | `**/*.spec.md` |
 | Tests | Built-in headless runner, game-time under `--fixed-fps 60`, script errors fail the test | `tests/` |
 | Guard rails | Pre-commit hook: every spec lists the PixelLab assets its code uses and the programmer art it still carries (`art_debt`); every brainstorm shows its reference images | `.githooks/`, `tools/check_spec_assets`, `tools/check_brainstorms` (and `tools/save_ref`, which saves pasted reference images before their temp files go) |
+| PixelLab project | Every asset a game makes is filed in the game's PixelLab folder and tagged `<game>` + `pilot`/`in-game`/`unused`, so games sharing an account stay apart; manifest entries record the game | `art/pixellab_project.json`, `tools/check_pixellab_project`, [docs/pixellab-project.spec.md](docs/pixellab-project.spec.md) |
 | Art debt | Every prop frame records whether it is PixelLab work or still programmer art; `art_debt` reports and prices what is left, previews tag it, deploys refuse it | `tools/art_debt`, [docs/art-finish.spec.md](docs/art-finish.spec.md) |
 | Updates | Template releases (tags + CHANGELOG), pulled into games with a per-file three-way merge | `template.json`, `tools/template_sync`, [docs/template-sync.md](docs/template-sync.md) |
 | Shipping | Web export + `butler` push to itch.io | `export_presets.cfg`, `tools/deploy_web` |
@@ -200,6 +201,7 @@ CLAUDE.md                     how Claude works in this repo (read first)
 docs/                         pipeline docs and the art specs; game.md once set up
 .claude/skills/               setup-project, brainstorm, props-pipeline, animation-pipeline, write-tests, template-sync
 art/palette.json              master palette + house style id + PixelLab view
+art/pixellab_project.json     the game's PixelLab folder and tag (made at setup; game-owned)
 art/pixellab_prices.json      detail-pass prices (from get_pro_flash_capabilities), for art_debt
 props/                        pixellab.json (manifest), catalog.json, collision.json, sheets, _source/ drawings, _preview/
 anims/                        pixellab.json (manifest), one folder per character (generated)

@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Check that every PixelLab asset in the manifests belongs to this game (art/pixellab_project.json).
+# macOS/Linux launcher: the tool is tools/py/check_pixellab_project.py (Python 3.8+); options: ./tools/check_pixellab_project -Help
+. "$(dirname "$0")/lib.sh"; run_py check_pixellab_project "$@"

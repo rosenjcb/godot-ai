@@ -15,6 +15,7 @@ The format is [docs/brainstorm.md](../../../docs/brainstorm.md). Read it first. 
 - The art rules: [art-style.spec.md](../../../docs/art-style.spec.md), [perspective.spec.md](../../../docs/perspective.spec.md), [pilot.spec.md](../../../docs/pilot.spec.md), [style.spec.md](../../../characters/style/style.spec.md) for characters.
 - The specs the idea touches, and any existing brainstorm for the same area (extend it, don't start a second one).
 - What exists: `props/catalog.json` (sheet, frames, frame size), `props/pixellab.json` (stage, recipe), `anims/pixellab.json` (characters), `props/_preview/contact_sheet.png`, `mockups/`.
+- **Whose assets:** when searching PixelLab for reuse, `list_characters(tags=<game tag>)` / `list_objects(tags=<game tag>)` (the tag is in `art/pixellab_project.json`) find this game's assets; `in-game` ones are placed already, `unused` ones were replaced, `pilot` ones are candidates. Untagged assets may belong to another game on the same account.
 - **What is unfinished:** run `./tools/art_debt` and read it before planning ([art-finish.spec.md](../../../docs/art-finish.spec.md)). Drawn art the new area reuses is debt the plan inherits: plan its finishing generation, or say it stays drawn and why.
 
 ## 2. Collect the sources
@@ -62,7 +63,7 @@ Give the user a short summary: the key decisions, the cost, and the open questio
 
 ## 6. After approval: hand off
 
-- Pilots, props, tiles, mock-ups, promotion → the **props-pipeline** skill.
+- Pilots, props, tiles, mock-ups, promotion → the **props-pipeline** skill. Every asset those skills make is filed in the game's PixelLab folder and tagged `pilot`, then `in-game` or `unused` ([docs/pixellab-project.spec.md](../../../docs/pixellab-project.spec.md)).
 - Characters → the **animation-pipeline** skill (base pose first).
 - The spec for what gets built → the **spec-md** skill. The spec's frontmatter gets `brainstorm: ./<name>.brainstorm.md`, and its `resource_ids` list what the brainstorm's assets became.
 - Fill in the brainstorm's **Outcome** with links to the specs, scenes and manifest keys. When the plan changes later, update the brainstorm (new ids, never renumber) rather than letting it go stale.
