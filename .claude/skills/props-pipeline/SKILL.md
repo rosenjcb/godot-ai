@@ -3,6 +3,8 @@ name: props-pipeline
 description: Draw or generate props, facades and floor tiles with the PixelLab MCP server, record them in props/pixellab.json and build the categorized sprite sheets under props/ (tools/fetch_pixellab), keep catalog.json and the contact sheet current, render mock-ups, and place props in generated Godot levels (tools/gen_<level>.py with tools/py/level_kit.py). Use when the user wants new art, props or tiles, wants to remove or replace a prop, asks what props exist, wants a contact sheet or mock-up, or wants to build or decorate a level with props.
 ---
 
+> **Template base file:** installed from the template in a game (git-ignored, replaced on every sync), never edited there. This game's additions and overrides go in `SKILL.game.md` next to it: read that too if it exists; it wins where the two disagree.
+
 # Props pipeline (Godot 4, PixelLab)
 
 Overview of all assets: `docs/asset-pipeline.md`. Props in detail: `docs/props-pipeline.md`. Run the tools from the project root as `./tools/<name>`: from bash or zsh that is the bash launcher, from PowerShell the `.ps1` launcher; both start the same Python script in `tools/py/` (Python 3.8+), with the same options, in the project's `.venv` (packages from `tools/requirements.txt`, set up by the launchers on first use). Image work goes through Pillow (`tools/py/_png.py` wraps the common operations); a new package goes in `tools/requirements.txt`. Never shell out to ImageMagick or ffmpeg, and never use OS-specific commands in a tool.

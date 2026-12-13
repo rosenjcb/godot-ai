@@ -1,8 +1,19 @@
-# Godot AI game template
+# Godot AI game template: base instructions
+
+**This file is the template's, the same in every game made from it; this game's own instructions are in [CLAUDE.game.md](CLAUDE.game.md) (imported at the end), and they win where the two disagree.**
 
 A Godot 4.7 game built with Claude Code. The tools in `tools/` are Python 3.8+ scripts (`tools/py/`) with two launchers each: `tools/<name>` (bash, macOS/Linux) and `tools/<name>.ps1` (Windows). Run them as `./tools/<name>` on any OS. **Python 3.8+ is required**; the launchers run the tools in the project's `.venv`, with the packages in `tools/requirements.txt` (Pillow), and set it up on first use. All art comes from the PixelLab MCP server.
 
 **In a game made from this template, the tools are installed, not committed:** `template.json` `engine` (`tools/*`, the test runner) comes from the release pinned in `template.lock.json` and is git-ignored. If `tools/` is missing (a fresh clone), run `python3 install_tools.py` (Windows: `python install_tools.py`) first. Never edit an installed tool: fix it in the template, or add a tool file of the game's own.
+
+## Template files and game files (never edit a template file in a game)
+
+A game made from this template holds three kinds of files (`template.json`; [docs/template-sync.md](docs/template-sync.md)):
+
+- **Engine** (`tools/*`, the test runner) and **base** (every markdown file the template ships: this `CLAUDE.md`, `CHANGELOG.md`, `docs/*`, the skills in `.claude/skills/`, the specs such as `docs/art-style.spec.md` and `characters/style/style.spec.md`): installed from the pinned release by `install_tools.py`, git-ignored, never committed and **never edited in a game**. A sync installs the new release's copies; nothing is merged. (Search tools that honour `.gitignore` skip them: open them by path.)
+- **The game's own**: everything else it writes, including its **extension files**. To add to or change what a base file says, write (or edit) the game's file next to it, with `.game` before the extension: `docs/art-style.spec.md` → `docs/art-style.game.spec.md`, `.claude/skills/props-pipeline/SKILL.md` → `.claude/skills/props-pipeline/SKILL.game.md`, `CLAUDE.md` → `CLAUDE.game.md`. **Whenever you read a base file, read its `.game` file too if it exists; where they disagree, the game's file wins.** An extension that changes rules says which (e.g. "Replaces FR-2: frames are 64x64") and may carry its own FR/TC ids (a `.game.spec.md` is a spec). Game-specific rules never go into a base file, so a template sync never has anything to reconcile. An edited installed file stops the next install or sync, naming the `.game` file the edit belongs in; `python3 install_tools.py -Check` lists edited installed files and the game's extensions.
+
+The game-owned files the template ships as starters (`CLAUDE.game.md`, `art/palette.json`, `README.md`…) are in `template.json` `exclude`: syncs never touch them. In the template repo itself, engine and base files are committed and edited directly.
 
 ## New project? Set it up first
 
@@ -55,3 +66,7 @@ resource_ids: [character:<uuid>, map_object:<uuid>, props:fixtures/stall]
 - Commit/push only when asked. Ask before PixelLab batches of 25+ generations.
 - File and tag every PixelLab asset the moment it is made (above). Tag account assets that aren't in this game's manifests only after the user confirms they belong to it.
 - Keep the docs, skills and tools in sync: when a tool's behaviour changes, update the doc and skill that describe it.
+
+## This game
+
+@CLAUDE.game.md

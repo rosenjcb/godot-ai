@@ -1,3 +1,5 @@
+> **Template base file:** installed from the template in a game (git-ignored, replaced on every sync), never edited there. This game's additions and overrides go in `animation-pipeline.game.md` next to it: read that too if it exists; it wins where the two disagree.
+
 # Character animation pipeline (PixelLab → SpriteFrames → Godot)
 
 How characters get from PixelLab into a playable `AnimatedSprite2D`. **How to create characters and animations, and which settings and prompts work, is in [asset-pipeline.md](asset-pipeline.md); how they are drawn is in [characters/style/style.spec.md](../characters/style/style.spec.md).** This page covers what comes out and how the game uses it.

@@ -1,7 +1,7 @@
 {
   "repo": "https://github.com/rosenjcb/godot-ai.git",
   "branch": "main",
-  "about": "Games made from this template stay up to date with tools/template_sync (docs/template-sync.md). 'engine' files (the tools) are installed into each game from the pinned release by install_tools.py and git-ignored there, never committed. Every other file the template tracks is content: committed in the game and merged on sync, except the game-owned files in 'exclude'.",
+  "about": "Games made from this template stay up to date with tools/template_sync (docs/template-sync.md). 'engine' files (the tools) and 'base' files (the template's markdown: CLAUDE.md, docs, skills, specs) are installed into each game from the pinned release by install_tools.py and git-ignored there, never committed or edited: a game extends a base file with its own <name>.game.md next to it. Every other file the template tracks is content: committed in the game and merged on sync, except the game-owned files in 'exclude'.",
   "engine": [
     "tools/*",
     "tests/run_tests",
@@ -11,8 +11,12 @@
     "tests/test_case.gd",
     "tests/test_case.gd.uid"
   ],
+  "base": [
+    "*.md"
+  ],
   "exclude": [
     "README.md",
+    "CLAUDE.game.md",
     "project.godot",
     "main.tscn",
     "icon.svg",
@@ -26,6 +30,8 @@
     "anims/pixellab.json",
     "docs/game.md",
     "template.lock.json",
+    "*.game.md",
+    "*.game.spec.md",
     "tools/template_release",
     "tools/template_release.ps1",
     "tools/py/template_release.py"

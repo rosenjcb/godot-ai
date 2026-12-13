@@ -1,16 +1,20 @@
 #!/usr/bin/env python3
-"""install_tools: install the godot-ai template's engine (its tools) into a game made from it.
+"""install_tools: install the godot-ai template's engine (its tools) and base files (its markdown) into a game.
 
-A game commits its own work and the template content it customises (CLAUDE.md, docs, skills, specs, runtime
-scripts), but not the template's engine: tools/*, the test runner and test_case.gd ("engine" in template.json).
-Those are installed from the template release pinned in template.lock.json and listed in a managed block of
-.gitignore, like packages pinned by a lock file. A game extends the engine with files of its own
-(tools/gen_<level>.py, its own tools), never by editing engine files: fix those upstream in the template.
+A game commits its own work and the template content it merges (runtime scripts, tests), but not the template's
+engine (tools/*, the test runner and test_case.gd: "engine" in template.json) nor its base files (every markdown
+file it ships: CLAUDE.md, docs, skills, specs: "base"). Those are installed from the template release pinned in
+template.lock.json and listed in a managed block of .gitignore, like packages pinned by a lock file, and never
+edited in the game. A game extends the engine with files of its own (tools/gen_<level>.py, its own tools), and a
+base file with its own file next to it, <name>.game.md (art-style.spec.md -> art-style.game.spec.md, SKILL.md ->
+SKILL.game.md, CLAUDE.md -> CLAUDE.game.md), which wins where the two disagree (docs/template-sync.md).
 
 Run it once after cloning a game (and the pre-commit hook runs it if the engine is missing):
     python3 install_tools.py            (Windows: python install_tools.py)
     python3 install_tools.py -WhatIf    show what it would do
-    python3 install_tools.py -Force     overwrite engine files edited by hand
+    python3 install_tools.py -Force     overwrite engine and base files edited by hand
+    python3 install_tools.py -Check     list installed files that differ from the pinned release, and the game's
+                                        .game.md files
 tools/template_sync runs the same install when it moves the game to a new release. In the template repo itself
 (no template.lock.json) the engine is committed, and this does nothing.
 
@@ -19,6 +23,7 @@ Standard library only, Python 3.8+, any OS. Needs git, and the template repo onc
 import fnmatch
 import json
 import os
+import posixpath
 import subprocess
 import sys
 
@@ -67,16 +72,32 @@ def config(root, commit, files=None):
     return json.loads(blob(root, files['template.json'][1]).decode('utf-8-sig'))
 
 
+def overlay_of(path):
+    """The game's own file that extends a base file: docs/art-style.spec.md -> docs/art-style.game.spec.md,
+    SKILL.md -> SKILL.game.md, CLAUDE.md -> CLAUDE.game.md. None for a file that isn't markdown."""
+    d, n = posixpath.split(path)
+    for ext in ('.spec.md', '.md'):
+        if n.lower().endswith(ext):
+            return posixpath.join(d, n[:-len(ext)] + '.game' + n[-len(ext):])
+    return None
+
+
+def is_overlay(path):
+    return path.lower().endswith(('.game.md', '.game.spec.md'))
+
+
 def engine_patterns(root, commit):
+    """The installed files' patterns (engine and base) and the excluded ones, of a template commit."""
     cfg = config(root, commit)
-    return list(cfg.get('engine') or []), list(cfg.get('exclude') or [])
+    return list(cfg.get('engine') or []) + list(cfg.get('base') or []), list(cfg.get('exclude') or []) + ['*.game.md', '*.game.spec.md']
 
 
 def engine_of(root, commit):
     """path -> (mode, sha) of the engine files of a template commit."""
     files = tree(root, commit)
     cfg = config(root, commit, files)
-    eng, excl = cfg.get('engine') or [], cfg.get('exclude') or []
+    eng = (cfg.get('engine') or []) + (cfg.get('base') or [])
+    excl = (cfg.get('exclude') or []) + ['*.game.md', '*.game.spec.md']
     return {p: v for p, v in files.items() if matches(p, eng) and not matches(p, excl)}
 
 
@@ -144,6 +165,11 @@ def _prune_dirs(root, d):
         d = os.path.dirname(d)
 
 
+def where(p):
+    o = overlay_of(p)
+    return '%s  ->  %s' % (p, o) if o else p
+
+
 def install(root, commit, old_commit=None, force=False, dry=False, say=print):
     """Make the engine files exactly those of `commit`. `old_commit` is the release the game had (its files are
     the ones that may be replaced or removed without -Force). Returns a report dict."""
@@ -165,11 +191,12 @@ def install(root, commit, old_commit=None, force=False, dry=False, say=print):
             continue
         if old_files.get(p, (None, None))[1] == l:
             continue                    # the old release's file: safe to replace or remove
-        if old_commit is None or p in old_files or p in before:
-            rep['edited'].append(p)     # changed by hand
+        rep['edited'].append(p)         # changed by hand, or a file of the game's own in the engine's place
     if rep['edited'] and not force:
-        raise InstallError('engine files edited by hand (engine files are the template\'s; fix them upstream, or '
-                           'move the change into a file of your own), pass -Force to overwrite:\n  ' + '\n  '.join(rep['edited']))
+        raise InstallError('template files edited in this game (they are the template\'s: fix a tool upstream or add '
+                           'one of your own; put a markdown change in the game\'s own file named here). Your versions '
+                           'stay in git if they were committed (git show HEAD:<file>). Pass -Force to overwrite:\n  '
+                           + '\n  '.join(where(p) for p in rep['edited']))
     for p in gone:                      # first, so a new file can take the place of a removed folder
         full = os.path.join(root, p)
         if os.path.isfile(full):
@@ -205,12 +232,27 @@ def install(root, commit, old_commit=None, force=False, dry=False, say=print):
 
 def summary(rep, say=print, dry=False):
     w = 'would be ' if dry else ''
-    say('Engine: %d files %sinstalled, %d already current, %d %sremoved.' % (len(rep['written']), w, rep['same'], len(rep['removed']), w))
+    say('Template files (engine and base): %d %sinstalled, %d already current, %d %sremoved.' % (len(rep['written']), w, rep['same'], len(rep['removed']), w))
     if rep['untracked']:
-        say('  %d engine files were committed in this game: %sstaged as removed from git (kept on disk, git-ignored now).'
+        say('  %d template files were committed in this game: %sstaged as removed from git (kept on disk, git-ignored now).'
             % (len(rep['untracked']), 'would be ' if dry else ''))
     if rep['edited']:
-        say('  overwrote edited engine files: ' + ', '.join(rep['edited']))
+        say('  overwrote edited template files: ' + ', '.join(rep['edited']))
+
+
+def check(root, commit, skip=()):
+    """Engine and base files that differ from the release `commit` (edited by hand) or are missing, and the game's
+    .game.md files with the base file each extends (None: the template has no such file)."""
+    want = {p: v for p, v in engine_of(root, commit).items() if not matches(p, skip)}
+    local = local_blobs(root, list(want))
+    rep = {'edited': sorted(p for p in want if p in local and local[p] != want[p][1]),
+           'missing': sorted(p for p in want if p not in local), 'overlays': []}
+    found = _git(root, 'ls-files', '-z', '--cached', '--others', '--exclude-standard', '--',
+                 '*.game.md', '*.game.spec.md').stdout.decode('utf-8').split('\0')
+    by_overlay = {overlay_of(p): p for p in want}
+    for p in sorted(set(x for x in found if x and os.path.isfile(os.path.join(root, x)))):
+        rep['overlays'].append((p, by_overlay.get(p)))
+    return rep
 
 
 def main(argv):
@@ -229,6 +271,32 @@ def main(argv):
         return 0
     with open(lock_path, encoding='utf-8-sig') as f:
         lock = json.load(f)
+    if 'check' in flags:
+        try:
+            ensure_commit(root, lock['commit'], lock.get('repo'))
+            rep = check(root, lock['commit'], skip=lock.get('skip') or [])
+        except InstallError as e:
+            print('ERROR: %s' % e, file=sys.stderr)
+            return 1
+        bad = False
+        if rep['missing']:
+            bad = True
+            print('Template files missing (python3 install_tools.py installs them):\n  ' + '\n  '.join(rep['missing']),
+                  file=sys.stderr)
+        if rep['edited']:
+            bad = True
+            print('Template files edited in this game (they are the template\'s %s; the next install or sync stops on '
+                  'them). Put each markdown change in the game\'s own file named here, then python3 install_tools.py '
+                  '-Force:\n  %s' % (lock.get('version'), '\n  '.join(where(p) for p in rep['edited'])), file=sys.stderr)
+        orphans = [p for p, b in rep['overlays'] if not b]
+        if orphans:
+            print('WARNING: game files extending a template file that does not exist (renamed or removed by the template? '
+                  'move or merge them):\n  ' + '\n  '.join(orphans), file=sys.stderr)
+        if not bad:
+            n = len(rep['overlays']) - len(orphans)
+            print('Template %s: installed files match the release; %d game file%s extend%s them.'
+                  % (lock.get('version'), n, '' if n == 1 else 's', 's' if n == 1 else ''))
+        return 1 if bad else 0
     try:
         ensure_commit(root, lock['commit'], lock.get('repo'))
         dry = 'whatif' in flags

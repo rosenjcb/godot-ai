@@ -3,6 +3,8 @@ name: animation-pipeline
 description: Create characters and animations with the PixelLab MCP server, record them in anims/pixellab.json and pull them into Godot as SpriteFrames (tools/fetch_character), and wire them to a character scene. Use when the user asks for a new character or enemy, new or fixed animations (walk, run, attacks, hits, missing directions), sprite anchoring, or mentions sprite_frames.tres / metadata.json / anims/.
 ---
 
+> **Template base file:** installed from the template in a game (git-ignored, replaced on every sync), never edited there. This game's additions and overrides go in `SKILL.game.md` next to it: read that too if it exists; it wins where the two disagree.
+
 # Animation pipeline (Godot 4, PixelLab)
 
 Overview of all assets, with prompts that worked and costs: `docs/asset-pipeline.md`. Characters in Godot: `docs/animation-pipeline.md`. Run the tools from the project root as `./tools/<name>`: from bash or zsh that is the bash launcher, from PowerShell the `.ps1` launcher; both start the same Python script in `tools/py/` (Python 3.8+), with the same options, in the project's `.venv` (packages from `tools/requirements.txt`, set up by the launchers on first use). Image work goes through Pillow (`tools/py/_png.py` wraps the common operations); a new package goes in `tools/requirements.txt`. Never shell out to ImageMagick or ffmpeg, and never use OS-specific commands in a tool.

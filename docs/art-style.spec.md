@@ -8,6 +8,8 @@ tags: [art, style, palette, pixellab]
 timestamp: 2026-12-12T00:00:00Z
 ---
 
+> **Template base file:** installed from the template in a game (git-ignored, replaced on every sync), never edited there. This game's additions and overrides go in `art-style.game.spec.md` next to it: read that too if it exists; it wins where the two disagree.
+
 # Art style (house style)
 
 Every asset (people, animals, furniture, food, buildings, floors) is drawn in **one house style**, so every level looks like the same game. Nothing should look like it came from another game. Each level's spec owns its setting; this spec owns how anything in any level is drawn.

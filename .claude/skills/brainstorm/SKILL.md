@@ -3,6 +3,8 @@ name: brainstorm
 description: Turn an idea for a new place, character, enemy or prop family into a brainstorm record (<name>.brainstorm.md) and an asset plan, before any spec, code or art. Collects reference images into the brainstorm's refs/ folder, writes concrete observations from them, weighs ideas, records the user's decisions, takes stock of the art we already have versus what we lack, decides per asset whether to reuse, redraw, hand-draw, detail-pass, generate or run the character pipeline, writes the drawing briefs and PixelLab prompts, and budgets generations. Hands off to props-pipeline, animation-pipeline and spec-md once the user approves. Use when the user wants to brainstorm, design or plan a new level, area, character, enemy or set of props, sends reference photos or maps, or asks "what art do we need / what do we lack".
 ---
 
+> **Template base file:** installed from the template in a game (git-ignored, replaced on every sync), never edited there. This game's additions and overrides go in `SKILL.game.md` next to it: read that too if it exists; it wins where the two disagree.
+
 # Brainstorm → asset plan
 
 The format is [docs/brainstorm.md](../../../docs/brainstorm.md). Read it first. A brainstorm sits next to the spec it feeds (`levels/harbour/harbour.brainstorm.md` next to `harbour.spec.md`), with its reference images in a `refs/` folder beside it.

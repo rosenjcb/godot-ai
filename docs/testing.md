@@ -1,3 +1,5 @@
+> **Template base file:** installed from the template in a game (git-ignored, replaced on every sync), never edited there. This game's additions and overrides go in `testing.game.md` next to it: read that too if it exists; it wins where the two disagree.
+
 # Writing tests
 
 The test runner is built in (no addon): `tests/run_tests.gd` runs every `tests/test_*.gd` headless, and each suite extends `TestCase` (`tests/test_case.gd`). Keep the whole suite **in seconds**, not minutes: a test that takes 0.5 s or more is printed with its time, and that is a smell. (The project this template came from ran 360+ tests in about 6 s.)

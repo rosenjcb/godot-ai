@@ -158,7 +158,7 @@ Games made from the template keep getting its fixes and new tools. The template 
 ./tools/template_sync            # merge the newest release in (nothing is committed)
 ```
 
-Files you never edited are replaced, files you edited are three-way merged, and game-owned files (`README.md`, `project.godot`, the palette and manifests, `docs/game.md`) are never touched. `template.lock.json` records the version. A game made before this existed adopts once with `-Adopt`. Details: [docs/template-sync.md](docs/template-sync.md).
+The template's markdown (CLAUDE.md, docs, skills, specs) is installed like the tools (git-ignored, never merged): a game extends each file with its own `<name>.game.md` next to it (`CLAUDE.game.md`, `docs/art-style.game.spec.md`…), so there is nothing to reconcile. Code files you never edited are replaced, code files you edited are three-way merged, and game-owned files (`README.md`, `project.godot`, the palette and manifests, `docs/game.md`) are never touched. `template.lock.json` records the version. A game made before this existed adopts once with `-Adopt`. Details: [docs/template-sync.md](docs/template-sync.md).
 
 ## Rules that keep it consistent
 
@@ -197,7 +197,8 @@ npx @rosenjcb/spec-md lint .      # validate the specs
 ## Layout
 
 ```
-CLAUDE.md                     how Claude works in this repo (read first)
+CLAUDE.md                     how Claude works in this repo (read first; the template's base instructions)
+CLAUDE.game.md                this game's own instructions (imported by CLAUDE.md)
 docs/                         pipeline docs and the art specs; game.md and house-style.md once set up
 .claude/skills/               setup-project (with styles.md, the house style presets), brainstorm, props-pipeline, animation-pipeline, write-tests, template-sync
 art/palette.json              master palette + house style id, style_prompt, character_prompt + PixelLab view

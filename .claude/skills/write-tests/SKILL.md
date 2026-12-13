@@ -3,6 +3,8 @@ name: write-tests
 description: Write, fix or speed up Godot tests in tests/test_*.gd (TestCase, run_tests). Covers where game logic should live so it can be tested without scenes, spawn()/scene() and the scene cache, game-time waits under --fixed-fps, stubs instead of whole levels, TC-XXXX tags from the feature's spec, autoload reset(), and finding slow tests with TEST_TIMES. Use when adding a feature that needs tests, adding tests for a spec's QA cases, when tests are slow, flaky or leak state between tests, or when the user asks how tests are written here.
 ---
 
+> **Template base file:** installed from the template in a game (git-ignored, replaced on every sync), never edited there. This game's additions and overrides go in `SKILL.game.md` next to it: read that too if it exists; it wins where the two disagree.
+
 # Writing tests
 
 Read [docs/testing.md](../../../docs/testing.md) first. It has the rules and the reasons. In short:

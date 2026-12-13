@@ -8,6 +8,8 @@ tags: [art, pipeline, pixellab, workflow]
 timestamp: 2026-12-10T00:00:00Z
 ---
 
+> **Template base file:** installed from the template in a game (git-ignored, replaced on every sync), never edited there. This game's additions and overrides go in `pilot.game.spec.md` next to it: read that too if it exists; it wins where the two disagree.
+
 # Pilot first (sketch free, generate the finish when approved)
 
 Generations cost money and are slow to redo; hand drawings with `pixelart_workbench draw` are free and exact. So every new look (a level's architecture, a new prop family, a new character) starts as a **pilot**: hand-drawn shapes, placed at scale 1 in an in-game **mock-up** next to the real characters. The user reviews the picture, we iterate for free, and only an approved pilot moves on to paid generations or into a level. The pilot settles the look; it is not the finished art. The finish is a PixelLab generation prompted from it ([Finishing](#finishing-generate-from-the-pilot)).

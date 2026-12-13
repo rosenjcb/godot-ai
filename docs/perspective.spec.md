@@ -8,9 +8,11 @@ tags: [art, perspective, camera, style]
 timestamp: 2026-12-09T00:00:00Z
 ---
 
+> **Template base file:** installed from the template in a game (git-ignored, replaced on every sync), never edited there. This game's additions and overrides go in `perspective.game.spec.md` next to it: read that too if it exists; it wins where the two disagree.
+
 # Camera perspective (3/4 view)
 
-> **Template default.** The template assumes a top-down game with free 8-direction movement, drawn in the **3/4 view** (PixelLab `view="low top-down"`, recorded as `"view"` in `art/palette.json`). A side-scroller or an isometric game changes this during setup: rewrite this spec, set `"view"` (`side`, `high top-down`, ...) and the tests follow.
+> **Template default.** The template assumes a top-down game with free 8-direction movement, drawn in the **3/4 view** (PixelLab `view="low top-down"`, recorded as `"view"` in `art/palette.json`). A side-scroller or an isometric game changes this during setup: write its camera rules into `perspective.game.spec.md` (this spec stays as it is), set `"view"` (`side`, `high top-down`, ...) and the tests follow.
 
 **Every sprite is drawn from one camera: the 3/4 view** (also called "high top-down" or oblique; PixelLab calls it `low top-down`, about 20° above the horizon). It's the view of *Zelda: A Link to the Past*, *Stardew Valley* and *Eastward*.
 

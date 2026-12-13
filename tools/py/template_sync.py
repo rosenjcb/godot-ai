@@ -5,7 +5,9 @@ A game made with "Use this template" shares no git history with the template, so
 template.lock.json (committed in the game) records the template commit the game last synced to: the base.
 The template's engine (template.json "engine": tools/*, the test runner) isn't merged: it is installed from the
 new release by install_tools.py (git-ignored in the game, never committed; edited engine files stop the sync
-unless -Force). For every other file the template tracks (content: docs, skills, specs, runtime scripts), except
+unless -Force), and so is its markdown ("base": CLAUDE.md, docs, skills, specs), which a game extends with its own
+<name>.game.md next to each file instead of editing it. For every other file the template tracks (content:
+runtime scripts, tests, hooks), except
 the game-owned ones in template.json "exclude" and the game's own "skip" list in the lock:
 
   yours = template's new version             nothing to do

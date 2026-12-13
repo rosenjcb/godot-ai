@@ -1,3 +1,5 @@
+> **Template base file:** installed from the template in a game (git-ignored, replaced on every sync), never edited there. This game's additions and overrides go in `asset-pipeline.game.md` next to it: read that too if it exists; it wins where the two disagree.
+
 # Asset pipeline: PixelLab → Godot
 
 All of the game's art comes from **PixelLab**, through its MCP server, so Claude can draw, generate, check and import art without anyone downloading or dragging files. Two committed manifests list every asset the game uses, by PixelLab id. Two fetch scripts turn those manifests into what Godot loads.

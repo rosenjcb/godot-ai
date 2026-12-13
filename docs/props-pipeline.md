@@ -1,3 +1,5 @@
+> **Template base file:** installed from the template in a game (git-ignored, replaced on every sync), never edited there. This game's additions and overrides go in `props-pipeline.game.md` next to it: read that too if it exists; it wins where the two disagree.
+
 # Props pipeline (PixelLab → sprite sheets → levels)
 
 Static objects (furniture, food, fixtures, walls, facades, street furniture) and floor tiles. **Where they come from and how to add new ones is in [asset-pipeline.md](asset-pipeline.md).** In short: every prop is an entry in `props/pixellab.json`, and `tools/fetch_pixellab` turns the manifest into one horizontal sprite sheet per group. This page covers what comes out and how levels use it.

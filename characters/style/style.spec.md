@@ -8,6 +8,8 @@ tags: [art, style, pixellab, characters]
 timestamp: 2026-12-12T00:00:00Z
 ---
 
+> **Template base file:** installed from the template in a game (git-ignored, replaced on every sync), never edited there. This game's additions and overrides go in `style.game.spec.md` next to it: read that too if it exists; it wins where the two disagree.
+
 # Character art style
 
 The character side of the house style in [art-style.spec.md](../../docs/art-style.spec.md). Every character, the player included, uses one style: **the game's**. Its proportions and shapes (head, face, hair, body, detail) are in the game-owned [docs/house-style.md](../../docs/house-style.md) ("Characters"), and its prompt words in `"character_prompt"` in `art/palette.json`, both chosen at setup from the presets in [.claude/skills/setup-project/styles.md](../../.claude/skills/setup-project/styles.md). This spec is the method, which works for any style: hand-drawn front view → PixelLab rotation → user review → animations.

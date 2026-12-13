@@ -3,6 +3,8 @@ name: setup-project
 description: Turn this template into a new game, or set up a new machine for an existing one. Interviews the user (name, pitch, genre, camera, art style, palette, tone and content rules), writes docs/game.md, renames the Godot project, writes the house style (a preset from styles.md or their own) and palette, records the Godot path, enables the git hooks, checks the PixelLab MCP server and the spec-md skill, runs the tests, and points at the first brainstorm. Use when docs/game.md doesn't exist (a fresh copy of the template), when the user says "set up", "new game", "start a project", "init", or when the tools can't find Godot.
 ---
 
+> **Template base file:** installed from the template in a game (git-ignored, replaced on every sync), never edited there. This game's additions and overrides go in `SKILL.game.md` next to it: read that too if it exists; it wins where the two disagree.
+
 # Set up a project from the template
 
 **A project is new when `docs/game.md` doesn't exist.** Then nothing about the game is decided yet: no name, no pitch, no art. Don't start building features or art; run this setup first. It is a conversation, not a script: ask, record the answers, and keep every decision in the files below so the next session knows it.
@@ -31,7 +33,7 @@ Ask, in roughly this order. Each answer goes to the file in the right column.
 
 | Topic | Ask | Template default | Goes to |
 |---|---|---|---|
-| Name | The game's name (and a short code name for files, if different) | none: must ask | `project.godot` `config/name`, `docs/game.md`, `README.md` title, `CLAUDE.md` title |
+| Name | The game's name (and a short code name for files, if different) | none: must ask | `project.godot` `config/name`, `docs/game.md`, `README.md` title, `CLAUDE.game.md` title |
 | Pitch | One or two sentences: what the player does and why it's fun | none: must ask | `docs/game.md` |
 | Genre and camera | Top-down free movement, side-scroller, isometric, … | top-down, 3/4 view (`low top-down`) | `docs/perspective.spec.md`, `art/palette.json` `"view"` |
 | Art style | Pick a preset from [styles.md](styles.md) (`blocky`, `flat`, …), tune it, or describe their own. Show each preset's "In a line" and, if they have references, compare | none: must ask (no preset is the default) | `art/palette.json` `"style"`, `"style_prompt"`, `"character_prompt"`; `docs/house-style.md`; `docs/game.md` "Art direction" |
@@ -41,19 +43,19 @@ Ask, in roughly this order. Each answer goes to the file in the right column.
 | Tone and content rules | Humour, violence, real people or brands (parody?), languages | invent businesses and people; no real brands | `docs/game.md` "Content rules" |
 | Controls | Keyboard/mouse/gamepad; the core verbs | WASD + arrows move | `project.godot` input map, `docs/game.md` |
 | Platforms | Desktop, web (itch.io?) | Web export preset included | `export_presets.cfg`; itch target in `.itch-game` (`<user>/<game>`) for `tools/deploy_web` |
-| Budget | PixelLab plan / monthly generations; the batch size that needs a go-ahead | ask before 25+ | `CLAUDE.md` rules |
+| Budget | PixelLab plan / monthly generations; the batch size that needs a go-ahead | ask before 25+ | `CLAUDE.game.md` rules |
 
 ## 3. Write it down
 
 1. **`docs/game.md`** from [game.template.md](game.template.md): fill every section from the answers; write "Undecided" rather than inventing. This file's existence marks the project as set up.
 2. **`project.godot`**: `config/name`. Replace the placeholder label in `main.tscn` with an empty world (or the first real scene once there is one).
-3. **`CLAUDE.md`**: replace the title and the "What this project is" line; adjust the camera bullet if the camera changed (the art style bullet already points at the game's files: leave it); add project-specific rules (content rules, budget). Remove the "New project?" section's instruction to run setup only if you're sure `docs/game.md` exists.
+3. **`CLAUDE.game.md`** (never `CLAUDE.md`: it is the template's base file, installed and git-ignored in a game, and imports this one): the game's name as the title, a one-line pitch pointing at `docs/game.md`, a camera line if the camera changed, and project-specific rules (content rules, budget). Keep it short: the facts live in `docs/game.md`.
 4. **`README.md`**: the title and a one-paragraph pitch at the top; keep the stack and workflow sections.
-5. **House style** (game-owned files only; the template's art docs stay as they are, so syncs merge cleanly): from the chosen preset in [styles.md](styles.md), write `"style"`, `"style_prompt"` and `"character_prompt"` into `art/palette.json`, and write `docs/house-style.md` from the skeleton there with the preset's rules (tuned as agreed). Never put style words into `docs/art-style.spec.md`, `characters/style/style.spec.md`, `docs/pilot.spec.md`, `CLAUDE.md` or the skills: they point at `style_prompt` and `docs/house-style.md`. If the camera changed, rewrite `docs/perspective.spec.md` and set `"view"`. Adjust the tests (`tests/test_art_style.gd`, `test_style.gd`, `test_perspective.gd`) only where a shared rule really changed (e.g. no outline, a different colour budget).
+5. **House style** (game-owned files only; the template's art docs are base files and stay as they are): from the chosen preset in [styles.md](styles.md), write `"style"`, `"style_prompt"` and `"character_prompt"` into `art/palette.json`, and write `docs/house-style.md` from the skeleton there with the preset's rules (tuned as agreed). Never put style words into `docs/art-style.spec.md`, `characters/style/style.spec.md`, `docs/pilot.spec.md`, `CLAUDE.md` or the skills: they point at `style_prompt` and `docs/house-style.md`. If the camera changed, set `"view"` and write the game's camera rules into `docs/perspective.game.spec.md` (the extension of the base `docs/perspective.spec.md`, which stays as it is). Any other change to a template rule (a different character canvas, no outline, a different colour budget) goes the same way, into the `.game` extension next to the base doc ([docs/template-sync.md](../../../docs/template-sync.md)); adjust the tests (`tests/test_art_style.gd`, `test_style.gd`, `test_perspective.gd`) only where a shared rule really changed.
 6. **Palette**: write the agreed colours to `art/palette.json`, each named; keep `ink`.
 7. **PixelLab project** (needs the MCP server; free calls): games can share one PixelLab account, so each files its assets under its own name ([docs/pixellab-project.spec.md](../../../docs/pixellab-project.spec.md)). `list_projects`: if a folder or game project already has the game's name, reuse its id; else `manage_project(action="create_folder", name=<game name>)`. Write `art/pixellab_project.json`: `{ "name": <game name>, "folder_id": <its id>, "tag": <the game's slug, lowercase words joined by "-"> }`. Never copy the git clone URLs `list_projects` prints (they hold a token). If the MCP server isn't connected yet, do this step when it is, before any art.
 8. Run `./tests/run_tests`, `./tools/check_spec_assets` and `./tools/check_pixellab_project`. All must pass.
-9. **Template lock and engine**: `./tools/template_sync -Adopt` records which template release the game was made from in `template.lock.json`, so later template releases can be synced in (`template-sync` skill, [docs/template-sync.md](../../../docs/template-sync.md)). Then `python3 install_tools.py`: it takes the template's tools (the engine) out of git, keeps them on disk and git-ignores them, so the game commits only its own work and the template content. Commit both with the setup.
+9. **Template lock and engine**: `./tools/template_sync -Adopt` records which template release the game was made from in `template.lock.json`, so later template releases can be synced in (`template-sync` skill, [docs/template-sync.md](../../../docs/template-sync.md)). Then `python3 install_tools.py`: it takes the template's tools and markdown (engine and base) out of git, keeps them on disk and git-ignores them, so the game commits only its own work (with `CLAUDE.game.md` and any `.game` extensions) and the template's code content. Commit both with the setup.
 10. Offer to commit ("Initial setup: <name>") but commit only if the user says so.
 
 ## 4. First steps after setup

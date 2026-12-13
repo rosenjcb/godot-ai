@@ -1,3 +1,5 @@
+> **Template base file:** installed from the template in a game (git-ignored, replaced on every sync), never edited there. This game's additions and overrides go in `styles.game.md` next to it: read that too if it exists; it wins where the two disagree.
+
 # House style presets
 
 The `setup-project` skill offers these looks in the interview (step 2, "Art style"). The template's docs hold only the machinery every look shares ([docs/art-style.spec.md](../../../docs/art-style.spec.md): scale 1, one palette, an ink outline, a colour budget, one camera, pilot then generated finish). The look itself is the game's, and lives in game-owned files that template syncs never touch:

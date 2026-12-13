@@ -8,6 +8,8 @@ tags: [collision, props, characters, tools]
 timestamp: 2026-12-09T00:00:00Z
 ---
 
+> **Template base file:** installed from the template in a game (git-ignored, replaced on every sync), never edited there. This game's additions and overrides go in `collision.game.spec.md` next to it: read that too if it exists; it wins where the two disagree.
+
 # Collision boxes fitted to the art
 
 Collision sizes typed into level generators and character scenes drift from the art: a stall drawn 176 × 120 px blocks a 176 × 28 strip, a character 71 px wide gets a 44 px capsule. Nobody can tell by eye whether a box is right.

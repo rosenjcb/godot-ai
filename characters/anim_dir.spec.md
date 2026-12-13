@@ -8,6 +8,8 @@ tags: [animation, shared]
 timestamp: 2026-12-07T19:00:00Z
 ---
 
+> **Template base file:** installed from the template in a game (git-ignored, replaced on every sync), never edited there. This game's additions and overrides go in `anim_dir.game.spec.md` next to it: read that too if it exists; it wins where the two disagree.
+
 # Animation direction (AnimDir)
 
 `AnimDir` converts a vector to one of 8 direction names. It also selects the best animation for an action and a facing. Characters often have animations for some directions only, so `AnimDir` falls back to the nearest one. The animation names come from `tools/build_spriteframes` (see [docs/animation-pipeline.md](../docs/animation-pipeline.md)).

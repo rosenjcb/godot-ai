@@ -8,6 +8,8 @@ tags: [art, pipeline, pixellab, workflow]
 timestamp: 2026-12-12T00:00:00Z
 ---
 
+> **Template base file:** installed from the template in a game (git-ignored, replaced on every sync), never edited there. This game's additions and overrides go in `pixellab-project.game.spec.md` next to it: read that too if it exists; it wins where the two disagree.
+
 # Every PixelLab asset belongs to its game
 
 Several games made from this template can share one PixelLab account. Everything they generate lands in one flat library, so without labels nobody can tell which game a character or object belongs to, or whether it is in use, a discarded pilot or an old version. So every game has a PixelLab identity, and every asset it makes is filed under it and tagged with its status, at the moment it is made.

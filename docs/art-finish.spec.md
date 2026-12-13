@@ -8,6 +8,8 @@ tags: [art, pipeline, pixellab, workflow]
 timestamp: 2026-12-10T00:00:00Z
 ---
 
+> **Template base file:** installed from the template in a game (git-ignored, replaced on every sync), never edited there. This game's additions and overrides go in `art-finish.game.spec.md` next to it: read that too if it exists; it wins where the two disagree.
+
 # Art finish and art debt
 
 Hand drawings are free, so every new look starts as one ([pilot.spec.md](pilot.spec.md)). Once the user approves the look, the drawing goes into levels. But an approved drawing is still **programmer art**: a sketch that gets the look about 30–40% of the way, waiting for its finish, a PixelLab generation prompted from it ([pilot.spec.md](pilot.spec.md), Finishing). If nothing records that, approving the look and finishing the art become the same step, the finishing generation sits under "out of scope" with no owner, and the game ships with placeholder art that passes every style test (it was drawn to follow the same rules).

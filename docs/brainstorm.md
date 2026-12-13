@@ -1,3 +1,5 @@
+> **Template base file:** installed from the template in a game (git-ignored, replaced on every sync), never edited there. This game's additions and overrides go in `brainstorm.game.md` next to it: read that too if it exists; it wins where the two disagree.
+
 # Brainstorms (`*.brainstorm.md`)
 
 A **brainstorm** is the record of thinking that comes *before* a spec: what we looked at, what we considered, what the user decided, and what we plan to make. It sits next to the spec it feeds (`levels/harbour/harbour.brainstorm.md` next to `harbour.spec.md`). The spec stays the contract: what is built and tested. The brainstorm keeps the why: the sources, the options we dropped, and the plan for making the art.

@@ -1,15 +1,37 @@
+> **Template base file:** installed from the template in a game (git-ignored, replaced on every sync), never edited there. This game's additions and overrides go in `template-sync.game.md` next to it: read that too if it exists; it wins where the two disagree.
+
 # Keeping a game up to date with the template
 
 A game is made from this template with "Use this template" (or `gh repo create --template`). That gives the game a fresh history with no link back, so `git merge` can't bring in template fixes. Instead the template publishes **releases** (git tags `X.Y.Z` or `vX.Y.Z`; the tools accept both, with GitHub release pages and [CHANGELOG.md](../CHANGELOG.md)), and each game pulls them with `tools/template_sync`, which merges file by file.
 
-## Engine and content
+## Engine, base and content
 
-The template ships two kinds of files, and a game treats them differently:
+The template ships three kinds of files, and a game treats them differently:
 
 | | What | In a game |
 |---|---|---|
 | **Engine** | The tools: `tools/*` (Python in `tools/py/`, the launchers, the mock-up scene) and the test runner (`tests/run_tests*`, `tests/test_case.gd`). The patterns are `engine` in `template.json`. | **Installed, not committed.** `install_tools.py` writes them at the release pinned in `template.lock.json` and lists them in a managed block of `.gitignore`, like packages pinned by a lock file. Never edited in the game: a fix goes upstream into the template, and a game extends the engine with files of its own (`tools/gen_<level>.py`, its own tools), which it commits. |
-| **Content** | CLAUDE.md, docs, skills, specs, runtime scripts (`characters/anim_dir.gd`, `art/art_finish.gd`…), the feature tests, `.githooks/`, `install_tools.py` | **Committed, merged on sync.** Games customise these (CLAUDE.md, the art specs), Godot needs the runtime scripts to build, and Claude reads the docs and skills, so they live in the game and syncs three-way merge them. |
+| **Base** | The template's markdown: `CLAUDE.md`, `CHANGELOG.md`, `docs/*.md`, the skills (`.claude/skills/*`), the specs (`docs/*.spec.md`, `characters/style/style.spec.md`…). The patterns are `base` in `template.json` (`*.md`, less `exclude`). | **Installed, not committed**, exactly like the engine: same `.gitignore` block, never edited in the game, and a sync installs the new release's copy instead of merging. The game extends each one with its own file next to it (below), so there is never anything to reconcile. Claude reads them from disk; search tools that honour `.gitignore` skip them, so open them by path (`CLAUDE.md` links them all). |
+| **Content** | Runtime scripts (`characters/anim_dir.gd`, `art/art_finish.gd`…), the feature tests, `.githooks/`, `install_tools.py` | **Committed, merged on sync.** Godot needs the runtime scripts to build and games may tune the tests, so syncs three-way merge them. |
+
+### Extending a base file: `<name>.game.md`
+
+A game never edits a base file. To add to it or change what it says, the game writes its own file **next to it, with `.game` before the extension**:
+
+| Base file (the template's) | The game's extension |
+|---|---|
+| `CLAUDE.md` | `CLAUDE.game.md` (imported at the end of `CLAUDE.md`, so Claude always loads it) |
+| `docs/art-style.spec.md` | `docs/art-style.game.spec.md` |
+| `characters/style/style.spec.md` | `characters/style/style.game.spec.md` |
+| `docs/asset-pipeline.md` | `docs/asset-pipeline.game.md` |
+| `.claude/skills/props-pipeline/SKILL.md` | `.claude/skills/props-pipeline/SKILL.game.md` |
+
+- Every base file starts with a line saying so and naming its extension; `CLAUDE.md` tells Claude to read a base file's extension whenever it reads the base, and that **the extension wins** where they disagree.
+- An extension holds only the game's part: its additions, and its overrides stated as such ("Replaces the Canvas row: 64x64", "Replaces FR-2"). It doesn't copy the base, so the template's later improvements to the rest of the file arrive untouched.
+- A `.game.spec.md` is a spec of its own (frontmatter, FR/TC ids that don't clash with the base's, e.g. `FR-G1`, `TC-STG1`), so its test cases are tagged and covered like any other.
+- Extensions, `CLAUDE.game.md` and the game-owned starters (`docs/game.md`, `docs/house-style.md`, `art/palette.json`) are in `exclude` (`*.game.md`, `*.game.spec.md`): no sync touches them.
+- Game-specific skills and docs that extend nothing are simply the game's own files (`.claude/skills/<game skill>/`, `docs/<topic>.md`).
+- An edited engine or base file stops the next install or sync (`-Force` overwrites), naming the extension a markdown edit belongs in. `python3 install_tools.py -Check` lists edited installed files and the game's extensions, and warns about extensions whose base file no longer exists (the template renamed or removed it: the CHANGELOG says where it went).
 
 **After cloning a game:** `python3 install_tools.py` (Windows: `python install_tools.py`) installs the engine and sets up `.venv`, the tools' Python environment with the packages in `tools/requirements.txt` (git-ignored; the launchers also set it up on first use, and update it when the list changes); the pre-commit hook installs the engine too when it is missing. It needs the template repo once, to fetch the pinned release. `-WhatIf` shows what it would do; engine files edited by hand stop it unless `-Force`.
 
@@ -26,8 +48,8 @@ flowchart LR
 
 | File | Where | What |
 |---|---|---|
-| `template.json` | template (synced to games) | The template's git URL and branch, `engine`: the tools, installed into games and git-ignored there, and `exclude`: game-owned files that are never synced (`README.md`, `project.godot`, `art/palette.json`, `art/pixellab_project.json`, `docs/house-style.md`, the asset manifests, `docs/game.md`…). Every other file the template tracks is template-owned content. |
-| `install_tools.py` | template (synced) | Installs the engine at the locked release (standalone: Python and git only, so it works on a fresh clone). |
+| `template.json` | template (synced to games) | The template's git URL and branch, `engine` (the tools) and `base` (the markdown): installed into games and git-ignored there, and `exclude`: game-owned files that are never synced (`README.md`, `project.godot`, `art/palette.json`, `art/pixellab_project.json`, `docs/house-style.md`, the asset manifests, `docs/game.md`…). Every other file the template tracks is template-owned content. |
+| `install_tools.py` | template (synced) | Installs the engine and base files at the locked release (standalone: Python and git only, so it works on a fresh clone). |
 | `template.lock.json` | each game (committed) | The template commit the game last synced to (`commit`, `version`), the repo, the date, and `skip`: the game's own list of paths (wildcards allowed) never to sync, for files it has taken over for good. |
 | `CHANGELOG.md` | template (synced) | What each release changed, and under **Action** what a game must do after syncing. |
 | `tools/template_sync` | engine (installed) | Adopt, check and sync. |
@@ -43,7 +65,7 @@ flowchart LR
 ./tools/template_sync -Ref main         # or the template's main branch, between releases
 ```
 
-The tree must be clean first (commit or stash; `-Force` overrides), so the sync is a diff of its own. The engine is installed from the new release (engine files the game had committed are staged as removed from git and stay on disk, ignored). Then, per content file:
+The tree must be clean first (commit or stash; `-Force` overrides), so the sync is a diff of its own. The engine is installed from the new release (engine files the game had committed are staged as removed from git and stay on disk, ignored). Base files are installed the same way; if the game edited an installed file, the sync stops before writing anything and names the `.game` file each markdown edit belongs in (move the edit there, then sync with `-Force`). Then, per content file:
 
 | Your copy | Result |
 |---|---|
@@ -78,7 +100,11 @@ The setup skill adopts a new game right after setup and runs `install_tools.py`,
 
 ### Taking a file over
 
-When a game rewrites a template file completely (a different art style spec, say), add it to `skip` in `template.lock.json` so syncs stop merging into it. Its future template changes are then yours to port by hand; the CHANGELOG says when that matters.
+A base file is never taken over or skipped: write its `.game` extension instead, even when it replaces most of the base (a different character style, say), and the template's fixes to the rest still arrive. `skip` in `template.lock.json` is for content files (code, tests) a game has rewritten completely: syncs stop merging into them, and their future template changes are yours to port by hand; the CHANGELOG says when that matters.
+
+### Moving to base files (the first sync to 2.0.0)
+
+Before 2.0.0 the markdown was content, committed and merged on sync, and games edited it. The first sync to 2.0.0 or later stops on every markdown file the game edited. For each one: diff it against the template version it came from (`git diff refs/template/tags/<locked version> HEAD -- <file>` after a `-Check`, which fetches the template), and write the game's part (its additions and overrides, not the template's text) into the extension the sync names. Resolve any leftover `<<<<<<<` markers from earlier syncs on the way (they are the reason for this change). `CLAUDE.md` becomes the template's: the game's title, pitch and rules go to `CLAUDE.game.md`. Then sync with `-Force`: it installs the template's markdown over the edited copies, takes them out of git (staged as removed, git-ignored) and the game's versions stay in its history.
 
 ## In the template: releasing
 
@@ -93,6 +119,7 @@ Versioning: **major** when games must change their own files to keep working (a 
 
 Rules for template changes that sync well:
 
-- Keep game-specific content out of template-owned files; put it in `docs/game.md` and the excluded files.
-- When a template file must be customised per game (CLAUDE.md, the art specs), keep the customisable part in a clearly marked section, so merges touch different lines.
+- Keep game-specific content out of template files; put it in `docs/game.md`, the excluded files and the `.game` extensions.
+- A base file states the rules every game shares and points at where a game's choice lives (`art/palette.json`, `docs/house-style.md`, its `.game` extension). Never write one game's look, sizes or cast into it.
+- Renaming or removing a base file orphans games' extensions: say in the CHANGELOG **Action** where they move.
 - A new game-owned file goes into `exclude` in `template.json` in the same release that adds it.
