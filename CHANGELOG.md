@@ -4,6 +4,8 @@ Template releases, newest first. Games made from the template update with `./too
 
 ## Unreleased
 
+## v2.0.0 (2026-12-13)
+
 - **The template's markdown is never merged again: base files and `.game` extensions.** Every sync so far stopped on the docs, skills and specs games had customised (CLAUDE.md, `docs/art-style.spec.md`, `characters/style/style.spec.md`…), and conflict markers ended up committed. Now the template's markdown is **base** (`"base": ["*.md"]` in `template.json`, less `exclude`) and is installed into games exactly like the engine: `install_tools.py` writes it at the pinned release, git-ignored, never committed and never edited there, so `template_sync` installs the new copy and never merges it. A markdown file the game edited stops the install or sync before anything is written, naming where the edit belongs (`-Force` overwrites). A game extends any base file with its own file next to it, `.game` before the extension: `docs/art-style.spec.md` → `docs/art-style.game.spec.md`, `.claude/skills/<skill>/SKILL.md` → `SKILL.game.md`, `CLAUDE.md` → `CLAUDE.game.md`. The extension holds only the game's additions and its overrides (stated as such); where the two disagree, the extension wins. `*.game.md` and `*.game.spec.md` are in `exclude`. [docs/template-sync.md](docs/template-sync.md)
   - `CLAUDE.md` is the template's base instructions, with a new section on base files and extensions, and ends by importing `@CLAUDE.game.md`, the game's own instructions (title, pitch, rules; new game-owned starter, written by `setup-project`).
   - Every base doc, spec and skill starts with a "Template base file" line naming its extension, so Claude reads both wherever it starts.
