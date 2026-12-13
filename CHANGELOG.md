@@ -4,6 +4,8 @@ Template releases, newest first. Games made from the template update with `./too
 
 ## Unreleased
 
+## 1.5.2 (2026-12-12)
+
 - **Every PixelLab asset belongs to its game.** Games sharing one PixelLab account kept their assets in one unlabeled library. Now each game has a PixelLab identity, `art/pixellab_project.json` (`name`, `folder_id`, `tag`: game-owned, in `template.json` `exclude`, written by the `setup-project` skill, which creates the folder or reuses one with the game's name). Right after any PixelLab call that makes a stored asset, the skills file it in the folder (`add_to_project`) and tag characters and objects `[<game tag>, "pilot"]`, retagged `in-game` when recorded in a manifest and `unused` when replaced or dropped; never deleted. [docs/pixellab-project.spec.md](docs/pixellab-project.spec.md); `CLAUDE.md`, `README.md`, `docs/asset-pipeline.md` (rule 9), `docs/animation-pipeline.md` and the `setup-project`, `animation-pipeline`, `props-pipeline` and `brainstorm` skills follow it.
   - `fetch_character -Id` and `fetch_pixellab -Id` write `"project": "<game tag>"` on the entries they record (and warn when the game has no identity).
   - New `./tools/check_pixellab_project`: checks the identity and that every manifest entry carries the game's tag. Offline: the tools download without an API key and can't see PixelLab folders or tags, so the filing and tagging are MCP calls; `-List` prints them for every asset the manifests use, `-Fix` writes the tag on the entries. `tests/test_pixellab_project.gd` (`art/pixellab_project.gd`) checks the same once a game has an identity. Not in the pre-commit hook.
