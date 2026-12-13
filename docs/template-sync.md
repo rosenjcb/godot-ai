@@ -26,7 +26,7 @@ flowchart LR
 
 | File | Where | What |
 |---|---|---|
-| `template.json` | template (synced to games) | The template's git URL and branch, `engine`: the tools, installed into games and git-ignored there, and `exclude`: game-owned files that are never synced (`README.md`, `project.godot`, `art/palette.json`, `art/pixellab_project.json`, the asset manifests, `docs/game.md`…). Every other file the template tracks is template-owned content. |
+| `template.json` | template (synced to games) | The template's git URL and branch, `engine`: the tools, installed into games and git-ignored there, and `exclude`: game-owned files that are never synced (`README.md`, `project.godot`, `art/palette.json`, `art/pixellab_project.json`, `docs/house-style.md`, the asset manifests, `docs/game.md`…). Every other file the template tracks is template-owned content. |
 | `install_tools.py` | template (synced) | Installs the engine at the locked release (standalone: Python and git only, so it works on a fresh clone). |
 | `template.lock.json` | each game (committed) | The template commit the game last synced to (`commit`, `version`), the repo, the date, and `skip`: the game's own list of paths (wildcards allowed) never to sync, for files it has taken over for good. |
 | `CHANGELOG.md` | template (synced) | What each release changed, and under **Action** what a game must do after syncing. |

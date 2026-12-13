@@ -3,7 +3,6 @@ extends TestCase
 ## Checked over every character in anims/pixellab.json: an empty project passes, each new one is checked.
 
 const MANIFEST := "res://anims/pixellab.json"
-const STYLES := ["blocky", "legacy"]
 
 
 func _manifest() -> Dictionary:

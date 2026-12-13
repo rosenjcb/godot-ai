@@ -9,7 +9,7 @@ props/pixellab.json ──fetch_pixellab──►  props/<category>/<name>.png  
 ```
 
 ```powershell
-./tools/fetch_pixellab -Key props/crate -Id <uuid> -Prompt "wooden crate of apples" -Style blocky   # add a frame (creates the group)
+./tools/fetch_pixellab -Key props/crate -Id <uuid> -Prompt "wooden crate of apples" -Style <house style>   # add a frame (creates the group)
 ./tools/fetch_pixellab -Remove props/bad_group                                                     # drop a group everywhere
 ./tools/fetch_pixellab -Rebuild buildings/storefront                                               # re-pack a group in order (replace frames in place)
 ./tools/fetch_pixellab                                                                             # rebuild everything in the manifest

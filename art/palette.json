@@ -1,6 +1,8 @@
 {
-  "_comment": "Master palette for every asset (docs/art-style.spec.md). A starter set: replace or extend it during project setup. Add a colour only deliberately, with a name, and reuse the names in recipes. Tones of one material go base / _l (top face, lighter) / _d (shadow).",
-  "style": "blocky",
+  "_comment": "Master palette and house style (docs/art-style.spec.md). Game-owned. A starter: project setup replaces style, style_prompt and character_prompt with the chosen look (.claude/skills/setup-project/styles.md) and replaces or extends the colours. style_prompt ends every PixelLab prop, tile and finishing prompt, word for word; character_prompt goes in every character prompt. Add a colour only deliberately, with a name, and reuse the names in recipes. Tones of one material go base / _l (top face, lighter) / _d (shadow).",
+  "style": "starter",
+  "style_prompt": "flat colours, 1 px dark outline, game prop, no background",
+  "character_prompt": "flat colours, 1 px dark outline",
   "view": "low top-down",
   "colors": {
     "ink": "#14110e",

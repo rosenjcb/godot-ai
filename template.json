@@ -19,6 +19,7 @@
     "export_presets.cfg",
     "art/palette.json",
     "art/pixellab_project.json",
+    "docs/house-style.md",
     "props/pixellab.json",
     "props/catalog.json",
     "props/collision.json",

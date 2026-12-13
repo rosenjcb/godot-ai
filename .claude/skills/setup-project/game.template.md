@@ -35,7 +35,7 @@
 
 ## Art direction
 
-- House style: <blocky (default) / ...>, rules in docs/art-style.spec.md
+- House style: <style id from .claude/skills/setup-project/styles.md, or our own>: <what it looks like, in a line>. Rules in docs/house-style.md, prompt words in art/palette.json (style_prompt, character_prompt); shared rules in docs/art-style.spec.md
 - Palette mood: <...>, colours in art/palette.json
 - Characters: characters/style/style.spec.md
 

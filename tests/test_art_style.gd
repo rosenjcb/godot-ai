@@ -56,6 +56,14 @@ func test_palette() -> void:
 		check(re.search(String(p[k])) != null, "%s = %s" % [k, p[k]])
 
 
+## [TC-AS7T] Given art/palette.json, when read, then style_prompt and character_prompt are non-blank strings
+func test_style_prompts() -> void:
+	var d = _json(PALETTE)
+	for key in ["style_prompt", "character_prompt"]:
+		var v = d.get(key) if d is Dictionary else null
+		check(v is String and String(v).strip_edges() != "", "art/palette.json has a non-empty %s (the game's style words for PixelLab prompts, docs/art-style.spec.md)" % key)
+
+
 ## [TC-AS2S] Given props/pixellab.json, when every entry is read, then its style is the house style
 func test_style_values() -> void:
 	var m: Dictionary = _json(MANIFEST)

@@ -68,7 +68,8 @@ flowchart LR
 | `anims/pixellab.json` | yes | `<folder>` → `{id, used_by, offset_y, rename, style, view, size?, body?, project}`. |
 | `art/pixellab_project.json` | yes (game-owned) | The game's PixelLab `name`, `folder_id` and `tag`, written at setup ([pixellab-project.spec.md](pixellab-project.spec.md)). The template has none. |
 | `anims/<folder>/` | yes, generated | `rotations/`, `animations/<Anim>/<dir>/frame_NNN.png`, `metadata.json`, `sprite_frames.tres`. |
-| `art/palette.json` | yes | The master palette, plus the house `style` id and PixelLab `view` ([art-style.spec.md](art-style.spec.md)). |
+| `art/palette.json` | yes (game-owned) | The master palette, plus the house `style` id, `style_prompt` (the end of every prop, tile and finishing prompt), `character_prompt` (in every character prompt) and the PixelLab `view` ([art-style.spec.md](art-style.spec.md)). |
+| `docs/house-style.md` | yes (game-owned) | The game's look: shape, detail and tone rules for props and characters, written at setup from a preset in `.claude/skills/setup-project/styles.md`. The template has none. |
 | `art/pixellab_prices.json` | yes | Detail-pass prices by image size, from `get_pro_flash_capabilities` ([art-finish.spec.md](art-finish.spec.md)). |
 | `mockups/` | yes | Mock-up layouts (`<name>.json`) and their renders (`<name>.png`). Godot ignores the folder. |
 | `.cache/pixellab/` | no | Download cache. Safe to delete; fetches download again. |
@@ -101,7 +102,7 @@ Every tool is `tools/py/<name>.py`, started by `./tools/<name>` (bash launcher o
 | Asset | PixelLab tool | Settings that worked | Cost | Then |
 |---|---|---|---|---|
 | Pilot (the look, for approval) | `pixelart_workbench draw` | A quick recipe of rects at in-game size, palette colours: size, silhouette, where the parts go ([pilot.spec.md](pilot.spec.md)) | 0 | `fetch_pixellab -Kind file ... -Stage pilot` |
-| Finished prop, from the approved pilot | `create_image_pro_flash` | Canvas = the pilot's; `palette` = its `art/palette.json` hexes; `style_image` = a finished asset of the game (never the pilot); a prompt naming the camera, shape and every defining part and where it sits, then the house style; seeds 1–3 ([pilot.spec.md](pilot.spec.md), Finishing) | 5 up to 96 px, 6 up to 208, 9 up to 256, per seed | the user picks; ground-align on the pilot's canvas; `fetch_pixellab -Finish cat/name -Frame N -SourceJob <job id> -Url <png>` |
+| Finished prop, from the approved pilot | `create_image_pro_flash` | Canvas = the pilot's; `palette` = its `art/palette.json` hexes; `style_image` = a finished asset of the game (never the pilot); a prompt naming the camera, shape and every defining part and where it sits, then `style_prompt` from `art/palette.json`; seeds 1–3 ([pilot.spec.md](pilot.spec.md), Finishing) | 5 up to 96 px, 6 up to 208, 9 up to 256, per seed | the user picks; ground-align on the pilot's canvas; `fetch_pixellab -Finish cat/name -Frame N -SourceJob <job id> -Url <png>` |
 | Detail pass (fixes on a generated image; not a finish for a drawing) | `edit_image_pro_flash` | Palette correction on, prompt naming the details (seams, grain, rivets) | 5–9 per piece up to 256 px (`./tools/art_debt -Price WxH`) | `./tools/detail_pass apply <drawing> -Pass <result>`, then `fetch_pixellab -Finish cat/name -Frame N -DetailJob <job id> -Url <detailed png>` |
 | (after every generation) | `add_to_project` + `update_character_tags` / `update_object_tags` | The game's `folder_id`; tags `[<game tag>, "pilot"]` plus the asset's others (rule 9) | 0 | `in-game` once recorded, `unused` when replaced |
 | Prop, facade, street furniture | `create_map_object` | `view` = the project view, facing the camera straight on or sideways (say "seen from the front, facing the viewer straight on"; never diagonal), 64 px for small props, 96–128 for carts, lamps and trees, 192 for shopfronts | 1 each | `fetch_pixellab -Key cat/name -Id <id> -Prompt "..."` |
@@ -146,7 +147,7 @@ A bad group: `./tools/fetch_pixellab -Remove category/name`. Grep `levels/` and 
    animate_character(character_id=<id>, mode="pixminimax", frame_count=8, keep_first_frame=false,
        animation_name="run", directions=["south"],
        action_description="a fast looping run cycle, body leaning forward, ... the other arm keeps holding the umbrella against his side in every frame",
-       subject_description="<a short summary of the character plus the style suffix, see style.spec.md>")
+       subject_description="<who>, <key clothes>, <character_prompt from art/palette.json>, see style.spec.md")
    ```
 2. **Inspect** for free: `pixelart_workbench(argv=["inspect", "character:<id>:south:<group id>"])`.
 3. **Add the other 7 directions to the same group**: the same call plus `animation_group_id=<group>` and the 7 remaining `directions`. It costs 7.
@@ -208,6 +209,6 @@ A download that is still generating answers 423 (characters) or returns a non-PN
 - **Very wide or flat subjects** (a rooftop, a café table) come back mostly empty. Check every result and `-Remove` the bad ones.
 - **Facades come out angled** unless described as a "flat front wall facing the viewer".
 - **Standalone tiles never match a tileset's edges.** Paint details onto a tileset tile instead (`props/_source/`).
-- **A text prompt alone can't hold a house style; a pinned one can.** Pass `palette` (the `art/palette.json` hexes), a `style_image` (a finished asset of the game) and a prompt that names every part. A hand drawing sketches the look but gets only 30–40% of the way: generate the finish from it ([pilot.spec.md](pilot.spec.md), Finishing) instead of polishing it or detail-passing it. Characters are still rotated and animated from their hand-drawn front view ([art-style.spec.md](art-style.spec.md) rule 8).
+- **A text prompt alone can't hold a house style; a pinned one can.** Pass `palette` (the `art/palette.json` hexes), a `style_image` (a finished asset of the game) and a prompt that names every part. A hand drawing sketches the look but gets only 30–40% of the way: generate the finish from it ([pilot.spec.md](pilot.spec.md), Finishing) instead of polishing it or detail-passing it. Characters are still rotated and animated from their hand-drawn front view ([art-style.spec.md](art-style.spec.md) rule 7).
 - **Windows and macOS paths ignore case:** `import_character` handles case-only renames (`run` → `Run`) with a temporary name. Don't "fix" that.
 - **Python 3.8+, git and Godot are all the tools need, on any OS.** Python packages are listed in `tools/requirements.txt` (Pillow for images; `tools/py/_png.py` wraps crop, draw, opaque bounds, pixel hash and a pixel font) and installed by the launchers into the project's `.venv` (git-ignored) on first use and whenever the list changes; `GODOT_AI_NO_VENV=1` uses your own Python instead. No ImageMagick or ffmpeg. The `.ps1` and bash launchers only start the Python script, so a fix goes in `tools/py/`, once. On Windows, a `python` that opens the Microsoft Store is the Store alias: install Python (`winget install Python.Python.3.12`) or set `$env:PYTHON`.

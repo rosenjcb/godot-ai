@@ -1,20 +1,18 @@
 ---
 type: Spec
-title: "Spec: Character art style (blocky cut-out)"
-description: The flat cut-out, square-head style of every character, and exactly how to make one with PixelLab
+title: "Spec: Character art style"
+description: How every character is drawn in the game's house style, and exactly how to make one with PixelLab (hand-drawn front view, rotation, review, animations)
 sources: [../../anims/pixellab.json]
 tests: [../../tests/test_style.gd]
 tags: [art, style, pixellab, characters]
-timestamp: 2026-12-09T00:00:00Z
+timestamp: 2026-12-12T00:00:00Z
 ---
 
-# Character art style (blocky cut-out)
+# Character art style
 
-> **Template default**, the character side of the house style in [art-style.spec.md](../../docs/art-style.spec.md). The method (hand-drawn front view → PixelLab rotation → user review → animations) works for any style; the shape rules below are the blocky default. Change them during setup if the game wants another look, and keep the method.
+The character side of the house style in [art-style.spec.md](../../docs/art-style.spec.md). Every character, the player included, uses one style: **the game's**. Its proportions and shapes (head, face, hair, body, detail) are in the game-owned [docs/house-style.md](../../docs/house-style.md) ("Characters"), and its prompt words in `"character_prompt"` in `art/palette.json`, both chosen at setup from the presets in [.claude/skills/setup-project/styles.md](../../.claude/skills/setup-project/styles.md). This spec is the method, which works for any style: hand-drawn front view → PixelLab rotation → user review → animations.
 
-Every character, the player included, uses one style: a flat cut-out cartoon look built from rectangles. Heads are square blocks as wide as the shoulders, bodies and limbs are rectangles, colours are flat, and everything has a thin black outline.
-
-**PixelLab can't make a distinctive style from text.** Describing it in a prompt gives rounded, ordinary pixel-art people, whatever the wording or mode (tested with v3, Pro Flash, and standard mode with a 2x head; all failed). The style comes from a **front view drawn by hand out of exact rectangles** with `pixelart_workbench draw` (free). PixelLab then only rotates and animates that drawing, and it keeps the shapes.
+**PixelLab can't make a distinctive style from text.** Describing it in a prompt gives ordinary pixel-art people, whatever the wording or mode (tested with v3, Pro Flash, and standard mode with a 2x head; all failed). The style comes from a **front view drawn by hand with exact shapes** with `pixelart_workbench draw` (free). PixelLab then only rotates and animates that drawing, and it keeps the shapes; `character_prompt` in every prompt keeps the frames from drifting.
 
 ```mermaid
 flowchart TD
@@ -35,7 +33,7 @@ flowchart TD
 - Boss: A character with `"size": "boss"` in `anims/pixellab.json`: drawn on the largest canvas PixelLab takes (256x256), about 2.3x the cast.
 - Quadruped: A character with `"body": "quadruped"`: an animal, shorter than a person.
 - Base pose: The 8 rotations `create_character` makes from the front drawing, before any animation.
-- Style suffix: The phrase used in every PixelLab description for a character: "flat cut-out cartoon <who> with a square block head, <key clothes>, flat colours and thin black outlines".
+- Character prompt: `"character_prompt"` in `art/palette.json`, the game's style words for characters. Every PixelLab description of a character is "<who>, <key clothes and features>, <character_prompt>", word for word; never style words of your own or from another game.
 
 ## Style rules (for the front drawing)
 
@@ -43,12 +41,8 @@ flowchart TD
 |---|---|
 | Canvas | 128x128. The extra room lets dives, falls and throws fit in the animations. A boss uses 256x256 (PixelLab's cap) with every measurement here scaled by about 2.3. |
 | Figure | About 105-110 px tall: top of hat/hair near y = 10-16, soles at y = 121. A boss is about 240-250 px tall (soles near y = 252). |
-| Head | A square block, about 42 px wide and 38 px tall (x 43-84, y 26-63), as wide as the shoulders. Ears are small rectangles on the sides. |
-| Face | Eyes: white rectangles with a 3x3 or 3x4 black pupil. Eyebrows: 2 px thick bars. Nose: a 3-point line in a darker skin tone. Mouth: one straight 1 px line (a smile bends up 1 px at the ends). Glasses, mustaches and stubble are flat rectangles. |
-| Hair and hats | Flat blocks or a jagged polygon on top of the head. Hats are rectangles wider than the head (a brim plus a crown). |
-| Body | Torso: one rectangle (about x 40-87, y 62-97). Arms: rectangles hanging straight at the sides, with square "mitten" hands. Legs: two short rectangles; shoes are wide flat rectangles. Stubby proportions: the head is about a third of the figure. |
-| Colour | Flat fills: no gradients or dithering; at most a lighter and a darker tone per material. About 10-20 colours per character, from `art/palette.json` where they fit. Every shape has a 1 px outline in near-black. On black clothes, use a dark grey fill so the outline still reads. |
-| Details | Small detail in simple 1 px lines and 2-4 px marks, in a darker tone of the skin or cloth: wrinkles and crow's feet on older faces, laugh lines, beard and hair strands, collar and pocket seams, folds at elbows and knees, buttons, patterns, a chain. The head stays a square block; detail lives inside it. |
+| Shapes | Head, face, hair and hats, body and detail as the game's [house-style.md](../../docs/house-style.md) says ("Characters"). Measure from the cast's existing recipes once there are some, so the cast matches. |
+| Colour | Colours from `art/palette.json` where they fit, in the house style's tones; no gradients or dithering. About 10-20 colours per character. Every shape has a 1 px outline in `ink`. On black clothes, use a dark grey fill so the outline still reads. |
 | Top faces (3/4 view) | The camera looks down a little ([perspective.spec.md](../../docs/perspective.spec.md)), so horizontal surfaces show as a lighter strip, about 20% toward white: the crown of a hat (a 6 px band above its front) and the back of its brim (a wider rectangle behind the crown), the top of the hair, the shoulders (rows 63-67 of torso and arms) and the shoe tops (2-3 rows). Draw them as their own named nodes in the recipe (`hattop`, `brimtop`, `jackettop`, `shoetop`). |
 
 ## How to make a character
@@ -60,7 +54,7 @@ flowchart TD
    create_character(mode="v3", view=<project view>,
      reference_image_url="https://api.pixellab.ai/mcp/pixel-tools/<drawing id>/assets/south/full.png",
      name="<Name>",
-     description="flat cut-out cartoon <who> with a perfectly square block head, rectangular body and limbs, flat solid colours, thin black outlines; <clothes and features>")
+     description="<who>, <clothes and features>, <character_prompt>")
    ```
    Look at all 8 rotations (`pixelart_workbench join character:<id>:<dir> ... --as sheet --columns 8`). Back views come out roughest; that's fine.
 4. **Review the base pose (the user's gate).** Show the user the 8 rotations as one sheet (send it as a file) and **stop**: generate no animation until they approve it. A rotation is cheap next to its animations (a 4-animation set is 32 generations), and animations inherit every flaw of the pose. If it's wrong, fix the front drawing (free) and rotate again. The user may waive this step ("skip the review", "just make it all"), for one character or for good; then go straight on.
@@ -69,9 +63,9 @@ flowchart TD
    animate_character(character_id, mode="pixminimax", frame_count=8, keep_first_frame=false,
      animation_name="<name>", directions=["east"],
      action_description="<the movement only>",
-     subject_description="<the style suffix>")
+     subject_description="<who>, <key clothes>, <character_prompt>")
    ```
-   Always put the style suffix in `subject_description`, or frames drift back to rounded shapes.
+   Always put `character_prompt` in `subject_description`, or frames drift back to ordinary pixel-art shapes.
 6. **Pull it in:** `./tools/fetch_character -Id <id> -Folder <Folder> -UsedBy <scene>`, set `"style"` (the house style) and `"view"` (the project view) on the entry, add the id to the scene's spec `resource_ids`, then import and run the tests.
 
 ## Prompts that worked

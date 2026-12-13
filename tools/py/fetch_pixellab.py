@@ -24,7 +24,7 @@ Usage:
   ./tools/fetch_pixellab -Rebuild buildings/storefront   # re-pack a group from the manifest in order (frames replaced in place)
   # a pilot (free hand drawing, docs/pilot.spec.md), then its promotion once the user approves it
   ./tools/fetch_pixellab -Key fixtures/stall -Id file-fixtures-stall -Kind file -Url props/_source/fixtures/stall.png -NoTrim \\
-      -Stage pilot -Style blocky -Recipe props/_source/fixtures/stall.recipe.json -Prompt "hand-drawn: market stall"
+      -Stage pilot -Style <house style> -Recipe props/_source/fixtures/stall.recipe.json -Prompt "hand-drawn: market stall"
   ./tools/fetch_pixellab -Promote fixtures/stall  # approved: stage pilot -> drawn (still programmer art; no re-pack)
   # finishing (docs/art-finish.spec.md): only a recorded PixelLab pass, or the user's explicit acceptance, makes art final
   ./tools/fetch_pixellab -Finish fixtures/stall -Frame 0 -DetailJob <job id> -Url props/_source/fixtures/stall.detail.png

@@ -90,7 +90,7 @@ The tools enforce the rest (not covered by Godot tests): `fetch_pixellab -Promot
 ## Out of Scope
 
 - Characters: they come from PixelLab (`anims/pixellab.json`); their missing animations are motion pilots.
-- How a finish is prompted ([pilot.spec.md](pilot.spec.md), Finishing) and what it must look like ([art-style.spec.md](art-style.spec.md) rule 8).
+- How a finish is prompted ([pilot.spec.md](pilot.spec.md), Finishing) and what it must look like ([art-style.spec.md](art-style.spec.md) rule 7, and the game's [house-style.md](house-style.md)).
 
 ### Functional Requirements
 
