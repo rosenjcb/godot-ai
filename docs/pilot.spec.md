@@ -1,16 +1,16 @@
 ---
 type: Spec
-title: "Spec: Pilot first (draw free, generate when approved)"
-description: New art starts as free hand drawings shown in an in-game mock-up; PixelLab generations are spent only after the user approves the look
+title: "Spec: Pilot first (sketch free, generate the finish when approved)"
+description: New art starts as free hand-drawn sketches shown in an in-game mock-up; once the user approves the look, the finished asset is a PixelLab generation prompted from the sketch
 sources: [../tools/py/fetch_pixellab.py, ../tools/py/mockup.py, ../tools/mockup_scene/mockup.gd, ../tools/mockup_scene/mockup_builder.gd, ../props/pixellab.json]
 tests: [../tests/test_pilot.gd]
 tags: [art, pipeline, pixellab, workflow]
 timestamp: 2026-12-10T00:00:00Z
 ---
 
-# Pilot first (draw free, generate when approved)
+# Pilot first (sketch free, generate the finish when approved)
 
-Generations cost money and are slow to redo; hand drawings with `pixelart_workbench draw` are free and exact. So every new look (a level's architecture, a new prop family, a new character) starts as a **pilot**: hand-drawn shapes, placed at scale 1 in an in-game **mock-up** next to the real characters. The user reviews the picture, we iterate for free, and only an approved pilot moves on to paid generations or into a level.
+Generations cost money and are slow to redo; hand drawings with `pixelart_workbench draw` are free and exact. So every new look (a level's architecture, a new prop family, a new character) starts as a **pilot**: hand-drawn shapes, placed at scale 1 in an in-game **mock-up** next to the real characters. The user reviews the picture, we iterate for free, and only an approved pilot moves on to paid generations or into a level. The pilot settles the look; it is not the finished art. The finish is a PixelLab generation prompted from it ([Finishing](#finishing-generate-from-the-pilot)).
 
 ```mermaid
 flowchart TD
@@ -20,7 +20,7 @@ flowchart TD
     V -- "feedback (free)" --> D
     V -- approved --> P["5. Promote<br/>fetch_pixellab -Promote<br/>stage drawn = art debt"]
     P --> B["6. Build<br/>tools/gen_level<br/>art_debt in the spec"]
-    P --> G["7. Finish (paid)<br/>detail pass, generation<br/>fetch_pixellab -Finish"]
+    P --> G["7. Finish (paid)<br/>generate from the pilot<br/>2-3 seeds, palette, style image<br/>fetch_pixellab -Finish -SourceJob"]
     G --> F["final<br/>debt paid"]
 ```
 
@@ -28,15 +28,27 @@ flowchart TD
 
 | Step | What | Cost | Tool |
 |---|---|---|---|
-| 1. Draw | Hand-draw each piece at its in-game size with `pixelart_workbench draw` (the house style, see [art-style.spec.md](art-style.spec.md); the fine detail can come later in a detail pass). Save the PNG and its `recipe.json` in `props/_source/<category>/`. Recipe scripts share their helpers (rects, lines, pixel grids, walls, a sign font) from `props/_source/recipe_kit.py`. Draw one object per recipe, never a whole scene ([asset-pipeline.md](asset-pipeline.md) rule 7); several objects can be rendered on one sheet and cut apart. For recipes made only of rects and grids, `recipe_kit.render()` draws the frames locally, pixel-identical to the workbench | free | workbench |
+| 1. Draw | Sketch each piece at its in-game size with `pixelart_workbench draw`: the size, silhouette, layout of the parts and palette colours ([art-style.spec.md](art-style.spec.md)). Keep it quick: a pilot gets about 30–40% of the way, and the finish is generated (step 7), so time spent polishing it is wasted. Save the PNG and its `recipe.json` in `props/_source/<category>/`. Recipe scripts share their helpers (rects, lines, pixel grids, walls, a sign font) from `props/_source/recipe_kit.py`. Draw one object per recipe, never a whole scene ([asset-pipeline.md](asset-pipeline.md) rule 7); several objects can be rendered on one sheet and cut apart. For recipes made only of rects and grids, `recipe_kit.render()` draws the frames locally, pixel-identical to the workbench | free | workbench |
 | 2. Record | `fetch_pixellab -Key <cat/name> -Id file-<cat>-<name> -Kind file -Url <png> -NoTrim -Stage pilot -Style <house style> -Recipe <recipe>` | free | fetch_pixellab |
 | 3. Mock up | Write `mockups/<name>.json` (floor, sprites, lines, characters, images) and run `./tools/mockup <name>`. It renders `mockups/<name>.png` through the game camera | free | mockup |
 | 4. Review | Send the PNG to the user. Apply feedback to the recipes or the layout and re-render, as often as needed | free | |
 | 5. Promote | On approval: `fetch_pixellab -Promote <cat/name>`. The entries become `drawn`: the look is approved, but it is still **programmer art**, and every spec that uses it lists it under `art_debt` ([art-finish.spec.md](art-finish.spec.md)). Approving the look is not finishing the art | free | fetch_pixellab |
 | 6. Build | Place promoted art in a level (`tools/gen_<level>.py`); the level's spec gets `art_debt: [props:<cat/name>, ...]` (the pre-commit hook says what to add). `./tools/art_debt` prices what is left | free | |
-| 7. Finish | Spend generations where hand drawing can't do the job: detail passes on the approved drawings, rotating and animating characters ([style.spec.md](../characters/style/style.spec.md)), or many variants from an approved reference. Record each with `fetch_pixellab -Finish <cat/name> -Frame N -DetailJob <job id> -Url <detailed png>`; a drawing the user decides to keep as it is gets `-Accept "<reason>"`. Quote the cost from `./tools/art_debt`, get the go-ahead (the 25+ batch rule applies), and don't leave the debt for "later" with no owner: it stays on the report until it is paid | paid | PixelLab |
+| 7. Finish | Generate the finished asset from the approved pilot, as [Finishing](#finishing-generate-from-the-pilot) below says (a prompt naming every part, the palette, a finished asset as the style image, 2–3 seeds, the user picks), and record it with `fetch_pixellab -Finish <cat/name> -Frame N -SourceJob <job id> -Url <png>`. Characters are rotated and animated from their drawing ([style.spec.md](../characters/style/style.spec.md)). A drawing the user decides to keep as it is gets `-Accept "<reason>"`. Quote the cost from `./tools/art_debt`, get the go-ahead (the 25+ batch rule applies), and don't leave the debt for "later" with no owner: it stays on the report until it is paid | paid | PixelLab |
 
 A mock-up is a throwaway composition: it never becomes the level. The level is built from promoted sheets with its real layout, collision and spawns. Mock-ups and the contact sheet tag drawn frames with an orange **D** and pilots with a magenta **P**, so programmer art is visible at a glance.
+
+## Finishing: generate from the pilot
+
+A pilot gets the look about **30–40% of the way**: the size, the silhouette, where the parts sit, the palette. That is all it is for. It is a sketch the user approves, not the art: don't polish it, and don't try to finish it with a detail pass (an edit of the drawing keeps its flatness and tends to smear the defining parts, such as latches, seams and lettering, into blobs). The finished asset is a **PixelLab generation prompted from the approved pilot**, and the work goes into that prompt:
+
+1. **Write the prompt part by part**, from the approved pilot and the brainstorm's observations: what the object is; the camera ("low top-down 3/4 view, front facing the viewer straight on", [perspective.spec.md](perspective.spec.md)); its shape and proportions ("wide and low rectangular box"); **every defining part and where it sits** ("a fold-flat handle on the lid, an aluminium strip along the seam, two butterfly latches near the left and right ends, ball corners"); materials and colours; then the house style ("blocky clean shapes, 1 px dark outline, flat shading, game prop, no background", [art-style.spec.md](art-style.spec.md)).
+2. **Pin the style.** `create_image_pro_flash` at the pilot's canvas size (sides in multiples of 4), with `palette` = the hex colours of `art/palette.json` the pilot uses, and `style_image` = a **finished** asset of the game that fits inside the canvas (a prop already `final`, or a character's south rotation). Never the pilot itself as the style image: it lends its flatness. The first finished assets become the anchors for the rest.
+3. **Make 2–3 variants** (seeds 1, 2, 3) in one batch. Price: by the longest side, 5 generations up to 96 px, 6 up to 208, 9 up to 256, per variant (`get_pro_flash_capabilities`, free). Ask the user before 25+.
+4. **Pick with the user.** Show the variants side by side with the pilot. Prefer the one that faces the camera straight on with a rectangle silhouette. If none is right, sharpen the prompt (name what is missing or wrong) and generate again; don't fix it by hand or with a detail pass.
+5. **Put it in.** Place the pick on the pilot's canvas so its bottom sits on the same ground row, save it as `props/_source/<category>/<name>.gen.png`, record it with `./tools/fetch_pixellab -Finish <cat/name> -Frame N -SourceJob <job id> -Url <png>` (same key and frame index, so every scene gets it), set the entry's `prompt` to the generation prompt, re-run the level generators that place it (collision is measured from the new art), and check it in a game screenshot.
+
+A detail pass (`edit_image_pro_flash`) is for fixing or adding one part of a generated image, or when the user asks for one. It is not the way to finish a drawing.
 
 ## Motion pilots (new moves before their animations)
 

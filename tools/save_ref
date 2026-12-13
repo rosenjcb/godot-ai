@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Save reference images (pasted screenshots, files) into a brainstorm's refs/ or the inbox art/refs/.
+# macOS/Linux launcher: the tool is tools/py/save_ref.py (Python 3.8+); options: ./tools/save_ref -Help
+. "$(dirname "$0")/lib.sh"; run_py save_ref "$@"

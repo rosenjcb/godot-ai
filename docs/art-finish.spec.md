@@ -10,14 +10,15 @@ timestamp: 2026-12-10T00:00:00Z
 
 # Art finish and art debt
 
-Hand drawings are free, so every new look starts as one ([pilot.spec.md](pilot.spec.md)). Once the user approves the look, the drawing goes into levels. But an approved drawing is still **programmer art**: rectangles in the right colours, waiting for their detail. If nothing records that, approving the look and finishing the art become the same step, the detail pass sits under "out of scope" with no owner, and the game ships with placeholder art that passes every style test (it was drawn to follow the same rules).
+Hand drawings are free, so every new look starts as one ([pilot.spec.md](pilot.spec.md)). Once the user approves the look, the drawing goes into levels. But an approved drawing is still **programmer art**: a sketch that gets the look about 30–40% of the way, waiting for its finish, a PixelLab generation prompted from it ([pilot.spec.md](pilot.spec.md), Finishing). If nothing records that, approving the look and finishing the art become the same step, the finishing generation sits under "out of scope" with no owner, and the game ships with placeholder art that passes every style test (it was drawn to follow the same rules).
 
 So the pipeline records the **finish** of every frame. Only a recorded PixelLab pass, or the user's explicit decision, makes art final. Unfinished art in the game is **art debt**: it has to be written down in the spec that uses it, it is priced in generations, it is tagged on every preview, and it blocks a release until it is paid or shipped on purpose.
 
 ```mermaid
 flowchart LR
     P["pilot<br/>hand drawing,<br/>awaiting approval"] -- "user approves<br/>fetch_pixellab -Promote" --> D["drawn<br/>approved programmer art<br/>= ART DEBT"]
-    D -- "detail pass on PixelLab<br/>-Finish -DetailJob" --> F["final: detailed"]
+    D -- "generated from the pilot<br/>-Finish -SourceJob" --> FG2["final: generated"]
+    D -. "detail pass (fixes, not the way to finish)<br/>-Finish -DetailJob" .-> F["final: detailed"]
     D -- "user keeps the drawing<br/>-Finish -Accept reason" --> A["final: accepted"]
     G["PixelLab object / tile<br/>map_object, object,<br/>-SourceJob"] --> FG["final: generated"]
 ```
@@ -40,7 +41,8 @@ A sheet is as finished as its least finished frame. A hand-made entry (`kind` `f
 |---|---|
 | Record a pilot | `./tools/fetch_pixellab -Key <cat/name> -Id file-<cat>-<name> -Kind file -Url <png> -NoTrim -Stage pilot -Style <style> -Recipe <recipe>` |
 | Approve it | `./tools/fetch_pixellab -Promote <cat/name>` (pilot → **drawn**, not final) |
-| Detail it | a PixelLab detail pass (`edit_image_pro_flash` on the drawing, or on objects cut out of it with `./tools/detail_pass cut`), `./tools/detail_pass apply` to put it back on the drawing, then `./tools/fetch_pixellab -Finish <cat/name> -Frame N -DetailJob <job id> -Url <detailed png>` (the frame is replaced in place, the group re-packed) |
+| Finish it | generate it from the approved pilot ([pilot.spec.md](pilot.spec.md), Finishing: a prompt naming every part, the palette, a finished asset as style image, 2–3 seeds, the user picks), place the pick on the pilot's canvas on the same ground row, then `./tools/fetch_pixellab -Finish <cat/name> -Frame N -SourceJob <job id> -Url <png>` (the frame is replaced in place, the group re-packed) |
+| Detail it (fixes only) | a PixelLab detail pass (`edit_image_pro_flash` on the drawing, or on objects cut out of it with `./tools/detail_pass cut`), `./tools/detail_pass apply` to put it back on the drawing, then `./tools/fetch_pixellab -Finish <cat/name> -Frame N -DetailJob <job id> -Url <detailed png>` (the frame is replaced in place, the group re-packed) |
 | Keep the drawing | only when the user says so: `./tools/fetch_pixellab -Finish <cat/name> [-Frame N] -Accept "<why, who, when>"` |
 | See the debt | `./tools/art_debt` (`-All` lists every sheet's finish) |
 | Price a size | `./tools/art_debt -Price 288x200` |
@@ -88,7 +90,7 @@ The tools enforce the rest (not covered by Godot tests): `fetch_pixellab -Promot
 ## Out of Scope
 
 - Characters: they come from PixelLab (`anims/pixellab.json`); their missing animations are motion pilots.
-- What a good detail pass looks like ([art-style.spec.md](art-style.spec.md) rule 8).
+- How a finish is prompted ([pilot.spec.md](pilot.spec.md), Finishing) and what it must look like ([art-style.spec.md](art-style.spec.md) rule 8).
 
 ### Functional Requirements
 

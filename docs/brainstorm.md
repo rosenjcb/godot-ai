@@ -48,7 +48,8 @@ Every item gets a short id, so the spec, the plan and the conversation can point
 
    - **Embed each image in its own Sources row**, in the *Where* column, with a relative path and a fixed width so a big photo doesn't blow up the table: `<img src="refs/s3_road.png" width="200">`. Small pixel-art references get a whole multiple of their size (a 64 px sprite at `width="192"`).
    - Images that live elsewhere in the repo (an approved pilot, a mock-up, a character's base pose) are embedded the same way by relative path (`<img src="../../mockups/shuk_pilot.png" width="200">`), never just linked.
-   - A source that isn't saved yet is written as code, not as an image (`` `refs/s9_gate.png` ``), with a **To do** note, so the page never shows a broken picture. Images pasted into a chat don't reach the disk, so the user saves them (or gives a path or URL to copy from); then it becomes an embed.
+   - **Images pasted into the chat are saved at once** with `./tools/save_ref <image> -Dest <brainstorm> -Slug <name>`: Claude Code keeps a pasted screenshot in a temp folder (its message shows `[Image: source: <path>]`) that is cleared later, so waiting loses it. The tool numbers the file after the brainstorm's sources, creates `refs/.gdignore`, skips duplicates and prints the Sources row. Images pasted before there is a brainstorm go to the inbox `art/refs/` (no `-Dest`) and are moved into the brainstorm's `refs/` with `-Move` when it is written.
+   - A source that isn't saved yet (a pasted image with no file to copy) is written as code, not as an image (`` `refs/s9_gate.png` ``), with a **To do** note, so the page never shows a broken picture; the user saves it or gives a path or URL, and then it becomes an embed.
    - Web images are copied into `refs/`, never embedded from their URL: web copies vanish.
    - With many images, a grid of thumbnails above the table is welcome as an overview, but the row embed is the one that counts.
 
@@ -84,16 +85,16 @@ The asset plan turns the ideas into a shopping list, and says what is free and w
 | Id | `A1`, `A2`… |
 | Asset | What it is, and its key in the manifest it will go into (`street/facade`, `vehicles/car`, a character name) |
 | Size | The canvas in px at scale 1, measured against what exists (a figure is about 110 px tall on a 128 px canvas) |
-| How | `reuse` (the default), `variant` (redraw an existing recipe as a new frame of the same group), `draw` (hand-drawn with `pixelart_workbench`, free), `detail` (a detail pass on a drawing), `generate` (PixelLab from text or a reference), `character` (the character pipeline) |
+| How | `reuse` (the default), `variant` (redraw an existing recipe as a new frame of the same group), `draw` (a hand-drawn pilot with `pixelart_workbench`, free: it settles size, silhouette, layout and palette for approval and gets about 30–40% of the way; every `draw` row is finished by a `generate`), `generate` (PixelLab: the finish of a drawn pilot, prompted from it, or a new thing with no pilot), `detail` (a detail pass to fix a generated image; never the finish of a drawing), `character` (the character pipeline) |
 | Cost | Generations, as a number, priced per frame from `./tools/art_debt -Price WxH` or `get_pro_flash_capabilities`, never guessed. Drawing is 0 |
 | Sources | The `S` ids it is drawn from |
 | Pass | Which build pass needs it (the first pass, later) |
 
-**Prompts.** For each `draw`, `detail`, `generate` or `character` row, the brief that will be used: for a drawing, the shapes, sizes, palette names and details to draw; for a PixelLab call, the exact tool, settings and prompt text. Prompts follow [art-style.spec.md](art-style.spec.md) and [perspective.spec.md](perspective.spec.md) and name the details seen in the sources.
+**Prompts.** For each `draw`, `detail`, `generate` or `character` row, the brief that will be used: for a pilot drawing, the shapes, sizes and palette names (a quick sketch); for its finishing generation, the exact tool, settings and prompt text, naming the camera, the shape and every defining part and where it sits, with the palette and the finished asset used as the style image ([pilot.spec.md](pilot.spec.md), Finishing). The prompt is where the effort goes. Prompts follow [art-style.spec.md](art-style.spec.md) and [perspective.spec.md](perspective.spec.md) and name the details seen in the sources.
 
-**Budget and order.** Total generations, split into batches. Any batch of 25 or more is marked as needing the user's go-ahead. Then the order of work: pilots first ([pilot.spec.md](pilot.spec.md)), then the mock-up, then approval, and only then promotion and generations.
+**Budget and order.** Total generations, split into batches. Any batch of 25 or more is marked as needing the user's go-ahead. Then the order of work: pilots first ([pilot.spec.md](pilot.spec.md)), then the mock-up, then approval, and only then promotion and the finishing generations (2–3 variants per asset, the user picks).
 
-**Art debt.** A `draw` row that ships without a detail pass is programmer art. The budget lists its detail pass as its own batch, priced, with the decision it needs: now, before release, or the user accepts the drawing as final. It is never parked under "out of scope": once placed, it is in the level spec's `art_debt` and on `./tools/art_debt` until it is paid ([art-finish.spec.md](art-finish.spec.md)).
+**Art debt.** A `draw` row is a pilot: programmer art until its finishing generation is done. The budget lists that generation (2–3 variants, priced per variant) as its own batch, with the decision it needs: now, before release, or the user accepts the drawing as final. It is never parked under "out of scope": once placed, it is in the level spec's `art_debt` and on `./tools/art_debt` until it is paid ([art-finish.spec.md](art-finish.spec.md)).
 
 ## Rules
 

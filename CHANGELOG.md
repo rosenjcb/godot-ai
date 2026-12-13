@@ -4,6 +4,11 @@ Template releases, newest first. Games made from the template update with `./too
 
 ## Unreleased
 
+## 1.5.1 (2026-12-12)
+
+- **Pilots are sketches; the finish is generated.** A hand-drawn pilot gets the look about 30–40% of the way (size, silhouette, where the parts sit, palette). Once the user approves it, the finished asset is a PixelLab generation prompted from it: `create_image_pro_flash` at the pilot's canvas, `palette` from `art/palette.json`, a finished asset as `style_image` (never the pilot), a prompt naming every defining part and where it sits, 2–3 variants for the user to pick, ground-aligned on the pilot's canvas and recorded with `fetch_pixellab -Finish -SourceJob -Url`. Detail passes on drawings are no longer the way to finish art (they keep the drawing's flatness and smear latches, seams and lettering into blobs); they are for fixing generated images. New section "Finishing" in `docs/pilot.spec.md`; `docs/art-style.spec.md` rule 8, `docs/art-finish.spec.md`, `docs/asset-pipeline.md`, `docs/brainstorm.md`, `CLAUDE.md`, `README.md` and the `brainstorm` and `props-pipeline` skills follow it. Brainstorm asset plans give every `draw` row a `generate` row for its finish.
+- **Pasted reference images are saved at once.** New `tools/save_ref` copies an image (a screenshot pasted into the chat, whose temp file Claude Code clears later, or any file) into a brainstorm's `refs/` as `s<N>_<slug>`, numbered after its sources, with `.gdignore`, skipping duplicates, and prints the Sources row; with no brainstorm yet it goes to the inbox `art/refs/`, and `-Move` takes it into a brainstorm later. `CLAUDE.md`, the `brainstorm` skill and `docs/brainstorm.md` tell Claude to save every pasted reference first thing, in any task.
+
 ## 1.5.0 (2026-12-11)
 
 - **The tools can use Python packages.** `tools/requirements.txt` lists them (Pillow for now). The launchers run every tool in the project's `.venv` and set it up with any Python 3.8+ on first use (it needs the network once), and update it when the list changes (`tools/py/_venv.py`); `install_tools.py` does it on install. `.venv/` is git-ignored. `GODOT_AI_NO_VENV=1` runs the tools on your own Python instead.
