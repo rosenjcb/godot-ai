@@ -4,6 +4,8 @@ Template releases, newest first. Games made from the template update with `./too
 
 ## Unreleased
 
+## 1.6.0 (2026-12-12)
+
 - **The house style is the game's, not the template's.** The template's docs used to carry one game's look ("blocky shapes with detailed surfaces", rectangle silhouettes, square heads), and those words went straight into PixelLab prompts: a game with another look got blocky props, and every sync brought the wording back. Now the template keeps only the machinery every look shares (one style id, one palette, scale 1, the 1 px `ink` outline, the colour budget, one camera, pilot then generated finish, the tests), and each game supplies the look in game-owned files that syncs never touch:
   - `art/palette.json` gets `"style_prompt"` (the tail every PixelLab prop, tile and finishing prompt ends with, word for word) and `"character_prompt"` (the style words in every character prompt: `create_character` `description`, `animate_character` `subject_description`).
   - New game-owned `docs/house-style.md` (in `template.json` `exclude`; the template has none): the shape, detail and tone rules for props and characters.
