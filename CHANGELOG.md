@@ -4,6 +4,8 @@ Template releases, newest first. Games made from the template update with `./too
 
 ## Unreleased
 
+## v2.1.1 (2026-12-17)
+
 - **Controllers work in menus: `ui_accept` and `ui_cancel` get the pad buttons.** Godot's built-in `ui_accept` and `ui_cancel` have no controller buttons (only the `ui_` arrows do), so on a pad no button confirmed or closed anything. The template's `project.godot` now overrides them: `ui_accept` = Enter, Kp Enter, Space and the bottom button (Nintendo B, Cross, Xbox A); `ui_cancel` = Escape and the right button (Nintendo A, Circle, Xbox B). The v2.1.0 note said they already had them: they don't. `ui/controls.spec.md` FR-1 and TC-CT1M cover it.
 
 **Action:** in your game's `project.godot`, override `ui_accept` (keycodes Enter 4194309, Kp Enter 4194310, Space 32, plus joypad button 0) and `ui_cancel` (Escape 4194305, plus joypad button 1), or add the two buttons in Project Settings → Input Map (show built-in actions). `tests/test_controls.gd` fails until you do.
