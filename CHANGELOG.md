@@ -4,6 +4,8 @@ Template releases, newest first. Games made from the template update with `./too
 
 ## Unreleased
 
+## v2.1.2 (2026-12-17)
+
 - **Controls: the right-stick aim actions are optional.** A game whose moves go the way the character faces (no mouse or stick aiming, because the 4- or 8-direction animations can't show any other angle) can leave `aim_*` out of its input map: `tests/test_controls.gd` checks them only when they exist. `ui/controls.spec.md` FR-1 and FR-6 and `CLAUDE.md` say so.
 
 **Action:** none.
