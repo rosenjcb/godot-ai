@@ -4,6 +4,8 @@ Template releases, newest first. Games made from the template update with `./too
 
 ## Unreleased
 
+## v2.1.4 (2026-12-18)
+
 - **`AimInput`: one aim for the keys, the sticks and the mouse.** A hold-to-aim move (a throw's target ring, turning while a bow is drawn) used to read `Input` itself and picked its devices by hand, so a game shipped a ring that slid with the keys and the stick but ignored the mouse. `ui/aim_input.gd` is now the single source of aim: `target()` moves a ground target (onto the pointer once the mouse moves, else slid by the move keys, the left stick or the right stick), `way()` gives a turn, and whichever device moved last leads. `tests/test_aim_input.gd` fails on any gameplay script that reads the move keys, the sticks or the mouse on its own; walking and menus opened at the pointer carry `## AimInput: exempt - <reason>`. Spec: `ui/aim_input.spec.md`; `CLAUDE.md` and `ui/controls.spec.md` FR-6 point at it.
 
 **Action:** after the sync, run the tests. If TC-AI3G lists a script, move its aiming to `AimInput` (`AimInput.new(self)`, `begin()` when the hold starts, `target()` or `way()` each frame), or add the exempt line if it isn't aiming (walking reads the move keys).
