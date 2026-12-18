@@ -33,7 +33,7 @@ The worst clash is people drawn side-on walking on a floor drawn from straight a
 
 - **Free movement in 8 directions**, which `AnimDir` and the 8-direction character pipeline assume.
 - **Hidden places read clearly.** You can see the shape of the street, the gaps between things and the alleys behind buildings.
-- **Interiors are easy:** cut to a room scene, or hide a building's roof when the player walks in.
+- **Interiors are easy:** cut to a room scene, or, for a small building, fade its roof and front away and show its inside in place ([occlusion.spec.md](../levels/occlusion.spec.md); big, many-roomed buildings always get a room scene).
 - **It's cheap to make.** PixelLab supports it for characters, objects and tilesets. Isometric needs diamond tiles, awkward controls and buildings that hide the player.
 
 ### Definitions

@@ -75,3 +75,16 @@ flowchart LR
 - Put props under a `y_sort_enabled` node so they sort against the characters (`add_node_group`).
 - Keep the layout's numbers (rows, spacing, bounds) as named variables at the top of the script, derived from the catalog's frame sizes where possible.
 - Write a test for what the level promises (spawn points clear, exits reachable), and run `./tests/run_tests collision`.
+
+### Buildings that fade and open (occlusion)
+
+If the game chose occlusion for its buildings (`docs/game.md` "Art direction"; [levels/occlusion.spec.md](../levels/occlusion.spec.md)), each building's outside goes under an occluder, a small hall's inside under a hidden interior, and one `Occlusion` node goes over the level. A big, many-roomed building is not opened in place: its door leads to its own generated level.
+
+```python
+out = lv.add_occluder('Out_shed', base_y=6 * 32, zone=[2, 1, 6, 5], inside=[[3, 4, 5, 4], [4, 5, 4, 5]],
+                      opens=True, interior='In_shed', parent='Things')
+lv.add_prop('buildings/shed#0', 4.5 * 32, 0, out)          # the outside, relative to base_y
+inner = lv.add_interior('In_shed', parent='Things')
+lv.add_prop('furniture/bed#0', 3.5 * 32, 5 * 32, inner)    # the inside, in level coordinates
+lv.add_occlusion(map_w=40 * 32, map_h=30 * 32)
+```

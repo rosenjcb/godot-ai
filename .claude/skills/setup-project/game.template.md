@@ -36,6 +36,7 @@
 ## Art direction
 
 - House style: <style id from .claude/skills/setup-project/styles.md, or our own>: <what it looks like, in a line>. Rules in docs/house-style.md, prompt words in art/palette.json (style_prompt, character_prompt); shared rules in docs/art-style.spec.md
+- Buildings and interiors: <room scenes | occlusion | both: small buildings open in place, big ones load a room scene> (levels/occlusion.spec.md)
 - Palette mood: <...>, colours in art/palette.json
 - Characters: characters/style/style.spec.md
 
