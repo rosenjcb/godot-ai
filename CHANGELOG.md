@@ -4,6 +4,8 @@ Template releases, newest first. Games made from the template update with `./too
 
 ## Unreleased
 
+## v2.1.3 (2026-12-18)
+
 - **`fetch_character`: animations on a bigger canvas line up with the idle again.** `resize_odd_canvases` fitted animations in name order and measured each against the same direction's idle frames, so an animation named before `idle` (e.g. `bow`) was measured against an idle still on its big canvas, and the idle itself against its own unfitted frames: both landed off the ground (up to 16 px, feet cut off). The idle is now fitted first, against its rotation, and the others against the fitted idle.
 
 ## v2.1.2 (2026-12-17)
