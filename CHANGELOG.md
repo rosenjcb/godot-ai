@@ -4,6 +4,10 @@ Template releases, newest first. Games made from the template update with `./too
 
 ## Unreleased
 
+- **Controls: the right-stick aim actions are optional.** A game whose moves go the way the character faces (no mouse or stick aiming, because the 4- or 8-direction animations can't show any other angle) can leave `aim_*` out of its input map: `tests/test_controls.gd` checks them only when they exist. `ui/controls.spec.md` FR-1 and FR-6 and `CLAUDE.md` say so.
+
+**Action:** none.
+
 ## v2.1.1 (2026-12-17)
 
 - **Controllers work in menus: `ui_accept` and `ui_cancel` get the pad buttons.** Godot's built-in `ui_accept` and `ui_cancel` have no controller buttons (only the `ui_` arrows do), so on a pad no button confirmed or closed anything. The template's `project.godot` now overrides them: `ui_accept` = Enter, Kp Enter, Space and the bottom button (Nintendo B, Cross, Xbox A); `ui_cancel` = Escape and the right button (Nintendo A, Circle, Xbox B). The v2.1.0 note said they already had them: they don't. `ui/controls.spec.md` FR-1 and TC-CT1M cover it.

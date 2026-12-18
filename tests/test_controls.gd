@@ -25,7 +25,8 @@ func test_input_map() -> void:
 	check(_btn("ui_cancel", JOY_BUTTON_B) and _has("ui_cancel", func(e): return e is InputEventKey and e.keycode == KEY_ESCAPE), "ui_cancel: Escape, right")
 	check(_axis("move_left", JOY_AXIS_LEFT_X, -1.0) and _btn("move_left", JOY_BUTTON_DPAD_LEFT), "move left")
 	check(_axis("move_down", JOY_AXIS_LEFT_Y, 1.0) and _btn("move_down", JOY_BUTTON_DPAD_DOWN), "move down")
-	check(_axis("aim_right", JOY_AXIS_RIGHT_X, 1.0) and _axis("aim_up", JOY_AXIS_RIGHT_Y, -1.0), "aim: right stick")
+	if InputMap.has_action("aim_left"):   # optional: a game whose moves go the way the character faces has none
+		check(_axis("aim_right", JOY_AXIS_RIGHT_X, 1.0) and _axis("aim_up", JOY_AXIS_RIGHT_Y, -1.0), "aim: right stick")
 	check(ProjectSettings.has_setting("autoload/Controls"), "Controls autoload")
 
 
