@@ -4,6 +4,8 @@ Template releases, newest first. Games made from the template update with `./too
 
 ## Unreleased
 
+## v2.1.5 (2026-12-18)
+
 - **Skill `fix-bug`: triage and fix a bug the user found.** From their screenshots or description it finds the spec and code that own the behaviour, decides whether it is a bug, a spec mistake, an art or collision problem, a template bug, or an opinion about a design that works as specified (which it doesn't change without the user's say-so), reproduces it in a failing TC-tagged test, fixes the root cause and its siblings, updates the spec's FRs and QA table and `docs/game.md`, and shows a visual fix next to the user's picture. `CLAUDE.md` points at it.
 
 ## v2.1.4 (2026-12-18)
