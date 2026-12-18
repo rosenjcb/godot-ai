@@ -38,7 +38,7 @@ The `Controls` autoload (`ui/controls.gd`) remembers the device the player last 
 | FR-3 | `Controls.button_name(button, family)` gives the name printed on each position (bottom/right: Nintendo B/A, PlayStation Cross/Circle, Xbox A/B; shoulders L/R, L1/R1, LB/RB; triggers ZL/ZR, L2/R2, LT/RT; Back and Start -/+, Create/Options, View/Menu); the d-pad is "D-pad up" etc. on every family |
 | FR-4 | `Controls.names(action, pad, family)` lists the inputs bound to an action, each once: keys by their key names, mouse buttons as "Left click" / "Right click" / "Middle click", or, with `pad`, buttons by FR-3, the sticks as "L-stick" / "R-stick" and the triggers by FR-3. `label(action)` joins those of the device in use with "/" |
 | FR-5 | The device in use switches as Definitions says; a change of device or family emits `changed` |
-| FR-6 | For games that aim: `Controls.aim(mouse)` is `mouse` on the keyboard and mouse; on a controller it is the right stick (64 px long), or ZERO when it rests, which callers read as "the way the character faces" |
+| FR-6 | For games that aim: `Controls.aim(mouse)` is `mouse` on the keyboard and mouse; on a controller it is the right stick (64 px long), or ZERO when it rests, which callers read as "the way the character faces". A move aimed while a button is held (a target ring, a turn while drawing) reads its aim from `AimInput` instead, which takes every device at once ([aim_input.spec.md](aim_input.spec.md)) |
 | FR-7 | `Controls.reset()` returns to the keyboard and mouse and the Xbox family (tests) |
 
 ### QA Test Cases
