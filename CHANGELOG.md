@@ -4,6 +4,8 @@ Template releases, newest first. Games made from the template update with `./too
 
 ## Unreleased
 
+- **`fetch_character`: animations on a bigger canvas line up with the idle again.** `resize_odd_canvases` fitted animations in name order and measured each against the same direction's idle frames, so an animation named before `idle` (e.g. `bow`) was measured against an idle still on its big canvas, and the idle itself against its own unfitted frames: both landed off the ground (up to 16 px, feet cut off). The idle is now fitted first, against its rotation, and the others against the fitted idle.
+
 ## v2.1.2 (2026-12-17)
 
 - **Controls: the right-stick aim actions are optional.** A game whose moves go the way the character faces (no mouse or stick aiming, because the 4- or 8-direction animations can't show any other angle) can leave `aim_*` out of its input map: `tests/test_controls.gd` checks them only when they exist. `ui/controls.spec.md` FR-1 and FR-6 and `CLAUDE.md` say so.

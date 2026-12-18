@@ -38,9 +38,10 @@ def resize_odd_canvases(dest, cw, ch):
     on a bigger canvas than the character's (the start frame padded evenly on every side). Crop or pad each such
     direction back to the character canvas: keep the even-padding centre horizontally, and move it vertically so
     its lowest feet row matches the same direction's idle (else its rotation), so walk and idle stand on the
-    same ground. Deterministic, so it reruns on every fetch; the PixelLab master is never patched."""
+    same ground. The idle is fitted first (to its rotation), so the others measure against the fitted idle.
+    Deterministic, so it reruns on every fetch; the PixelLab master is never patched."""
     anims = os.path.join(dest, 'animations')
-    for anim in listdir(anims, dirs=True):
+    for anim in sorted(listdir(anims, dirs=True), key=lambda a: (a != 'idle', a)):
         for d in listdir(os.path.join(anims, anim), dirs=True):
             frames = _frames(os.path.join(anims, anim, d))
             if not frames:
@@ -48,7 +49,7 @@ def resize_odd_canvases(dest, cw, ch):
             boxes = [b for b in (opaque_box(f) for f in frames) if b]
             if not boxes or (boxes[0]['W'] == cw and boxes[0]['H'] == ch):
                 continue
-            ref = _frames(os.path.join(dest, 'animations', 'idle', d))
+            ref = _frames(os.path.join(dest, 'animations', 'idle', d)) if anim != 'idle' else []
             if not ref and os.path.isfile(os.path.join(dest, 'rotations', d + '.png')):
                 ref = [os.path.join(dest, 'rotations', d + '.png')]
             dx = (boxes[0]['W'] - cw) // 2
