@@ -4,6 +4,8 @@ Template releases, newest first. Games made from the template update with `./too
 
 ## Unreleased
 
+- **Skill `fix-bug`: triage and fix a bug the user found.** From their screenshots or description it finds the spec and code that own the behaviour, decides whether it is a bug, a spec mistake, an art or collision problem, a template bug, or an opinion about a design that works as specified (which it doesn't change without the user's say-so), reproduces it in a failing TC-tagged test, fixes the root cause and its siblings, updates the spec's FRs and QA table and `docs/game.md`, and shows a visual fix next to the user's picture. `CLAUDE.md` points at it.
+
 ## v2.1.4 (2026-12-18)
 
 - **`AimInput`: one aim for the keys, the sticks and the mouse.** A hold-to-aim move (a throw's target ring, turning while a bow is drawn) used to read `Input` itself and picked its devices by hand, so a game shipped a ring that slid with the keys and the stick but ignored the mouse. `ui/aim_input.gd` is now the single source of aim: `target()` moves a ground target (onto the pointer once the mouse moves, else slid by the move keys, the left stick or the right stick), `way()` gives a turn, and whichever device moved last leads. `tests/test_aim_input.gd` fails on any gameplay script that reads the move keys, the sticks or the mouse on its own; walking and menus opened at the pointer carry `## AimInput: exempt - <reason>`. Spec: `ui/aim_input.spec.md`; `CLAUDE.md` and `ui/controls.spec.md` FR-6 point at it.
