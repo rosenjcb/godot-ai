@@ -7,7 +7,8 @@ extends Node
 ## Godot reads every controller through SDL's standard layout, by POSITION: JOY_BUTTON_A is the bottom face button
 ## (Nintendo B, PlayStation Cross, Xbox A), JOY_BUTTON_B the right one (Nintendo A, PlayStation Circle, Xbox B). So
 ## one input map serves all of them: bind the good action to the bottom button and the back action to the right
-## one, as Godot's built-in ui_accept and ui_cancel already are. Spec: ui/controls.spec.md
+## one. Godot's built-in ui_accept and ui_cancel have no controller buttons, so project.godot overrides them with
+## their keys plus the bottom and right buttons (menus and dialogs then work on a pad). Spec: ui/controls.spec.md
 
 signal changed   ## the device in use or the controller's family changed
 

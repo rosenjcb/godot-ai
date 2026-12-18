@@ -4,6 +4,10 @@ Template releases, newest first. Games made from the template update with `./too
 
 ## Unreleased
 
+- **Controllers work in menus: `ui_accept` and `ui_cancel` get the pad buttons.** Godot's built-in `ui_accept` and `ui_cancel` have no controller buttons (only the `ui_` arrows do), so on a pad no button confirmed or closed anything. The template's `project.godot` now overrides them: `ui_accept` = Enter, Kp Enter, Space and the bottom button (Nintendo B, Cross, Xbox A); `ui_cancel` = Escape and the right button (Nintendo A, Circle, Xbox B). The v2.1.0 note said they already had them: they don't. `ui/controls.spec.md` FR-1 and TC-CT1M cover it.
+
+**Action:** in your game's `project.godot`, override `ui_accept` (keycodes Enter 4194309, Kp Enter 4194310, Space 32, plus joypad button 0) and `ui_cancel` (Escape 4194305, plus joypad button 1), or add the two buttons in Project Settings → Input Map (show built-in actions). `tests/test_controls.gd` fails until you do.
+
 ## v2.1.0 (2026-12-17)
 
 - **Game controllers: the `Controls` autoload.** `ui/controls.gd` (new shared runtime code, an autoload) makes games playable with a Nintendo Switch Pro Controller, a DualSense/DualShock or an Xbox pad as well as the keyboard and mouse. Godot reads every pad by button position (SDL layout), so one input map serves them all; the template's convention is **the good action on the bottom button** (Nintendo B, PlayStation Cross, Xbox A) and **the back action on the right one** (Nintendo A, Circle, Xbox B), like `ui_accept` / `ui_cancel`. `Controls` tracks the device in use (and emits `changed`), reads the pad's family from its name, names bound inputs as printed on the device (`label(action)`: "Space" or "B"; `names(action, pad, family)` for a controls page), and aims with the right stick (`aim(mouse_vector)`, ZERO = the way the character faces). The template's `project.godot` puts the move actions on the left stick and d-pad and adds `aim_*` on the right stick. `CLAUDE.md` says every action gets a controller binding. Spec: [ui/controls.spec.md](ui/controls.spec.md); tests: `tests/test_controls.gd`. Grew out of Kpop Dog Walkers and Taglit.

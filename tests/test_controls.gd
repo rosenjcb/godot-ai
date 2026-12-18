@@ -19,8 +19,10 @@ func _axis(action: String, a: int, sign: float) -> bool:
 	return _has(action, func(e): return e is InputEventJoypadMotion and e.axis == a and signf(e.axis_value) == sign)
 
 
-## [TC-CT1M] Given project.godot, when the input map is read, then move_* have the left stick and d-pad, aim_* the right stick, and Controls is an autoload
+## [TC-CT1M] Given project.godot, when the input map is read, then ui_accept/ui_cancel have the bottom/right buttons, move_* the left stick and d-pad, aim_* the right stick, and Controls is an autoload
 func test_input_map() -> void:
+	check(_btn("ui_accept", JOY_BUTTON_A) and _has("ui_accept", func(e): return e is InputEventKey and e.keycode == KEY_ENTER), "ui_accept: Enter, bottom")
+	check(_btn("ui_cancel", JOY_BUTTON_B) and _has("ui_cancel", func(e): return e is InputEventKey and e.keycode == KEY_ESCAPE), "ui_cancel: Escape, right")
 	check(_axis("move_left", JOY_AXIS_LEFT_X, -1.0) and _btn("move_left", JOY_BUTTON_DPAD_LEFT), "move left")
 	check(_axis("move_down", JOY_AXIS_LEFT_Y, 1.0) and _btn("move_down", JOY_BUTTON_DPAD_DOWN), "move down")
 	check(_axis("aim_right", JOY_AXIS_RIGHT_X, 1.0) and _axis("aim_up", JOY_AXIS_RIGHT_Y, -1.0), "aim: right stick")
