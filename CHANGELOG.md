@@ -4,6 +4,8 @@ Template releases, newest first. Games made from the template update with `./too
 
 ## Unreleased
 
+## v2.4.0 (2026-12-24)
+
 - **Scenes must cut a prop sheet as the catalog does.** A fetch that appends frames to a sheet changes every frame's width, and a generated level made before it still cuts the sheet by the old `hframes`, so its sprites show slices of other frames (a game's dog wash showed half of another shop's sign and someone else's door). New `art-style.spec.md` FR-8: every `Sprite2D` in a `.tscn` that shows a catalog sheet has `hframes` = the sheet's `frames`, `vframes` 1 and a frame it has. `tests/test_art_style.gd` TC-AS8F reads every scene's text (no instancing, so big levels stay fast) and names each stale sprite; `docs/props-pipeline.md` says to generate the levels again after a fetch grows a sheet.
 
 **Action:** after the sync, run the tests. If TC-AS8F lists a scene, generate it again (`./tools/gen <level>`); a hand-made scene gets its `hframes` set to the catalog's `frames`.
