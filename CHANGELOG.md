@@ -4,6 +4,8 @@ Template releases, newest first. Games made from the template update with `./too
 
 ## Unreleased
 
+## v2.3.0 (2026-12-24)
+
 - **`PerfHud`: a frame-rate readout on F3.** A big level can lose its frame rate without anyone noticing until they play there (a game's 17,000-node level fell to 9 fps because per-frame code walked the tree with `find_children`, 8 ms a walk). `ui/perf_hud.gd`, an autoload, shows one line at the top left of any scene in a debug build: fps, mean and worst frame time, physics time, draw calls and nodes, green / amber / red. F3 toggles it and `user://debug.cfg` keeps the choice across runs; run a scene with `-- --fps` and it also prints every reading as `[fps] ...`, so a scripted run can check a place's frame rate. `offset()` tells a game's own top-left readout how far to move down. `CLAUDE.md` adds the rule: per-frame code never walks the tree (find things by group, or keep a reference from `_ready`). Spec: `ui/perf_hud.spec.md`; test `tests/test_perf_hud.gd`.
 
 **Action:** `project.godot` is the game's own, so add the autoload under `[autoload]`: `PerfHud="*res://ui/perf_hud.gd"`. If the game has a readout of its own at the top left, move it down by `PerfHud.offset()` px.
