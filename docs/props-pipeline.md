@@ -20,7 +20,7 @@ props/pixellab.json ──fetch_pixellab──►  props/<category>/<name>.png  
 ## How packing works
 
 - **Order:** frame `i` of a sheet is entry `i` of that group in `props/pixellab.json`.
-- **Incremental:** existing sheets are read back first, so **frame indices never change**. New images are appended. Images already in the sheet (same pixels, by SHA-1 hash in `catalog.json`) are skipped, so re-running a fetch is always safe.
+- **Incremental:** existing sheets are read back first, so **frame indices never change**. New images are appended. Images already in the sheet (same pixels, by SHA-1 hash in `catalog.json`) are skipped, so re-running a fetch is always safe. But an appended frame makes the sheet's `frames` grow, and a scene cuts the sheet by `hframes`: **after a fetch adds frames to a sheet, generate again every level that uses it** (`./tools/gen <level>`), or its sprites show slices of the wrong frames. `tests/test_art_style.gd` (TC-AS8F, [art-style.spec.md](art-style.spec.md) FR-8) names each stale scene.
 - **Trimming:** each image is cropped to its opaque pixels unless the entry has `"trim": false`. That puts the ground contact at the bottom of the frame. Tiles keep their full canvas.
 - **Mixed sizes:** in a group of mixed sizes, the frame size is the largest variant, and smaller variants are bottom-centered.
 

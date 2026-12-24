@@ -2,10 +2,10 @@
 type: Spec
 title: "Spec: Art style (house style)"
 description: The rules every house style shares (scale 1, palette, ink outline, colour budget, camera, pilot then generated finish); the look itself is the game's, in art/palette.json and docs/house-style.md
-sources: [../art/palette.json, ../props/pixellab.json, ../tools/fetch_pixellab]
+sources: [../art/palette.json, ../props/pixellab.json, ../props/catalog.json, ../tools/fetch_pixellab, ../tools/py/level_kit.py]
 tests: [../tests/test_art_style.gd]
 tags: [art, style, palette, pixellab]
-timestamp: 2026-12-12T00:00:00Z
+timestamp: 2026-12-24T00:00:00Z
 ---
 
 > **Template base file:** installed from the template in a game (git-ignored, replaced on every sync), never edited there. This game's additions and overrides go in `art-style.game.spec.md` next to it: read that too if it exists; it wins where the two disagree.
@@ -96,6 +96,7 @@ The same rules, applied as in [style.spec.md](../characters/style/style.spec.md)
 | FR-5 | Each house-style prop sheet that isn't a floor sheet (its group name starts with `floor`) has an ink outline |
 | FR-6 | Each house-style prop entry has a hand-drawn recipe under `props/_source/` |
 | FR-7 | `art/palette.json` has a non-empty `style_prompt` and `character_prompt`: the game's style words for PixelLab prompts |
+| FR-8 | Every `Sprite2D` in a scene (`.tscn`) that shows a catalog sheet cuts it as the catalog does (`hframes` = the sheet's `frames`, `vframes` 1) and shows a frame it has. A sheet that gains frames changes every frame's width, so each scene that uses it is generated again (`./tools/gen <level>`); until then it shows slices of the wrong frames |
 
 ### QA Test Cases
 
@@ -108,3 +109,5 @@ The same rules, applied as in [style.spec.md](../characters/style/style.spec.md)
 | TC-AS5O | FR-5 | Read each non-floor house-style sheet | It has ink pixels |
 | TC-AS6R | FR-6 | Read each house-style entry | Its `recipe` starts with `props/_source/` and exists |
 | TC-AS7T | FR-7 | Read `art/palette.json` | `style_prompt` and `character_prompt` are strings that aren't blank |
+| TC-AS8F | FR-8 | Read every `Sprite2D` of every scene whose texture is a catalog sheet (from the scene's text, region sprites left out) | Its `hframes` is the sheet's `frames`, `vframes` 1, `frame` below `frames` |
+| TC-AS9P | FR-8 | Parse scene text with a sheet sprite, a region sprite and a plain sprite | The sheet and plain sprites are read with their texture, cut and frame (`hframes` 1 when unset); the region sprite is left out |

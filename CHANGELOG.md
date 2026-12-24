@@ -4,6 +4,10 @@ Template releases, newest first. Games made from the template update with `./too
 
 ## Unreleased
 
+- **Scenes must cut a prop sheet as the catalog does.** A fetch that appends frames to a sheet changes every frame's width, and a generated level made before it still cuts the sheet by the old `hframes`, so its sprites show slices of other frames (a game's dog wash showed half of another shop's sign and someone else's door). New `art-style.spec.md` FR-8: every `Sprite2D` in a `.tscn` that shows a catalog sheet has `hframes` = the sheet's `frames`, `vframes` 1 and a frame it has. `tests/test_art_style.gd` TC-AS8F reads every scene's text (no instancing, so big levels stay fast) and names each stale sprite; `docs/props-pipeline.md` says to generate the levels again after a fetch grows a sheet.
+
+**Action:** after the sync, run the tests. If TC-AS8F lists a scene, generate it again (`./tools/gen <level>`); a hand-made scene gets its `hframes` set to the catalog's `frames`.
+
 ## v2.3.0 (2026-12-24)
 
 - **`PerfHud`: a frame-rate readout on F3.** A big level can lose its frame rate without anyone noticing until they play there (a game's 17,000-node level fell to 9 fps because per-frame code walked the tree with `find_children`, 8 ms a walk). `ui/perf_hud.gd`, an autoload, shows one line at the top left of any scene in a debug build: fps, mean and worst frame time, physics time, draw calls and nodes, green / amber / red. F3 toggles it and `user://debug.cfg` keeps the choice across runs; run a scene with `-- --fps` and it also prints every reading as `[fps] ...`, so a scripted run can check a place's frame rate. `offset()` tells a game's own top-left readout how far to move down. `CLAUDE.md` adds the rule: per-frame code never walks the tree (find things by group, or keep a reference from `_ready`). Spec: `ui/perf_hud.spec.md`; test `tests/test_perf_hud.gd`.
