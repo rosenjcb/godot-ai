@@ -27,7 +27,7 @@ The `Controls` autoload (`ui/controls.gd`) remembers the device the player last 
 
 ## Out of Scope
 
-- A game's own actions and hints (its `controls.game.spec.md`), rebinding, button icons (the names are text), vibration, several players.
+- A game's own actions and hints (its `controls.game.spec.md`), rebinding, button icons (`InputGlyph` draws them from the device in use: [input_glyph.spec.md](input_glyph.spec.md)), vibration, several players.
 
 ### Functional Requirements
 

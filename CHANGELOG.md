@@ -4,6 +4,12 @@ Template releases, newest first. Games made from the template update with `./too
 
 ## Unreleased
 
+- **`InputGlyph`: button icons that follow the device in use.** A prompt to press something ("Talk" over a stall, "Open" at a door) can show the button as a small pixel-art icon instead of a typed name: a mouse with the button to click lit, the controller's face button (Xbox's coloured letters, PlayStation's shapes, Nintendo's letters) or a key cap for keys, shoulders and triggers. `InputGlyph.new()` with `action = "interact"` draws the first input bound to that action on the device in use, in the input map's order, and redraws itself when the player picks up a controller or puts it down. Spec: `ui/input_glyph.spec.md`; test `tests/test_input_glyph.gd`.
+
+- **`AimInput.stick()`: the right stick alone.** A move that walks with the left stick while it aims (a Zelda-style lock-on that strafes, switching targets with a flick of the right stick) can't use `move()`, which mixes the move keys, the left stick and the right stick. `stick()` reads only the optional `aim_*` actions (ZERO without them); tests set `stick_steer`. Spec: `ui/aim_input.spec.md` FR-6.
+
+**Action:** none.
+
 ## v2.1.5 (2026-12-18)
 
 - **Skill `fix-bug`: triage and fix a bug the user found.** From their screenshots or description it finds the spec and code that own the behaviour, decides whether it is a bug, a spec mistake, an art or collision problem, a template bug, or an opinion about a design that works as specified (which it doesn't change without the user's say-so), reproduces it in a failing TC-tagged test, fixes the root cause and its siblings, updates the spec's FRs and QA table and `docs/game.md`, and shows a visual fix next to the user's picture. `CLAUDE.md` points at it.
