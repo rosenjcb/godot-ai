@@ -14,6 +14,7 @@ extends RefCounted
 const MOUSE_WAKE := 3.0   ## px the mouse must move on screen to take over the aim
 
 var steer := Vector2.INF     ## tests: the move input (INF reads the keys and the sticks)
+var stick_steer := Vector2.INF   ## tests: the right stick alone (INF reads the `aim_*` actions)
 var pointer := Vector2.INF   ## tests: the pointer in world px, as if the mouse had moved there (INF reads the mouse)
 var mouse_live := false      ## the mouse leads (it moved since begin, and no key or stick has taken over since)
 
@@ -41,6 +42,16 @@ func move() -> Vector2:
 	if InputMap.has_action("aim_left"):
 		v += Input.get_vector("aim_left", "aim_right", "aim_up", "aim_down")
 	return v.limit_length(1.0)
+
+
+## The right stick alone (the optional `aim_*` actions), length up to 1; ZERO at rest or without them. A move that
+## also walks with the left stick (a lock-on that strafes) switches with this, never with move().
+func stick() -> Vector2:
+	if stick_steer != Vector2.INF:
+		return stick_steer
+	if not InputMap.has_action("aim_left"):
+		return Vector2.ZERO
+	return Input.get_vector("aim_left", "aim_right", "aim_up", "aim_down").limit_length(1.0)
 
 
 ## The pointer in world px while the mouse leads, else INF. Call it once a frame.

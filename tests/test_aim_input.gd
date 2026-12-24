@@ -40,6 +40,21 @@ func test_whichever_moved_last_leads() -> void:
 	eq(a.move(), Vector2.ZERO, "released")
 
 
+## [TC-AI4R] Given an AimInput, when the right stick alone is read, then it is the right stick (aim_*) only: the move keys and the left stick never show in it
+func test_stick_alone() -> void:
+	var host := Node2D.new()
+	add(host)
+	var a := AimInput.new(host)
+	a.stick_steer = Vector2(0, 1)
+	vnear(a.stick(), Vector2(0, 1), 0.001, "the stick, as a test sets it")
+	a.stick_steer = Vector2.INF
+	vnear(a.stick(), Vector2.ZERO, 0.001, "at rest")
+	Input.action_press("move_down")
+	vnear(a.stick(), Vector2.ZERO, 0.001, "the move keys aren't the stick")
+	check(a.move().y > 0.5, "they are the move input")
+	Input.action_release("move_down")
+
+
 ## [TC-AI3G] Given every gameplay script, when it is read, then none reads the move keys, the sticks or the mouse for itself unless it carries the exempt line: every aimed move goes through AimInput
 func test_every_aim_goes_through_aim_input() -> void:
 	var bad := []
