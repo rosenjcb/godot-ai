@@ -19,6 +19,7 @@ config/icon="res://icon.svg"
 
 Controls="*res://ui/controls.gd"
 PerfHud="*res://ui/perf_hud.gd"
+Music="*res://music/music.gd"
 
 [display]
 

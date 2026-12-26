@@ -4,6 +4,10 @@ Template releases, newest first. Games made from the template update with `./too
 
 ## Unreleased
 
+- **`Music`: background music.** `music/music.gd`, an autoload, plays one track at a time on its own `Music` bus at -8 dB, looped whatever its format (mp3, ogg, wav: no import setting needed), and fades from one track to the next (1.5 s out, 1.5 s in). It keeps playing over the paused game (dialogs, shops). A level asks for its track with `Music.play(path)` (asking for the one already playing does nothing, so every frame is fine) and stops it in `_exit_tree`; a level with a layout can mark music zones (`"music": [{"track": ..., "rect": [c0, r0, c1, r1]}]`) and play the zone the player is in with `Music.zone_track(zones, cell)`. `reset()` silences it between tests. `music/README.md` says how to add a track; a game lists its tracks and where they play in `music/music.game.spec.md`. Spec: `music/music.spec.md`; test `tests/test_music.gd` (fixture `tests/fixtures/music_loop.wav`). Grew out of Kpop Dog Walkers' park theme.
+
+**Action:** `project.godot` is the game's own, so add the autoload under `[autoload]`: `Music="*res://music/music.gd"`. A game that already plays music its own way can keep it, or move it to `Music`.
+
 ## v2.4.0 (2026-12-24)
 
 - **Scenes must cut a prop sheet as the catalog does.** A fetch that appends frames to a sheet changes every frame's width, and a generated level made before it still cuts the sheet by the old `hframes`, so its sprites show slices of other frames (a game's dog wash showed half of another shop's sign and someone else's door). New `art-style.spec.md` FR-8: every `Sprite2D` in a `.tscn` that shows a catalog sheet has `hframes` = the sheet's `frames`, `vframes` 1 and a frame it has. `tests/test_art_style.gd` TC-AS8F reads every scene's text (no instancing, so big levels stay fast) and names each stale sprite; `docs/props-pipeline.md` says to generate the levels again after a fetch grows a sheet.
