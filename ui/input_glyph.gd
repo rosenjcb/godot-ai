@@ -96,8 +96,9 @@ func refresh() -> void:
 		return
 	_shown = key
 	info = describe(action, pad, fam)
-	size = glyph_size()
-	custom_minimum_size = size
+	# the minimum first: a Control's size can't go below its minimum, so a glyph set smaller than the last one kept it
+	custom_minimum_size = glyph_size()
+	size = custom_minimum_size
 	queue_redraw()
 
 

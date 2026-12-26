@@ -54,7 +54,7 @@ anims/<folder>/
 Directions (8): `south, south-east, east, north-east, north, north-west, west, south-west`.
 
 - `build_spriteframes` **scans the folders**. It doesn't read the animation list from `metadata.json`.
-- A fetch replaces the PNGs with what PixelLab has now, but keeps Godot's `.import` files for frames that come back. Their uids stay put, so a re-fetch doesn't churn git.
+- A fetch replaces the PNGs with what PixelLab has now, but keeps Godot's `.import` files for frames that come back, also when several renames map onto one name and a later one brings a direction. Their uids stay put, so a re-fetch doesn't churn git.
 - The ZIP has no frame rate, so builds default to 10 fps (`-Fps` on `import_character` overrides it). Speed attacks up in code.
 - An optional `frames.json` (`{ "delays_ms": [...] }`) next to a direction's frames sets per-frame timing.
 

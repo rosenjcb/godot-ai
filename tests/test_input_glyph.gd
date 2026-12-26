@@ -74,3 +74,20 @@ func test_follows_device() -> void:
 	eq(g.info, {"kind": "key", "text": "RB"}, "a shoulder: a key cap")
 	check(g.size.y == 11 and g.size.x >= 11, "a cap 11 px tall: %s" % g.size)
 	_erase()
+
+
+## [TC-IG3Z] Given a glyph showing a wide key cap, when its action changes to a click and then to one with nothing on the keyboard, then it shrinks to the mouse and then to nothing
+func test_shrinks() -> void:
+	_bind(ACT, [_key(KEY_SPACE)])
+	_bind(ACT2, [_mouse(MOUSE_BUTTON_LEFT)])
+	var g := InputGlyph.new()
+	g.action = ACT
+	add(g)
+	check(g.size.x > 11, "a wide cap first: %s" % g.size)
+	g.action = ACT2
+	await physics_frames(1)
+	eq(g.size, Vector2(9, 11), "the mouse, not the cap's width")
+	g.action = "_no_such_action"
+	await physics_frames(1)
+	eq(g.size, Vector2.ZERO, "nothing bound: size zero")
+	_erase()

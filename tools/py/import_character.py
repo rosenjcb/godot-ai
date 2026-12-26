@@ -133,7 +133,8 @@ def import_character(source, anims_dir='anims', fps=10.0, rename=None, name=None
                     # Replaces an older animation of that name, direction by direction: only the directions the
                     # new one has are replaced, so a redone east/west keeps the old north/south. File by file,
                     # so Godot's .import files for frames that come back keep their uids.
-                    for d in listdir(frm, dirs=True):
+                    replaced = listdir(frm, dirs=True)
+                    for d in replaced:
                         old_dir = os.path.join(to, d)
                         for dp, _, fs in os.walk(old_dir):
                             for f in fs:
@@ -145,10 +146,14 @@ def import_character(source, anims_dir='anims', fps=10.0, rename=None, name=None
                             os.makedirs(os.path.dirname(target), exist_ok=True)
                             os.replace(os.path.join(dp, f), target)
                     shutil.rmtree(frm)
-                    for dp, _, fs in os.walk(to):
-                        for f in fs:
-                            if f.endswith('.png.import') and not os.path.exists(os.path.join(dp, f[:-len('.import')])):
-                                os.remove(os.path.join(dp, f))
+                    # Orphaned .import files only in the directions just replaced: another direction may still come
+                    # from a later rename onto the same name (pee_a -> pee brings east, pee_b -> pee east and west),
+                    # and fetch_character clears whatever is still orphaned once every rename is done.
+                    for d in replaced:
+                        for dp, _, fs in os.walk(os.path.join(to, d)):
+                            for f in fs:
+                                if f.endswith('.png.import') and not os.path.exists(os.path.join(dp, f[:-len('.import')])):
+                                    os.remove(os.path.join(dp, f))
                 else:
                     os.rename(frm, to)
                 say('Renamed animation %s -> %s' % (old, new))

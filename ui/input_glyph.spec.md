@@ -5,7 +5,7 @@ description: InputGlyph draws the input bound to an action on the device in use 
 sources: [./input_glyph.gd, ./controls.gd]
 tests: [../tests/test_input_glyph.gd]
 tags: [ui, input, controller, gamepad, hint]
-timestamp: 2026-12-24T00:00:00Z
+timestamp: 2026-12-26T00:00:00Z
 ---
 
 > **Template base file:** installed from the template in a game (git-ignored, replaced on every sync), never edited there. This game's additions and overrides go in `input_glyph.game.spec.md` next to it: read that too if it exists; it wins where the two disagree.
@@ -39,7 +39,7 @@ hint.add_child(g)   # a mouse with the left button lit, or the pad's bottom butt
 | ID   | Requirement |
 |------|-------------|
 | FR-1 | `InputGlyph.describe(action, pad, family)` picks the first input bound to the action of the device asked for, in the input map's order (a game lists the one to show first): on the keyboard and mouse the left, right or middle click is `{"kind": "mouse", "button"}`, any other key or mouse button `{"kind": "key", "text"}` with its name from `Controls`; on a controller a face button is `{"kind": "face", "button", "text"}` with its printed name, any other input `{"kind": "key", "text"}` (the shoulder's, trigger's or stick's name). An action with no input of that device, or no action, gives `{}` |
-| FR-2 | A mouse glyph is 9 x 11 px with the button to click lit (left half, right half, or the wheel). A face glyph is an 11 px round button: Xbox's letter in its colour (A green, B red, X blue, Y yellow), PlayStation's shape in its colour (cross blue, circle red, square pink, triangle teal), Nintendo's letter in ink. A key cap is 11 px tall and as wide as its name (at least 11). All have a 1 px ink outline and one shadow tone; nothing is drawn for `{}` (size zero) |
+| FR-2 | A mouse glyph is 9 x 11 px with the button to click lit (left half, right half, or the wheel). A face glyph is an 11 px round button: Xbox's letter in its colour (A green, B red, X blue, Y yellow), PlayStation's shape in its colour (cross blue, circle red, square pink, triangle teal), Nintendo's letter in ink. A key cap is 11 px tall and as wide as its name (at least 11). All have a 1 px ink outline and one shadow tone; nothing is drawn for `{}` (size zero). The glyph's size is always its own glyph's, also when it changes to a smaller one |
 | FR-3 | The glyph shows the device in use (`Controls.using_pad`, `Controls.family`) and redraws itself when either changes, or when its `action` changes, with no call from the hint |
 
 ### QA Test Cases
@@ -48,3 +48,4 @@ hint.add_child(g)   # a mouse with the left button lit, or the pad's bottom butt
 |---------|-------------|----------|------------------|
 | TC-IG1D | FR-1 | A test action bound to the left click, G, the bottom button and the right trigger is described for the keyboard, for Xbox, PlayStation and Nintendo pads; one bound to G then the left click for the keyboard; one with no controller input for a pad | mouse (left); face (bottom) named A, Cross, B; key "G" (G is first); {} |
 | TC-IG2S | FR-2, FR-3 | An InputGlyph on that action is added; the controller is put in use (no signal sent); then the action is changed to one bound only to the right shoulder | 9 x 11 (mouse); after a frame 11 x 11 (face); after a frame a key cap 11 px tall, at least 11 wide |
+| TC-IG3Z | FR-2, FR-3 | A glyph on an action bound to Space (a wide key cap) has its action changed to one bound to the left click, then to an action that doesn't exist | after a frame 9 x 11 (the mouse, not the cap's width); after a frame size zero |

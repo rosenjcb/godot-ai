@@ -4,6 +4,11 @@ Template releases, newest first. Games made from the template update with `./too
 
 ## Unreleased
 
+- **`InputGlyph` shrinks again.** `refresh()` set the glyph's `size` before its `custom_minimum_size`, and a Control's size can't go below its minimum, so a glyph that changed to a smaller one (a wide key cap to the mouse, or to nothing bound) kept the old, larger size: a hint laid out from its size sat off-centre, and an empty glyph still took room. It sets the minimum first now. Test `TC-IG3Z` (`ui/input_glyph.spec.md` FR-2). Found in Kpop Dog Walkers' tug-of-war prompt.
+- **`fetch_character` keeps a direction's `.import` files when several renames map onto one name.** Each rename onto an existing animation cleared the orphaned `.import` files of the whole animation, so a direction that only a later rename brings (`pee_stand` → `pee` brings east, `pee_mm` → `pee` east and west) lost them and Godot gave its frames new uids: git churn on every re-fetch. It now clears them only in the directions that rename replaced; `fetch_character` still clears what is left orphaned at the end.
+
+**Action:** a game that worked around the glyph keeping its size (setting `custom_minimum_size` before `size` in its own subclass) can drop the workaround.
+
 ## v2.5.0 (2026-12-25)
 
 - **`Music`: background music.** `music/music.gd`, an autoload, plays one track at a time on its own `Music` bus at -8 dB, looped whatever its format (mp3, ogg, wav: no import setting needed), and fades from one track to the next (1.5 s out, 1.5 s in). It keeps playing over the paused game (dialogs, shops). A level asks for its track with `Music.play(path)` (asking for the one already playing does nothing, so every frame is fine) and stops it in `_exit_tree`; a level with a layout can mark music zones (`"music": [{"track": ..., "rect": [c0, r0, c1, r1]}]`) and play the zone the player is in with `Music.zone_track(zones, cell)`. `reset()` silences it between tests. `music/README.md` says how to add a track; a game lists its tracks and where they play in `music/music.game.spec.md`. Spec: `music/music.spec.md`; test `tests/test_music.gd` (fixture `tests/fixtures/music_loop.wav`). Grew out of Kpop Dog Walkers' park theme.
