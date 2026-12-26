@@ -4,6 +4,8 @@ Template releases, newest first. Games made from the template update with `./too
 
 ## Unreleased
 
+## v2.5.1 (2026-12-26)
+
 - **`InputGlyph` shrinks again.** `refresh()` set the glyph's `size` before its `custom_minimum_size`, and a Control's size can't go below its minimum, so a glyph that changed to a smaller one (a wide key cap to the mouse, or to nothing bound) kept the old, larger size: a hint laid out from its size sat off-centre, and an empty glyph still took room. It sets the minimum first now. Test `TC-IG3Z` (`ui/input_glyph.spec.md` FR-2). Found in Kpop Dog Walkers' tug-of-war prompt.
 - **`fetch_character` keeps a direction's `.import` files when several renames map onto one name.** Each rename onto an existing animation cleared the orphaned `.import` files of the whole animation, so a direction that only a later rename brings (`pee_stand` → `pee` brings east, `pee_mm` → `pee` east and west) lost them and Godot gave its frames new uids: git churn on every re-fetch. It now clears them only in the directions that rename replaced; `fetch_character` still clears what is left orphaned at the end.
 
