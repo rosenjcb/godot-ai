@@ -96,7 +96,7 @@ Every tool is `tools/py/<name>.py`, started by `./tools/<name>` (bash launcher o
 | `tools/fit_collision` | Fits every character's collision capsule to its art, `-Check` lists drift, and draws `props/_preview/collision_sheet.png`. |
 | `tools/measure_anchor` | Prints the `AnimatedSprite2D.offset` that puts the feet at the node origin. |
 | `tools/pack_props`, `import_character`, `build_spriteframes` | Internal steps of the two fetch scripts. |
-| `tools/deploy_web` | Refuses art debt (`-AllowArtDebt` for a playtest), tests, exports the Web preset and pushes it to itch.io with butler. |
+| `tools/deploy_web` | Refuses debt: art debt and the game's own kinds (`tools/py/<kind>_debt.py` with `deploy_debt()`; `-AllowDebt` for a playtest), tests, exports the Web preset and pushes it to itch.io with butler. |
 | `tools/godot` | Finds the Godot exe (`$env:GODOT`, `.godot-path`, or PATH). |
 
 ## Which PixelLab tool for what

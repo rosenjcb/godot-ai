@@ -72,7 +72,7 @@ A debt is priced from `art/pixellab_prices.json`: the Pro Flash edit cost by ima
 - `./tools/art_debt`: an inventory of all frames by finish (PixelLab vs hand), then the debt per spec, files using debt no spec covers, untagged motion pilot comments, and the total in generations. The brainstorm and props skills run it at the start and end of every art task and show it to the user.
 - The contact sheet (`props/_preview/contact_sheet.png`): unfinished frames have a dashed outline and a corner tag, orange **D** (drawn) or magenta **P** (pilot); each row's label counts them.
 - Mock-ups (`./tools/mockup`): the same tags on drawn and pilot sprites and floors (`"tag_unfinished": false` for a clean picture).
-- `./tools/deploy_web` refuses to publish while game files use unfinished art or motion pilots; `-AllowArtDebt` ships a playtest on purpose.
+- `./tools/deploy_web` refuses to publish while game files use unfinished art or motion pilots, or while any debt of the game's own is owed (a game tool `tools/py/<kind>_debt.py` with `deploy_debt()`); `-AllowDebt` ships a playtest on purpose (`-AllowArtDebt`, its old name, still works).
 - The test run prints the debt of each level scene.
 
 ### Definitions
