@@ -9,6 +9,7 @@ The game's sound effects. A game's audio lives in `sound/`: the music in `sound/
 - An effect is a file here, named for what it is, and code plays it by that name: `Sfx.play("open_door")`. The name is the file's name without its extension, so the file can change format (wav to ogg) without touching code.
 - Each effect plays once, never looped. Up to 8 sound at once on the `Effects` bus; the same effect asked for twice in one frame plays once. Effects play over the paused game (menus, dialogs).
 - Softer, louder or higher: `Sfx.play("dog_bark", -6.0, 1.1)` (dB, pitch). A little pitch variety keeps a sound heard often from wearing: `randf_range(0.95, 1.05)`.
+- **One click for every control:** set `sfx/control_click` in `project.godot` to an effect's name (`[sfx]` then `control_click="ui_click"`), and every button pressed, list row clicked and menu item chosen plays it, with no code in the screens. A control that should sound something else (a till's ring on "Buy") gets the meta `sfx` with that effect's name (`buy.set_meta("sfx", "till")`), or `""` for none.
 - Tests: the test runner calls `Sfx.reset()` between tests. A test checks an effect played by reading `Sfx.played` (the names started since the reset). Another test reads every script and fails on an `Sfx.play("<name>")` whose file isn't here.
 
 ## Adding an effect

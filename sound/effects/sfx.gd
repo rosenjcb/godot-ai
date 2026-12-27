@@ -2,8 +2,9 @@ extends Node
 ## Autoload "Sfx": sound effects, each played once over the game (a door, a button, a bark). An effect is a file in
 ## sound/effects/ named for what it is (open_door.wav) and played by that name: `Sfx.play("open_door")`. Several sound
 ## at once on their own "Effects" bus; the same one asked for twice in one frame plays once. They play over the paused
-## game too (a menu's click). The game's effects and where each plays: sound/effects/sfx.game.spec.md; how to add one:
-## sound/effects/README.md.
+## game too (a menu's click). A game may give every click on a control (a button, a list's row, a menu's item) one
+## effect (`click`, from the project setting `sfx/control_click`). The game's effects and where each plays:
+## sound/effects/sfx.game.spec.md; how to add one: sound/effects/README.md.
 ## Spec: sound/effects/sfx.spec.md
 
 const BUS := "Effects"
@@ -12,12 +13,22 @@ const EXTENSIONS := ["wav", "ogg", "mp3"]   ## looked for in this order (FR-2)
 const VOICES := 8           ## effects that can sound at once; one more cuts the one started longest ago (FR-3)
 const VOLUME_DB := 0.0      ## an effect at its file's own volume
 const HISTORY := 16         ## names kept in `played`
+const CLICK_SETTING := "sfx/control_click"   ## project setting: the effect a click on a control sounds (FR-7)
+const OWN := "sfx"          ## a control's meta: its own effect for a click instead of `click` ("" for none) (FR-7)
 
 var players: Array[AudioStreamPlayer] = []
 var played: Array[String] = []   ## the effects started since reset(), oldest first (the last HISTORY): tests read it
 var _streams := {}               ## name -> AudioStream, or null for a name with no file
 var _started := {}               ## name -> the frame it last started on
 var _count := 0                  ## effects started: each player keeps the count it started at
+## The effect every click on a control sounds (FR-7): a button pressed (mouse, key or pad), a list's row clicked, a
+## menu's item chosen. "" (the default) sounds none. Set from `sfx/control_click` at start; set it before the controls
+## are made (the ones made while it is "" stay quiet).
+var click := "":
+	set(v):
+		click = v
+		if is_inside_tree() and v != "" and not get_tree().node_added.is_connected(_hook):
+			get_tree().node_added.connect(_hook)
 
 
 func _ready() -> void:
@@ -31,6 +42,7 @@ func _ready() -> void:
 		p.bus = BUS
 		add_child(p)
 		players.append(p)
+	click = String(ProjectSettings.get_setting(CLICK_SETTING, ""))
 
 
 ## Play effect `effect` once (its name in sound/effects/, or a res:// path), `volume_db` louder or softer than the file
@@ -98,6 +110,28 @@ static func once(s: AudioStream) -> AudioStream:
 	elif s is AudioStreamWAV:
 		(s as AudioStreamWAV).loop_mode = AudioStreamWAV.LOOP_DISABLED
 	return s
+
+
+## A control entered the tree: its clicks sound `click` (FR-7). Hooked once, however often it enters.
+func _hook(n: Node) -> void:
+	if click == "" or not (n is BaseButton or n is ItemList or n is PopupMenu) or n.has_meta("sfx_hooked"):
+		return
+	n.set_meta("sfx_hooked", true)
+	if n is BaseButton:
+		(n as BaseButton).pressed.connect(clicked.bind(n))
+	elif n is ItemList:
+		(n as ItemList).item_clicked.connect(func(_i: int, _at: Vector2, button: int) -> void:
+			if button == MOUSE_BUTTON_LEFT:
+				clicked(n))
+	else:
+		(n as PopupMenu).id_pressed.connect(func(_id: int) -> void: clicked(n))
+
+
+## Control `n` was clicked: its own effect (meta `sfx`; "" for none), else `click` (FR-7).
+func clicked(n: Node) -> void:
+	var e := String(n.get_meta(OWN, click))
+	if e != "":
+		play(e)
 
 
 ## A player that is free, else the one started longest ago (FR-3).

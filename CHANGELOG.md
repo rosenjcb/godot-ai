@@ -4,6 +4,10 @@ Template releases, newest first. Games made from the template update with `./too
 
 ## Unreleased
 
+- **One sound for every click on a control.** Set the project setting `sfx/control_click` to an effect's name and `Sfx` plays it for every button pressed (by mouse, key or pad: toggles, check boxes and option buttons too), every list row clicked with the left button and every menu item chosen, in every screen, with no code in them: it hooks each control as it enters the tree. A control that should sound something else gets the meta `sfx` with that effect's name, or `""` for none. Unset (the default) nothing changes. `Sfx.click` holds it at run time. Spec `sound/effects/sfx.spec.md` FR-7, test `TC-SX5C`. Grew out of Kpop Dog Walkers' menus.
+
+**Action:** none needed. To give the game's controls a click, add to `project.godot`: `[sfx]` then `control_click="<effect name>"`, and list it in `sound/effects/sfx.game.spec.md`.
+
 ## v3.1.0 (2026-12-26)
 
 - **`Sfx`: sound effects.** `sound/effects/sfx.gd`, an autoload, plays sound effects: an effect is a file in `sound/effects/` named in snake_case for what it is (`open_door.wav`, `dog_bark.ogg`), and code plays it once by that name, `Sfx.play("open_door")` (optional dB and pitch), never looped whatever its import. Up to 8 sound at once on their own `Effects` bus (a 9th cuts the oldest), the same effect twice in one frame sounds once, and they play over the paused game. An unknown name plays nothing and warns once; a test (`TC-SX4L`) reads every script and fails on an `Sfx.play("<name>")` with no file. Tests read `Sfx.played`; the runner resets it between tests. Rules: `sound/effects/sfx.spec.md`; how to add an effect and the outline of a game's `sfx.game.spec.md` (its effects, where each plays): `sound/effects/README.md`.

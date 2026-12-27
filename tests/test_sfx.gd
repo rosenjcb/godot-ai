@@ -64,6 +64,40 @@ func test_every_named_effect_exists() -> void:
 	eq(missing, [] as Array[String], "effects named in scripts with no file in sound/effects/")
 
 
+## [TC-SX5C] Given a click effect, when a button is pressed, a quiet button pressed, a list's row clicked with the left and the right button and a menu's item chosen, then the button, the left click and the menu item sound it; cleared, a new button is quiet
+func test_control_click() -> void:
+	var before := Sfx.click
+	Sfx.click = BEEP
+	var b := Button.new()
+	add(b)
+	b.pressed.emit()
+	eq(Sfx.played, [BEEP] as Array[String], "a button")
+	await physics_frames(1)
+	var quiet := Button.new()
+	quiet.set_meta(Sfx.OWN, "")
+	add(quiet)
+	quiet.pressed.emit()
+	eq(Sfx.played.size(), 1, "a button with its own sound, none")
+	var list := ItemList.new()
+	add(list)
+	list.item_clicked.emit(0, Vector2.ZERO, MOUSE_BUTTON_RIGHT)
+	eq(Sfx.played.size(), 1, "a right click on a row: quiet")
+	list.item_clicked.emit(0, Vector2.ZERO, MOUSE_BUTTON_LEFT)
+	eq(Sfx.played.size(), 2, "a left click on a row")
+	await physics_frames(1)
+	var menu := PopupMenu.new()
+	add(menu)
+	menu.id_pressed.emit(0)
+	eq(Sfx.played.size(), 3, "a menu's item")
+	Sfx.click = ""
+	await physics_frames(1)
+	var later := Button.new()
+	add(later)
+	later.pressed.emit()
+	eq(Sfx.played.size(), 3, "cleared: a new button is quiet")
+	Sfx.click = before
+
+
 func _scripts(dir: String) -> Array:
 	var out := []
 	var da := DirAccess.open(dir)

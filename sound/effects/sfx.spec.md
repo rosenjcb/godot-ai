@@ -1,11 +1,11 @@
 ---
 type: Spec
 title: "Spec: Sound effects (Sfx)"
-description: Sound effects stored as files in sound/effects/, named for what they are, played once each by name on their own bus, several at once
+description: Sound effects stored as files in sound/effects/, named for what they are, played once each by name on their own bus, several at once, and one effect a game may give every click on a control
 sources: [./sfx.gd]
 tests: [../../tests/test_sfx.gd]
 tags: [audio, sound-effects]
-timestamp: 2026-12-26T22:00:00Z
+timestamp: 2026-12-27T00:00:00Z
 ---
 
 > **Template base file:** installed from the template in a game (git-ignored, replaced on every sync), never edited there. This game's effects, where each plays and its additions go in `sfx.game.spec.md` next to it: read that too if it exists; it wins where the two disagree.
@@ -19,10 +19,11 @@ A game's audio lives in `sound/`: its music in `sound/music/` ([music.spec.md](.
 - Effect: an audio file in `sound/effects/` (wav, ogg or mp3), named in snake_case for what it is (`open_door.wav`, `dog_bark.ogg`, `ui_next.wav`).
 - Effect name: the file's name without its extension (`open_door`), the way code refers to it. One name, one file.
 - Voice: one of the autoload's players; each sounds one effect at a time.
+- Control click: a button pressed (`BaseButton.pressed`: a click, or the accept key or pad button on a focused one; toggles, check boxes and option buttons too), a row of a list clicked with the left button (`ItemList.item_clicked`; moving through it with the keys is quiet), an item of a menu chosen (`PopupMenu.id_pressed`).
 
 ## In Scope
 
-- Where effects are kept, how they are named and referred to, the autoload that plays them, its bus, voices and the check that every effect code names exists.
+- Where effects are kept, how they are named and referred to, the autoload that plays them, its bus, voices and the check that every effect code names exists, the one effect for every control click.
 
 ## Out of Scope
 
@@ -38,6 +39,7 @@ A game's audio lives in `sound/`: its music in `sound/music/` ([music.spec.md](.
 | FR-4 | An effect name with no file plays nothing, returns null and warns once (the game goes on) |
 | FR-5 | Every `Sfx.play("<name>")` with a literal name in the game's scripts (outside `tools/`, `tests/`, `addons/`) names an effect that exists: a test reads every script |
 | FR-6 | `played` lists the effects started since `reset()` (the last 16, oldest first), so a test checks an effect played by reading it; `reset()` stops every voice and clears it (the test runner calls it between tests) |
+| FR-7 | A game may give every control click one effect: the project setting `sfx/control_click` (an effect name; none or "" by default: no sound) becomes `Sfx.click` at start. While it is set, every control that enters the tree is hooked once (`node_added`), and each control click plays it; a control with the meta `sfx` plays that effect instead, or nothing when it is "". Setting `click` later hooks the controls made from then on |
 
 A game's effects, where each plays and its own requirements (FR and TC ids of its own) are in `sfx.game.spec.md`.
 
@@ -49,3 +51,4 @@ A game's effects, where each plays and its own requirements (FR and TC ids of it
 | TC-SX2G | FR-3 | The same effect twice in one frame, and again the next frame; then 9 effects a frame apart | One sound, then a second; then all 8 voices busy and the 9th on the voice the 1st had |
 | TC-SX3N | FR-2, FR-4 | An effect name with no file; `path_of` for it and for the fixture's path | `play` returns null and nothing plays; "" and the path |
 | TC-SX4L | FR-5 | Every script's `Sfx.play("<name>")` literals are read | Each names an effect that exists |
+| TC-SX5C | FR-7 | `click` set to the fixture; a button pressed, one with meta `sfx` = "" pressed, a list's row clicked with the left and the right button, a menu's item chosen; `click` set to "" and a new button pressed | The fixture for the button, the left click and the menu item; nothing for the quiet button, the right click and the button made after it was cleared |
