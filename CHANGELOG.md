@@ -4,6 +4,8 @@ Template releases, newest first. Games made from the template update with `./too
 
 ## Unreleased
 
+## v3.4.1 (2026-12-26)
+
 - **`deploy_web -AllowArtDebt` is gone: the flag is `-AllowDebt`.** v3.4.0 kept the old name as an alias; there is now one flag for every kind of debt, and `deploy_web -AllowArtDebt` stops with an unknown option.
 
 **Action:** anything that calls `deploy_web -AllowArtDebt` (a script, a doc, a game's own notes) uses `-AllowDebt` instead (`git grep -n AllowArtDebt`).
