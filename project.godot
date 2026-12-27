@@ -20,6 +20,7 @@ config/icon="res://icon.svg"
 Controls="*res://ui/controls.gd"
 PerfHud="*res://ui/perf_hud.gd"
 Music="*res://sound/music/music.gd"
+Sfx="*res://sound/effects/sfx.gd"
 
 [display]
 

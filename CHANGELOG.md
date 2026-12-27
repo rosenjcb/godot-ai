@@ -4,6 +4,10 @@ Template releases, newest first. Games made from the template update with `./too
 
 ## Unreleased
 
+- **`Sfx`: sound effects.** `sound/effects/sfx.gd`, an autoload, plays sound effects: an effect is a file in `sound/effects/` named in snake_case for what it is (`open_door.wav`, `dog_bark.ogg`), and code plays it once by that name, `Sfx.play("open_door")` (optional dB and pitch), never looped whatever its import. Up to 8 sound at once on their own `Effects` bus (a 9th cuts the oldest), the same effect twice in one frame sounds once, and they play over the paused game. An unknown name plays nothing and warns once; a test (`TC-SX4L`) reads every script and fails on an `Sfx.play("<name>")` with no file. Tests read `Sfx.played`; the runner resets it between tests. Rules: `sound/effects/sfx.spec.md`; how to add an effect and the outline of a game's `sfx.game.spec.md` (its effects, where each plays): `sound/effects/README.md`.
+
+**Action:** `project.godot` is the game's own, so add the autoload under `[autoload]`: `Sfx="*res://sound/effects/sfx.gd"`. A game with effects of its own lists them in `sound/effects/sfx.game.spec.md` and plays them with `Sfx.play`; one that plays sounds its own way can move them to `Sfx`. The sync removes `sound/effects/.gitkeep`.
+
 ## v3.0.0 (2026-12-26)
 
 - **A game's audio lives in `sound/`: music in `sound/music/`, sound effects in `sound/effects/`.** The `Music` autoload and its docs move from `music/` to `sound/music/` (`sound/music/music.gd`, `music.spec.md`, `README.md`), next to the game's tracks, and `sound/effects/` is there for sound effects, so a game keeps all its audio in one place. Nothing in `Music` itself changed.

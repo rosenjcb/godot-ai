@@ -25,7 +25,7 @@ Background music, kept simple: the `Music` autoload (`sound/music/music.gd`) pla
 
 ## Out of Scope
 
-- A volume setting in an options menu, cues timed to a story beat, layered or adaptive music, sound effects (those go on buses of their own).
+- A volume setting in an options menu, cues timed to a story beat, layered or adaptive music, sound effects (the `Sfx` autoload on its `Effects` bus: [sfx.spec.md](../effects/sfx.spec.md)).
 
 ### Functional Requirements
 
