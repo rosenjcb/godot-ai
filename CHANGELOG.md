@@ -4,6 +4,8 @@ Template releases, newest first. Games made from the template update with `./too
 
 ## Unreleased
 
+## v3.4.0 (2026-12-26)
+
 - **`deploy_web -AllowDebt`, and debt of the game's own.** `deploy_web` refused a build with art debt unless given `-AllowArtDebt`. It now refuses any **debt**: art debt, and every kind a game adds with a tool of its own, `tools/py/<kind>_debt.py` (and its launchers), that defines `deploy_debt()` returning one line per item owed ("who (where)"). The refusal lists each kind with its count, its first 12 lines and the tool that has the rest; `-AllowDebt` ships a playtest on purpose (`-AllowArtDebt`, the old name, still works). Grew out of Kpop Dog Walkers, whose people must all have something to say (`tools/py/dialog_debt.py`).
 
 **Action:** none. Scripts that call `deploy_web -AllowArtDebt` keep working; use `-AllowDebt` from now on. A game with checks of its own (a kind of unfinished work it doesn't want shipped) can add them as `tools/py/<kind>_debt.py`.
