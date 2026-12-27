@@ -1,8 +1,8 @@
 class_name InputGlyph
 extends Control
 ## A small pixel-art icon of the input bound to an action on the device in use: a mouse with the button to click
-## lit, a controller face button (its letter, or PlayStation's shape, in the family's colours), or a key cap with the
-## key's or button's name. Put one beside a hint ("[icon] Talk") instead of typing a key name: it follows `Controls`
+## lit, a controller face button (its letter, or PlayStation's shape, in the family's colours), the d-pad with the
+## direction to press lit and arrowed, or a key cap with the key's or button's name. Put one beside a hint ("[icon] Talk") instead of typing a key name: it follows `Controls`
 ## as the player switches between the keyboard and mouse and a controller, or picks up a pad of another family.
 ## Drawn at scale 1 in a 1 px ink outline, so it sits in the world or a HUD like the rest of the art.
 ## Spec: ui/input_glyph.spec.md
@@ -10,6 +10,7 @@ extends Control
 const ControlsScript := preload("res://ui/controls.gd")
 
 const FACE := [JOY_BUTTON_A, JOY_BUTTON_B, JOY_BUTTON_X, JOY_BUTTON_Y]   ## bottom, right, left, top
+const DPAD := [JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_RIGHT]
 const MOUSE_SIZE := Vector2(9, 11)
 const FACE_SIZE := Vector2(11, 11)
 const CAP_H := 11.0
@@ -49,6 +50,26 @@ const BUTTON := [   # an 11 px round button
 	"..#sssss#..",
 	"...#####...",
 ]
+const DPAD_MAP := [   # an 11 px d-pad: a cross with 3 px arms, the lower edges shaded
+	"...#####...",
+	"...#ooo#...",
+	"...#ooo#...",
+	"####ooo####",
+	"#ooooooooo#",
+	"#ooooooooo#",
+	"#sssooosss#",
+	"####ooo####",
+	"...#ooo#...",
+	"...#sss#...",
+	"...#####...",
+]
+## Each direction's arm: its 3 x 3 inside (top-left cell), lit, with an ink arrow pointing out of the pad.
+const DPAD_ARMS := {
+	JOY_BUTTON_DPAD_UP: [Vector2i(4, 1), ["L#L", "###", "LLL"]],
+	JOY_BUTTON_DPAD_DOWN: [Vector2i(4, 7), ["LLL", "###", "L#L"]],
+	JOY_BUTTON_DPAD_LEFT: [Vector2i(1, 4), ["L#L", "##L", "L#L"]],
+	JOY_BUTTON_DPAD_RIGHT: [Vector2i(7, 4), ["L#L", "L##", "L#L"]],
+}
 const SYMBOLS := {   # 5 x 5, drawn at (3, 3) on the button; letters 3 wide, centred
 	"A": [".#.", "#.#", "###", "#.#", "#.#"],
 	"B": ["##.", "#.#", "##.", "#.#", "##."],
@@ -104,15 +125,18 @@ func refresh() -> void:
 
 ## What to draw for `action`: the first input bound to it of the device asked for (the controller's if `pad`, else
 ## the keyboard's and mouse's, in the input map's order). {"kind": "mouse", "button": MouseButton} for the left,
-## right or middle click; {"kind": "face", "button": JoyButton, "text": its name} for a face button; {"kind": "key",
-## "text": name} for a key, another mouse button, or another controller input (shoulders, triggers, sticks, the
-## d-pad); {} when nothing of that device is bound.
+## right or middle click; {"kind": "face", "button": JoyButton, "text": its name} for a face button; {"kind": "dpad",
+## "button": JoyButton, "text": its name} for a direction of the d-pad; {"kind": "key", "text": name} for a key,
+## another mouse button, or another controller input (shoulders, triggers, sticks); {} when nothing of that device
+## is bound.
 static func describe(act: String, pad: bool, fam: int) -> Dictionary:
 	if not InputMap.has_action(act):
 		return {}
 	for e in InputMap.action_get_events(act):
 		if pad and e is InputEventJoypadButton and e.button_index in FACE:
 			return {"kind": "face", "button": e.button_index, "text": ControlsScript.button_name(e.button_index, fam)}
+		if pad and e is InputEventJoypadButton and e.button_index in DPAD:
+			return {"kind": "dpad", "button": e.button_index, "text": ControlsScript.button_name(e.button_index, fam)}
 		if not pad and e is InputEventMouseButton and e.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_MIDDLE]:
 			return {"kind": "mouse", "button": e.button_index}
 		var n := ControlsScript.event_name(e, pad, fam)
@@ -121,12 +145,12 @@ static func describe(act: String, pad: bool, fam: int) -> Dictionary:
 	return {}
 
 
-## The glyph's size in px: 9 x 11 for a mouse, 11 x 11 for a face button, a key cap as wide as its text.
+## The glyph's size in px: 9 x 11 for a mouse, 11 x 11 for a face button or the d-pad, a key cap as wide as its text.
 func glyph_size() -> Vector2:
 	match info.get("kind", ""):
 		"mouse":
 			return MOUSE_SIZE
-		"face":
+		"face", "dpad":
 			return FACE_SIZE
 		"key":
 			var w := ceilf(get_theme_default_font().get_string_size(info["text"], HORIZONTAL_ALIGNMENT_LEFT, -1,
@@ -141,6 +165,8 @@ func _draw() -> void:
 			_draw_mouse(info["button"])
 		"face":
 			_draw_face(info["button"], _shown[2])
+		"dpad":
+			_draw_map(InputGlyph.dpad_rows(info["button"]), Vector2i.ZERO, _colours(lit))
 		"key":
 			_draw_cap(info["text"])
 
@@ -187,6 +213,19 @@ func _draw_face(button: int, fam: int) -> void:
 		rows.append(String(r).replace("#", "*"))
 	var w: int = String(rows[0]).length()
 	_draw_map(rows, Vector2i((11 - w) / 2, 3), _colours(col))
+
+
+## The d-pad's pixel map with direction `button`'s arm lit and arrowed (DPAD_MAP, DPAD_ARMS).
+static func dpad_rows(button: int) -> Array:
+	var rows := DPAD_MAP.duplicate()
+	if not DPAD_ARMS.has(button):
+		return rows
+	var at: Vector2i = DPAD_ARMS[button][0]
+	var arm: Array = DPAD_ARMS[button][1]
+	for y in 3:
+		var r := String(rows[at.y + y])
+		rows[at.y + y] = r.substr(0, at.x) + String(arm[y]) + r.substr(at.x + 3)
+	return rows
 
 
 func _draw_cap(text: String) -> void:
