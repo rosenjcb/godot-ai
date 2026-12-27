@@ -4,6 +4,8 @@ Template releases, newest first. Games made from the template update with `./too
 
 ## Unreleased
 
+## v3.3.0 (2026-12-26)
+
 - **`InputGlyph` draws the d-pad.** A d-pad direction was a key cap with its name in it ("D-pad up"), wide and hard to read beside a hint. It is now an 11 px cross with the direction to press lit (`{"kind": "dpad"}` from `describe()`, the map in `DPAD_MAP` and `dpad_rows()`), the size of a face button. Spec `ui/input_glyph.spec.md` FR-1, FR-2, test `TC-IG4P`. Found in Kpop Dog Walkers' shop amount box (more and fewer on the d-pad).
 
 **Action:** none. A test that expected a d-pad input to describe as `{"kind": "key"}` now gets `{"kind": "dpad"}`.
