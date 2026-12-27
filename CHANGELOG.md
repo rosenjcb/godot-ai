@@ -4,6 +4,8 @@ Template releases, newest first. Games made from the template update with `./too
 
 ## Unreleased
 
+## v3.2.0 (2026-12-26)
+
 - **One sound for every click on a control.** Set the project setting `sfx/control_click` to an effect's name and `Sfx` plays it for every button pressed (by mouse, key or pad: toggles, check boxes and option buttons too), every list row clicked with the left button and every menu item chosen, in every screen, with no code in them: it hooks each control as it enters the tree. A control that should sound something else gets the meta `sfx` with that effect's name, or `""` for none. Unset (the default) nothing changes. `Sfx.click` holds it at run time. Spec `sound/effects/sfx.spec.md` FR-7, test `TC-SX5C`. Grew out of Kpop Dog Walkers' menus.
 
 **Action:** none needed. To give the game's controls a click, add to `project.godot`: `[sfx]` then `control_click="<effect name>"`, and list it in `sound/effects/sfx.game.spec.md`.
