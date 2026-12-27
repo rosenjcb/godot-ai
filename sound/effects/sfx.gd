@@ -34,7 +34,7 @@ var click := "":
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS   # a paused game (a menu, a dialog) still clicks (FR-1)
 	if AudioServer.get_bus_index(BUS) < 0:
-		AudioServer.add_bus()
+		AudioServer.bus_count += 1   # never add_bus(): a web build plays nothing through it (music.spec.md FR-7)
 		AudioServer.set_bus_name(AudioServer.bus_count - 1, BUS)
 		AudioServer.set_bus_send(AudioServer.bus_count - 1, "Master")
 	for i in VOICES:

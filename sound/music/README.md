@@ -12,6 +12,7 @@ The game's background music. A game's audio lives in `sound/`: the music here in
   - **Part of a level:** music zones in its layout, `"music": [{"track": "res://sound/music/<file>", "rect": [c0, r0, c1, r1]}]` (grid cells, corners inclusive), and in its `_process`: `Music.play(Music.zone_track(layout.get("music", []), player_cell))`. Asking for the track already playing does nothing, so calling it every frame is cheap; outside every zone it fades out.
   - Either way, `Music.stop()` in the level's `_exit_tree`.
 - Tests: the test runner calls `Music.reset()` between tests (every autoload with a `reset()` gets it), so music never leaks from one test into the next. A test that checks a level's music reads `Music.track`.
+- **A bus of your own** (an ambience, a sound muffled indoors): `AudioServer.bus_count += 1`, then name the last bus (`bus_count - 1`) and set its send. Never `AudioServer.add_bus()`: a web build plays nothing at all through it (spec FR-7; a test fails on it). Bus effects (a low-pass) are skipped in a web build.
 
 ## Adding a track
 

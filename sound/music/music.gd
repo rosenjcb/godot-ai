@@ -19,7 +19,7 @@ var _tween: Tween
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS   # a paused game (a dialog, a shop) keeps its music (FR-5)
 	if AudioServer.get_bus_index(BUS) < 0:
-		AudioServer.add_bus()
+		AudioServer.bus_count += 1   # never add_bus(): a web build plays nothing through a bus made with it (FR-7)
 		AudioServer.set_bus_name(AudioServer.bus_count - 1, BUS)
 		AudioServer.set_bus_send(AudioServer.bus_count - 1, "Master")
 	player = AudioStreamPlayer.new()

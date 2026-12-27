@@ -5,7 +5,7 @@ description: Sound effects stored as files in sound/effects/, named for what the
 sources: [./sfx.gd]
 tests: [../../tests/test_sfx.gd]
 tags: [audio, sound-effects]
-timestamp: 2026-12-27T00:00:00Z
+timestamp: 2026-12-27T06:00:00Z
 ---
 
 > **Template base file:** installed from the template in a game (git-ignored, replaced on every sync), never edited there. This game's effects, where each plays and its additions go in `sfx.game.spec.md` next to it: read that too if it exists; it wins where the two disagree.
@@ -33,7 +33,7 @@ A game's audio lives in `sound/`: its music in `sound/music/` ([music.spec.md](.
 
 | ID | Requirement |
 |----|-------------|
-| FR-1 | `Sfx` is an autoload (`Sfx="*res://sound/effects/sfx.gd"` in `project.godot`) with `VOICES` (8) AudioStreamPlayers on the `Effects` bus, which it makes at start and sends to Master; it always processes, so effects sound over the paused game (menus, dialogs) |
+| FR-1 | `Sfx` is an autoload (`Sfx="*res://sound/effects/sfx.gd"` in `project.godot`) with `VOICES` (8) AudioStreamPlayers on the `Effects` bus, which it makes at start by growing `AudioServer.bus_count`, never `add_bus()` (silent in a web build: [music.spec.md](../music/music.spec.md) FR-7), and sends to Master; it always processes, so effects sound over the paused game (menus, dialogs) |
 | FR-2 | `play(name, volume_db = 0, pitch = 1)` plays an effect once: `name` is an effect name, found as `sound/effects/<name>.wav`, `.ogg` or `.mp3` in that order (`path_of`), or a `res://` path taken as it is. It never loops, whatever its import settings (`once()`), and plays at `VOLUME_DB` (0 dB: the file's own level) plus `volume_db`, at `pitch` |
 | FR-3 | Up to `VOICES` effects sound at once; one more cuts the one started longest ago. The same effect asked for again in the same frame plays once, so code that asks for it from several places at one moment makes one sound |
 | FR-4 | An effect name with no file plays nothing, returns null and warns once (the game goes on) |

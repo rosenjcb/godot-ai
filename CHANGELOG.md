@@ -4,6 +4,10 @@ Template releases, newest first. Games made from the template update with `./too
 
 ## Unreleased
 
+- **Fix: no sound at all in a web build.** `Music` and `Sfx` made their buses with `AudioServer.add_bus()`. In a web build (Godot 4.7's sample playback, the default without threads) such a bus lands first in the browser's own list of buses, so the send to Master that follows wires Master into it: a loop with no way to the speakers. The game loaded and the music "played", but nothing was heard, in every browser and on phones. Both now grow `AudioServer.bus_count` instead, which appends the bus in both lists. A new rule says every script makes its buses that way (spec `sound/music/music.spec.md` FR-7), and a test reads every script and fails on `AudioServer.add_bus(` (`TC-MU4B`). Found in Kpop Dog Walkers on itch.io, whose rain bus had the same call.
+
+**Action:** if `TC-MU4B` fails, a script of the game's own makes a bus with `add_bus()`: replace `AudioServer.add_bus()` with `AudioServer.bus_count += 1` (the new bus is still `bus_count - 1`). Redeploy the web build. Bus effects (a low-pass) still don't apply in a web build.
+
 ## v3.3.0 (2026-12-26)
 
 - **`InputGlyph` draws the d-pad.** A d-pad direction was a key cap with its name in it ("D-pad up"), wide and hard to read beside a hint. It is now an 11 px cross with the direction to press lit (`{"kind": "dpad"}` from `describe()`, the map in `DPAD_MAP` and `dpad_rows()`), the size of a face button. Spec `ui/input_glyph.spec.md` FR-1, FR-2, test `TC-IG4P`. Found in Kpop Dog Walkers' shop amount box (more and fewer on the d-pad).
