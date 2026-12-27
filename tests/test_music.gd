@@ -1,5 +1,5 @@
 extends TestCase
-## Tests for music/music.spec.md
+## Tests for sound/music/music.spec.md
 
 const TRACK := "res://tests/fixtures/music_loop.wav"
 

@@ -4,6 +4,10 @@ Template releases, newest first. Games made from the template update with `./too
 
 ## Unreleased
 
+- **A game's audio lives in `sound/`: music in `sound/music/`, sound effects in `sound/effects/`.** The `Music` autoload and its docs move from `music/` to `sound/music/` (`sound/music/music.gd`, `music.spec.md`, `README.md`), next to the game's tracks, and `sound/effects/` is there for sound effects, so a game keeps all its audio in one place. Nothing in `Music` itself changed.
+
+**Action:** `project.godot` is the game's own, so change the autoload under `[autoload]` to `Music="*res://sound/music/music.gd"`. Move the game's tracks (and their `.import` files) from `music/` to `sound/music/` and update their `res://music/...` paths (`git grep -n 'res://music/'`); move `music/music.game.spec.md` to `sound/music/music.game.spec.md` (its link `./music.spec.md` stays right; fix any `../` paths in it by one level). The sync deletes `music/music.gd` and installs the docs in `sound/music/`; then delete the empty `music/` folder. Run the tests: they load every level that plays a track.
+
 ## v2.5.1 (2026-12-26)
 
 - **`InputGlyph` shrinks again.** `refresh()` set the glyph's `size` before its `custom_minimum_size`, and a Control's size can't go below its minimum, so a glyph that changed to a smaller one (a wide key cap to the mouse, or to nothing bound) kept the old, larger size: a hint laid out from its size sat off-centre, and an empty glyph still took room. It sets the minimum first now. Test `TC-IG3Z` (`ui/input_glyph.spec.md` FR-2). Found in Kpop Dog Walkers' tug-of-war prompt.

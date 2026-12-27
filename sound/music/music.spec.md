@@ -3,20 +3,20 @@ type: Spec
 title: "Spec: Background music (Music)"
 description: One looping background track at a time, faded in and out on its own bus; a level picks the track, by hand or by music zones in its layout
 sources: [./music.gd]
-tests: [../tests/test_music.gd]
+tests: [../../tests/test_music.gd]
 tags: [audio, music]
-timestamp: 2026-12-25T23:55:00Z
+timestamp: 2026-12-26T21:00:00Z
 ---
 
 > **Template base file:** installed from the template in a game (git-ignored, replaced on every sync), never edited there. This game's tracks, where they play and its additions go in `music.game.spec.md` next to it: read that too if it exists; it wins where the two disagree.
 
 # Background music (Music)
 
-Background music, kept simple: the `Music` autoload (`music/music.gd`) plays one track at a time, looped, on its own `Music` bus, and fades from one track to the next. A level decides which track plays where: a whole level or scene asks for its track when it starts, and a level with a layout can mark parts of itself as music zones (a park's theme in the park, quiet on the street) and ask, every frame, for the track of the zone the player is in. How to add a track: [README.md](./README.md).
+Background music, kept simple: the `Music` autoload (`sound/music/music.gd`) plays one track at a time, looped, on its own `Music` bus, and fades from one track to the next. A level decides which track plays where: a whole level or scene asks for its track when it starts, and a level with a layout can mark parts of itself as music zones (a park's theme in the park, quiet on the street) and ask, every frame, for the track of the zone the player is in. How to add a track: [README.md](./README.md).
 
 ### Definitions
 
-- Track: an audio file in `music/` (mp3, ogg or wav), named by its `res://` path.
+- Track: an audio file in `sound/music/` (mp3, ogg or wav), named by its `res://` path. A game's audio lives in `sound/`: its music here in `sound/music/`, its sound effects in `sound/effects/`.
 - Music zone: an entry of a level layout's `"music"` list, `{"track": "<res:// path>", "rect": [c0, r0, c1, r1]}`, a rect of grid cells with its corners inclusive.
 
 ## In Scope
@@ -31,7 +31,7 @@ Background music, kept simple: the `Music` autoload (`music/music.gd`) plays one
 
 | ID | Requirement |
 |----|-------------|
-| FR-1 | `Music` is an autoload (`Music="*res://music/music.gd"` in `project.godot`) with one AudioStreamPlayer on the `Music` bus, which it makes at start and sends to Master; every track it plays loops, whatever its format (`looped()`: mp3 and ogg `loop`, wav `LOOP_FORWARD` over the whole sound), so no import setting is needed |
+| FR-1 | `Music` is an autoload (`Music="*res://sound/music/music.gd"` in `project.godot`) with one AudioStreamPlayer on the `Music` bus, which it makes at start and sends to Master; every track it plays loops, whatever its format (`looped()`: mp3 and ogg `loop`, wav `LOOP_FORWARD` over the whole sound), so no import setting is needed |
 | FR-2 | A track plays at -8 dB (`VOLUME_DB`), under the game's sounds |
 | FR-3 | `play(path)` fades the playing track out over 1.5 s (`FADE`), then starts the new one and fades it in over 1.5 s; asking for the track already playing does nothing, so a level may ask every frame; `play("")` is `stop()`, which fades out over 1.5 s and stops. `track` is the path asked for ("" for silence). `reset()` silences it at once, with no fade (the test runner calls it between tests) |
 | FR-4 | `zone_track(zones, cell)` is the track of the first music zone holding the cell, or "" when none does |

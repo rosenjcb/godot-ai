@@ -3,8 +3,8 @@ extends Node
 ## A level asks for the track where the player is (`Music.play(path)`; asking for the one already playing does nothing,
 ## so it may ask every frame) and for silence (`Music.stop()`, in its `_exit_tree`). A level with a layout can mark
 ## music zones (`"music": [{"track": path, "rect": [c0, r0, c1, r1]}]`) and look them up with `Music.zone_track`.
-## Keeps playing over the paused game (dialogs, shops). The game's tracks and how to add one: music/README.md.
-## Spec: music/music.spec.md
+## Keeps playing over the paused game (dialogs, shops). The game's tracks and how to add one: sound/music/README.md.
+## Spec: sound/music/music.spec.md
 
 const BUS := "Music"
 const VOLUME_DB := -8.0     ## a track at full volume, under the game's sounds (FR-2)
