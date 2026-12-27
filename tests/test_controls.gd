@@ -97,3 +97,25 @@ func test_aim() -> void:
 	vnear(Controls.aim(Vector2(40, 0)), Vector2(40, 0), 0.001, "keyboard: mouse")
 	Controls.using_pad = true
 	vnear(Controls.aim(Vector2(40, 0)), Vector2.ZERO, 0.001, "pad at rest: facing")
+
+
+## [TC-CT7K] Given an action on the left click, Space, Enter and Numpad Enter, and one on Numpad Enter alone, when they are named for the keyboard, then the keypad's twin of Enter is left out, and a keypad key on its own is "Numpad Enter"
+func test_keypad_names() -> void:
+	InputMap.add_action(TEST_ACTION)
+	var m := InputEventMouseButton.new()
+	m.button_index = MOUSE_BUTTON_LEFT
+	var space := InputEventKey.new()
+	space.physical_keycode = KEY_SPACE
+	var enter := InputEventKey.new()
+	enter.keycode = KEY_ENTER
+	var kp := InputEventKey.new()
+	kp.keycode = KEY_KP_ENTER
+	for e in [m, space, enter, kp]:
+		InputMap.action_add_event(TEST_ACTION, e)
+	eq(Controls.label(TEST_ACTION), "Left click/Space/Enter", "no Kp Enter beside Enter")
+	InputMap.action_erase_events(TEST_ACTION)
+	InputMap.action_add_event(TEST_ACTION, kp)
+	eq(Controls.label(TEST_ACTION), "Numpad Enter", "a keypad key on its own")
+	check(Controls.is_keypad(KEY_KP_5) and not Controls.is_keypad(KEY_5), "Numpad 5 is on the keypad, 5 isn't")
+	eq(Controls.key_name(KEY_KP_5), "Numpad 5")
+	InputMap.erase_action(TEST_ACTION)

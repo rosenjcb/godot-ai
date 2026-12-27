@@ -83,20 +83,42 @@ static func event_name(e: InputEvent, pad: bool, fam: Family) -> String:
 					return button_name("rt", fam)
 		return ""
 	if e is InputEventKey:
-		var code: Key = e.physical_keycode if e.physical_keycode != KEY_NONE else e.keycode
-		return OS.get_keycode_string(code)
+		return key_name(key_code(e))
 	if e is InputEventMouseButton:
 		return MOUSE.get(e.button_index, "Mouse %d" % e.button_index)
 	return ""
 
 
+## The key an event is bound to: its physical key (the same place on every layout), else its key.
+static func key_code(e: InputEventKey) -> Key:
+	return e.physical_keycode if e.physical_keycode != KEY_NONE else e.keycode
+
+
+## Whether `code` is on the numeric keypad: most laptops have none, and on a full keyboard it doubles a main key.
+static func is_keypad(code: Key) -> bool:
+	return code == KEY_KP_ENTER or (code >= KEY_KP_MULTIPLY and code <= KEY_KP_9)
+
+
+## A key's name as the player reads it: Godot's ("Space", "Enter", "Shift"), the keypad's as "Numpad Enter",
+## "Numpad 5" (Godot says "Kp Enter").
+static func key_name(code: Key) -> String:
+	var n := OS.get_keycode_string(code)
+	return "Numpad " + n.substr(3) if is_keypad(code) and n.begins_with("Kp ") else n
+
+
 ## The names of the inputs bound to `action` (each once, in the input map's order): the controller's if `pad`,
-## else the keyboard's and mouse's.
+## else the keyboard's and mouse's. A keypad key is left out when the action has a key off the keypad (Enter and
+## Numpad Enter name one input: "Enter").
 static func names(action: String, pad: bool, fam := Family.XBOX) -> PackedStringArray:
 	var out := PackedStringArray()
 	if not InputMap.has_action(action):
 		return out
-	for e in InputMap.action_get_events(action):
+	var events := InputMap.action_get_events(action)
+	var main_key := not pad and events.any(func(e: InputEvent) -> bool:
+		return e is InputEventKey and not is_keypad(key_code(e)))
+	for e in events:
+		if main_key and e is InputEventKey and is_keypad(key_code(e)):
+			continue
 		var n := event_name(e, pad, fam)
 		if n != "" and not n in out:
 			out.append(n)

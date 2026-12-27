@@ -27,6 +27,10 @@ Sfx="*res://sound/effects/sfx.gd"
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 
+[gui]
+
+theme/custom_font="res://ui/fonts/ui_font.tres"
+
 [input]
 
 ui_accept={
