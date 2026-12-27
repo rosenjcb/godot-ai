@@ -23,7 +23,6 @@ Usage:
   ./tools/deploy_web -SkipTests
   ./tools/deploy_web -NoPush      # build and run butler --dry-run, upload nothing
   ./tools/deploy_web -AllowDebt   # a playtest build with unfinished work (art, the game's own debt), on purpose
-  (-AllowArtDebt, the flag's old name, still works)
 """
 import glob
 import importlib.util
@@ -40,10 +39,10 @@ import run_tests
 def main(argv):
     a = _cli.parse(argv, {'SkipTests': (_cli.FLAG, False), 'NoPush': (_cli.FLAG, False),
                           'ItchGame': (_cli.STR, os.environ.get('ITCH_GAME')), 'Godot': (_cli.STR, None),
-                          'AllowDebt': (_cli.FLAG, False), 'AllowArtDebt': (_cli.FLAG, False)}, doc=__doc__)
+                          'AllowDebt': (_cli.FLAG, False)}, doc=__doc__)
     debts = all_debt(ROOT)
     if debts:
-        if not (a.AllowDebt or a.AllowArtDebt):
+        if not a.AllowDebt:
             raise ToolError('The build would ship unfinished work:\n%s\n'
                             'Finish it, or ship a playtest on purpose with -AllowDebt.' % debt_text(debts))
         warn('Shipping with debt (-AllowDebt): %s' % ', '.join('%d %s' % (len(l), k) for k, l, t in debts))
