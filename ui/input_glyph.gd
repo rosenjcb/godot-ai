@@ -2,7 +2,7 @@ class_name InputGlyph
 extends Control
 ## A small pixel-art icon of the input bound to an action on the device in use: a mouse with the button to click
 ## lit, a controller face button (its letter, or PlayStation's shape, in the family's colours), the d-pad with the
-## direction to press lit and arrowed, or a key cap with the key's or button's name. Put one beside a hint ("[icon] Talk") instead of typing a key name: it follows `Controls`
+## direction to press lit, or a key cap with the key's or button's name. Put one beside a hint ("[icon] Talk") instead of typing a key name: it follows `Controls`
 ## as the player switches between the keyboard and mouse and a controller, or picks up a pad of another family.
 ## Drawn at scale 1 in a 1 px ink outline, so it sits in the world or a HUD like the rest of the art.
 ## Spec: ui/input_glyph.spec.md
@@ -63,12 +63,13 @@ const DPAD_MAP := [   # an 11 px d-pad: a cross with 3 px arms, the lower edges 
 	"...#sss#...",
 	"...#####...",
 ]
-## Each direction's arm: its 3 x 3 inside (top-left cell), lit, with an ink arrow pointing out of the pad.
+## Each direction's arm: the top-left cell of its 3 x 3 inside, lit whole (a 3 px arrow in it read as ink, not as
+## the lit arm, at the glyph's size).
 const DPAD_ARMS := {
-	JOY_BUTTON_DPAD_UP: [Vector2i(4, 1), ["L#L", "###", "LLL"]],
-	JOY_BUTTON_DPAD_DOWN: [Vector2i(4, 7), ["LLL", "###", "L#L"]],
-	JOY_BUTTON_DPAD_LEFT: [Vector2i(1, 4), ["L#L", "##L", "L#L"]],
-	JOY_BUTTON_DPAD_RIGHT: [Vector2i(7, 4), ["L#L", "L##", "L#L"]],
+	JOY_BUTTON_DPAD_UP: Vector2i(4, 1),
+	JOY_BUTTON_DPAD_DOWN: Vector2i(4, 7),
+	JOY_BUTTON_DPAD_LEFT: Vector2i(1, 4),
+	JOY_BUTTON_DPAD_RIGHT: Vector2i(7, 4),
 }
 const SYMBOLS := {   # 5 x 5, drawn at (3, 3) on the button; letters 3 wide, centred
 	"A": [".#.", "#.#", "###", "#.#", "#.#"],
@@ -215,16 +216,15 @@ func _draw_face(button: int, fam: int) -> void:
 	_draw_map(rows, Vector2i((11 - w) / 2, 3), _colours(col))
 
 
-## The d-pad's pixel map with direction `button`'s arm lit and arrowed (DPAD_MAP, DPAD_ARMS).
+## The d-pad's pixel map with direction `button`'s arm lit (DPAD_MAP, DPAD_ARMS).
 static func dpad_rows(button: int) -> Array:
 	var rows := DPAD_MAP.duplicate()
 	if not DPAD_ARMS.has(button):
 		return rows
-	var at: Vector2i = DPAD_ARMS[button][0]
-	var arm: Array = DPAD_ARMS[button][1]
+	var at: Vector2i = DPAD_ARMS[button]
 	for y in 3:
 		var r := String(rows[at.y + y])
-		rows[at.y + y] = r.substr(0, at.x) + String(arm[y]) + r.substr(at.x + 3)
+		rows[at.y + y] = r.substr(0, at.x) + "LLL" + r.substr(at.x + 3)
 	return rows
 
 

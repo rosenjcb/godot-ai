@@ -93,7 +93,7 @@ func test_shrinks() -> void:
 	_erase()
 
 
-## [TC-IG4P] Given an action on the d-pad's down, when it is described and drawn for a pad, then a d-pad glyph 11 px square with that direction; up lights and arrows the top arm alone, right the right arm
+## [TC-IG4P] Given an action on the d-pad's down, when it is described and drawn for a pad, then a d-pad glyph 11 px square with that direction; up lights the top arm alone, right the right arm
 func test_dpad() -> void:
 	_bind(ACT, [_key(KEY_Q), _pad(JOY_BUTTON_DPAD_DOWN)])
 	eq(InputGlyph.describe(ACT, true, Controls.Family.XBOX), {"kind": "dpad", "button": JOY_BUTTON_DPAD_DOWN, "text": "D-pad down"}, "the d-pad")
@@ -105,11 +105,11 @@ func test_dpad() -> void:
 	eq(g.info.get("kind"), "dpad", "drawn as the d-pad")
 	eq(g.size, Vector2(11, 11), "11 px square")
 	var up := InputGlyph.dpad_rows(JOY_BUTTON_DPAD_UP)
-	eq([up[1], up[2], up[3]], ["...#L#L#...", "...#####...", "####LLL####"], "up: the top arm lit, an arrow")
+	eq([up[1], up[2], up[3]], ["...#LLL#...", "...#LLL#...", "####LLL####"], "up: the top arm lit")
 	eq(up[8], "...#ooo#...", "the bottom arm unlit")
 	eq(up[5], "#ooooooooo#", "the side arms unlit")
 	var right := InputGlyph.dpad_rows(JOY_BUTTON_DPAD_RIGHT)
-	eq([right[4].substr(7, 3), right[5].substr(7, 3), right[6].substr(7, 3)], ["L#L", "L##", "L#L"], "right: the right arm")
+	eq([right[4].substr(7, 3), right[5].substr(7, 3), right[6].substr(7, 3)], ["LLL", "LLL", "LLL"], "right: the right arm")
 	eq(right[1], "...#ooo#...", "the top arm unlit")
 	_erase()
 
